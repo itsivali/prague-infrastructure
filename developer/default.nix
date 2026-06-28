@@ -13,7 +13,7 @@
 # Responsibilities
 # ----------------
 # - shell.nix     — Default login shell
-# - docker.nix    — Docker container runtime
+# - docker.nix  — (moved to virtualization/docker.nix)
 # - languages.nix — Language runtimes and tooling
 #
 ##############################################################################
