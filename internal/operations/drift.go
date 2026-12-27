@@ -15,12 +15,20 @@ import (
 // driftService implements DriftService.
 type driftService struct {
 	stateDir string
+	// run executes a command and returns its combined output (tests stub it).
+	run func(ctx context.Context, name string, args ...string) ([]byte, error)
 }
 
 // NewDriftService creates a drift detection service reading the deployment
 // domain's published state in /var/lib/deployment.
 func NewDriftService() *driftService {
-	return &driftService{stateDir: "/var/lib/deployment"}
+	return &driftService{
+		stateDir: "/var/lib/deployment",
+		run: func(ctx context.Context, name string, args ...string) ([]byte, error) {
+			// #nosec G204 -- fixed systemctl arguments; units from criticalServices.
+			return exec.CommandContext(ctx, name, args...).CombinedOutput()
+		},
+	}
 }
 
 func (d *driftService) Detect(ctx context.Context) (*DriftReport, error) {
@@ -83,22 +91,16 @@ func (d *driftService) getActiveGeneration(ctx context.Context) int {
 	return nixutil.CurrentGeneration()
 }
 
+// checkServiceDrift lists the critical services this host defines that are
+// not active (#142): a unit the configuration does not define is not drift.
 func (d *driftService) checkServiceDrift(ctx context.Context) []string {
-	// Check if critical services are running as expected
-	criticalServices := []string{
-		"sshd.service",
-		"NetworkManager.service",
-		"tailscaled.service",
-		"operations-web-ui.service",
-		"prometheus.service",
-		"grafana-server.service",
-	}
-
 	var drifted []string
 	for _, svc := range criticalServices {
-		out, err := exec.CommandContext(ctx, "systemctl", "is-active", svc).CombinedOutput()
-		status := strings.TrimSpace(string(out))
-		if err != nil || status != "active" {
+		if !unitDefined(ctx, d.run, svc) {
+			continue
+		}
+		out, err := d.run(ctx, "systemctl", "is-active", svc)
+		if err != nil || strings.TrimSpace(string(out)) != "active" {
 			drifted = append(drifted, svc)
 		}
 	}
