@@ -49,9 +49,26 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #141): health results readable
+## In progress — this branch (issue #142): drift's critical services
 
-`bugfix/health-results-are-unreadable-to-the-operator-and-`
+`bugfix/drift-flags-grafana-server-which-prague-does-not-r` (stacked on
+!160; merge !160 first)
+
+- drift.checkServiceDrift had its own list and flagged every listed unit
+  not active, so grafana-server.service (not on prague) made overall_drift
+  always true (ivali drift, GET /api/v1/drift).
+- Now one list, `criticalServices` (operations/health.go), for health and
+  drift; both skip units this host does not define (`unitDefined`: systemd
+  LoadState not-found; a failing systemctl counts as defined so it is not
+  hidden). Drift's runner is injectable like health's.
+- Tests: drift_units_test.go (3; behavioural RED: grafana reported, the
+  inactive sshd missed, health's list not used). Health tests unchanged and
+  passing. Live, read-only: this branch's `ivali drift` on prague →
+  services_drift false, overall_drift false (was true).
+- Not changed: serviceManager.List (services.go) keeps its own wider list
+  (it also lists timers, for display); unify later if the TUI needs it.
+
+## Issue #141 (!160): health results readable
 
 - /var/lib/deployment-health/last-results.json and history/ were 0600/0700
   root (deployment-health.service UMask=0077): no operator tool could read
@@ -663,22 +680,15 @@ MR 1 contents (merged):
 
 ## Next exact action
 
-!142–!154 are merged and deployed (generation 40, a581051, health passed).
-Verified on prague: foot --check-config passes; sleep.conf and logind
-settings (logind applies the lid setting at the next reboot; CanSuspend=no
-already); Syncthing identity KET74HL…; LocalSend 53317 only on wlp2s0 and
-tailscale0; API up with ivali's own signing key, unsigned POST 401;
-desired.json written and `ivali drift` reports desired = deployed. GRUB
-theme shows at the next reboot (untested on hardware).
-
-Syncthing: the phone (Q6RUTZA…) connects on home Wi-Fi since #138; it had
-not yet sent its folder list (remoteState notSharing) on 2026-12-26 21:00. Then, each its own MR: drift's hardcoded critical-service list
-names grafana-server (not on prague), so overall_drift is always true;
-deployment-health.sh cannot write /var/lib/deployment-health/
-last-results.json (root-owned, the reconciler runs as ivali); an ix-based
-AppArmor profile tested under NoNewPrivileges; API MR 7 (embedded GUI).
-Local `main` carries a stray old copy of #121 (be3908f, merged as 7282aae):
-base new branches on gitlab/main.
+Follow "Control-plane plan" (top of this file). Open: !160 (#141, health
+results readable) and this branch (#142, drift). Next: step 3, the cd TUI
+(internal/commands/status.go, home/shell/core/startup/15-cd-dashboard.nix),
+then the Telegram bot (steps 4–5). After those: an ix-based AppArmor
+profile tested under NoNewPrivileges; API MR 7 (embedded GUI). Syncthing
+with the phone works (both folders shared, 2026-12-26). GRUB theme and the
+logind lid setting show at the next reboot. Local `main` carries a stray
+old copy of #121 (be3908f, merged as 7282aae): base new branches on
+gitlab/main.
 
 ## Relevant documents
 

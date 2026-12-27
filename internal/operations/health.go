@@ -23,6 +23,19 @@ type healthService struct {
 	lookupHost func(ctx context.Context, host string) ([]string, error)
 }
 
+// criticalServices are the units health reports and drift checks (#142).
+// Only those the host defines count: the units come from its NixOS
+// configuration, so one that is not-found is not expected here.
+var criticalServices = []string{
+	"sshd.service",
+	"NetworkManager.service",
+	"tailscaled.service",
+	"nginx.service",
+	"operations-web-ui.service",
+	"prometheus.service",
+	"grafana-server.service",
+}
+
 // NewHealthService creates a health service.
 func NewHealthService() *healthService {
 	return &healthService{
@@ -59,16 +72,7 @@ func (h *healthService) Check(ctx context.Context) (*OverallHealth, error) {
 	health.Components["disk"] = h.checkDisk(ctx, "/")
 
 	// Check critical services
-	services := []string{
-		"sshd.service",
-		"NetworkManager.service",
-		"tailscaled.service",
-		"nginx.service",
-		"operations-web-ui.service",
-		"prometheus.service",
-		"grafana-server.service",
-	}
-	for _, svc := range services {
+	for _, svc := range criticalServices {
 		if comp, present := h.serviceComponent(ctx, svc); present {
 			health.Components[strings.TrimSuffix(svc, ".service")] = comp
 		}
@@ -238,9 +242,16 @@ func (h *healthService) getCurrentCommit(ctx context.Context) string {
 // A unit this host does not have (LoadState not-found) is omitted: it is
 // not configured here, so "inactive" would be a false failure (issue #114).
 func (h *healthService) serviceComponent(ctx context.Context, unit string) (ComponentHealth, bool) {
-	out, err := h.run(ctx, "systemctl", "show", "-p", "LoadState", "--value", unit)
-	if err == nil && strings.TrimSpace(string(out)) == "not-found" {
+	if !unitDefined(ctx, h.run, unit) {
 		return ComponentHealth{}, false
 	}
 	return h.checkSystemdService(ctx, unit), true
+}
+
+// unitDefined reports whether this host's configuration defines the unit
+// (systemd LoadState other than not-found). When systemd cannot be asked,
+// the unit counts as defined, so a broken systemctl is not hidden.
+func unitDefined(ctx context.Context, run func(context.Context, string, ...string) ([]byte, error), unit string) bool {
+	out, err := run(ctx, "systemctl", "show", "-p", "LoadState", "--value", unit)
+	return err != nil || strings.TrimSpace(string(out)) != "not-found"
 }
