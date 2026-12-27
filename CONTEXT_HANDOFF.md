@@ -66,7 +66,42 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #144): push alerts through ntfy
+## In progress — this branch (issue #145): tailnet identity, PIN, web app serving (B1)
+
+`feature/api-tailnet-identity-and-pin-for-the-phone-web-app`
+
+- internal/api/tailnet.go: TailnetHandler (the routes, caller from
+  Tailscale Serve's Tailscale-User-Login matched to an operator's
+  TailscaleLogin, case-insensitive; unknown → 401 audited); on that socket
+  a mutation needs X-Ivali-PIN (bcrypt) instead of a signature, role
+  first; 5 wrong in a row → 429 pin_locked for 15 min; a right PIN resets.
+  listenTailnet: stale socket removed, mode 0600. The header on the
+  loopback port is ignored.
+- internal/api/web.go: WebDir served at / (GET/HEAD outside /api),
+  index.html for app routes, 404 for missing /assets/*, immutable cache for
+  assets, CSP default-src 'self' + nosniff/no-referrer/DENY. No WebDir: the
+  JSON 404 as before.
+- ivali api: IVALI_API_TAILNET_SOCKET, IVALI_API_PIN_HASH_FILE,
+  IVALI_API_WEB_DIR; manifest key tailscale_login.
+- services/web-ui: operators.<n>.tailscaleLogin, pinHashSecret
+  (api_pin_hash in secrets/web-ui-pin.yaml, 0400 ivali), webApp (package,
+  null until B2), RuntimeDirectory operations-web-ui 0700, socket
+  /run/operations-web-ui/tailnet.sock; Serve targets unix:<socket>;
+  networking/tailscale-serve.nix health-checks unix targets with
+  curl --unix-socket. prague: ivali.tailscaleLogin = itsivali@outlook.com.
+- secrets/web-ui-pin.yaml: the operator's PIN (chosen in the session, not
+  recorded here) as a bcrypt hash, generated and encrypted by the agent on
+  the operator's request (never printed; plaintext shredded).
+- Tests: v1_tailnet_test.go (9), web_test.go (6), TestLoadOperators_
+  TailscaleLogin. Checks api-on-prague (socket, runtime dir 0700, PIN
+  secret, Serve target and health probe, ivali's login; replaces the
+  loopback-target assertions: the requirement changed) and api-operators
+  (tailscale_login in the manifest). RED first for each.
+- After deploy: https://prague.codlet-trench.ts.net/api/v1/me from the
+  phone (Tailscale on) returns ivali/admin without a token; POST without
+  the PIN → 401.
+
+## Issue #144 (!163, merged 2026-12-28): push alerts through ntfy
 
 `feature/push-alerts-to-the-phone-through-a-self-hosted-ntf`
 
@@ -748,9 +783,9 @@ MR 1 contents (merged):
 
 ## Next exact action
 
-Follow "Control-plane plan" (top of this file). !160–!162 merged 2026-12-27. This branch (#144, ntfy) waits for
-secrets/ntfy.yaml from the operator. Next: B, the phone web app (API MR 7),
-then C, laptop actions. After those: an ix-based AppArmor
+Follow "Control-plane plan" (top of this file). !160–!163 merged. This branch: B1 (#145). Next: B2, the React +
+shadcn/ui web app (web/, packaged by Nix, set as
+ivali.services.webUI.webApp), then C, laptop actions. After those: an ix-based AppArmor
 profile tested under NoNewPrivileges. Syncthing
 with the phone works (both folders shared, 2026-12-26). GRUB theme and the
 logind lid setting show at the next reboot. Local `main` carries a stray

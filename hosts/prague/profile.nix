@@ -288,6 +288,8 @@ in
     enable = true;
     address = "127.0.0.1";
     tailscaleServe = true;
+    # The phone web app's caller (issue #145).
+    operators.ivali.tailscaleLogin = "itsivali@outlook.com";
   };
 
   # Push alerts to the operator's phone (ntfy on the tailnet, issue #144).

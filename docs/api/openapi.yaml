@@ -33,6 +33,20 @@ info:
       operation at a time (409 `conflict`). A job left running when the API
       stopped is reported `interrupted` (outcome unknown), never `succeeded`.
     * Rate limit: 10 requests/s per TCP peer, burst 100 (`/health` exempt).
+    * The tailnet (issue #145): `https://prague.codlet-trench.ts.net`, the
+      phone web app's origin, is Tailscale Serve proxying to the API's Unix
+      socket (`IVALI_API_TAILNET_SOCKET`, only tailscaled and the API's
+      user can open it). There no bearer token is used: the caller is the
+      operator whose `tailscale_login` equals Serve's `Tailscale-User-Login`
+      (unknown login: 401, audited), and a mutation carries the operator
+      PIN in `X-Ivali-PIN` instead of a signature (bcrypt-checked; missing
+      or wrong: 401, audited; 5 wrong in a row lock PIN actions for 15
+      minutes: 429 `pin_locked`). Roles apply as on the loopback port,
+      before the PIN. `Tailscale-User-Login` sent to the loopback port is
+      ignored.
+    * The web app: outside `/api`, GET and HEAD serve its built files
+      (`IVALI_API_WEB_DIR`), `index.html` for its own routes, with a strict
+      Content-Security-Policy. Without it, `/` is the JSON 404.
 
     The legacy unversioned `/api/*` routes were removed (issue #121); they
     answer 404 like any unknown path.
@@ -42,8 +56,11 @@ info:
     the build.
 servers:
   - url: http://127.0.0.1:8080
+  - url: https://prague.codlet-trench.ts.net
+    description: The tailnet (Tailscale Serve → the API's socket; tailnetPIN)
 security:
   - bearer: []
+  - tailnetPIN: []
 
 paths:
   /api/v1/health:
@@ -331,6 +348,13 @@ components:
     bearer:
       type: http
       scheme: bearer
+    tailnetPIN:
+      type: apiKey
+      in: header
+      name: X-Ivali-PIN
+      description: >-
+        On the tailnet socket only (issue #145): the caller comes from
+        Tailscale Serve's Tailscale-User-Login; mutations carry the PIN.
 
   headers:
     X-Request-ID:

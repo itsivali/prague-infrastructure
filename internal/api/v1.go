@@ -91,7 +91,14 @@ func (s *Server) registerV1(mux *http.ServeMux) {
 	}
 	// Everything else, including the removed unversioned /api/* routes:
 	// JSON 404, or 405 with Allow when the path exists under another method.
-	mux.HandleFunc("/", s.v1NoRoute)
+	// Outside /api, the web app when one is configured (web.go, #145).
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if s.webDir != "" && isWebRequest(r) {
+			s.serveWeb(w, r)
+			return
+		}
+		s.v1NoRoute(w, r)
+	})
 }
 
 // v1NoRoute answers requests no v1 route matched: 405 with Allow when the

@@ -56,6 +56,13 @@ restart allowlisted units) and the gitops-activate boundary, never sudo.
 Rollbacks run IVALI_API_ROLLBACK_SCRIPT (services/web-ui sets the packaged
 rollback.sh), else the repository's scripts/rollback.sh.
 
+The phone web app (issue #145): IVALI_API_WEB_DIR is served at /, and
+IVALI_API_TAILNET_SOCKET is the Unix socket Tailscale Serve proxies to.
+There the caller is the operator whose tailscale_login matches Serve's
+Tailscale-User-Login, and a mutation carries the operator PIN
+(X-Ivali-PIN, checked against the bcrypt hash in IVALI_API_PIN_HASH_FILE)
+instead of a signature; 5 wrong PINs lock PIN actions for 15 minutes.
+
 Use --insecure to disable authentication (development only); every caller
 is then "insecure" with the admin role.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -85,6 +92,17 @@ is then "insecure" with the admin role.`,
 				JobsDir:          os.Getenv("IVALI_API_JOBS_DIR"),
 				RollbackScript:   os.Getenv("IVALI_API_ROLLBACK_SCRIPT"),
 				RestartableUnits: parseUnitList(os.Getenv("IVALI_API_RESTARTABLE_UNITS")),
+				// The phone web app (issue #145): its files, the Tailscale
+				// Serve socket, and the operator PIN's bcrypt hash.
+				WebDir:        os.Getenv("IVALI_API_WEB_DIR"),
+				TailnetSocket: os.Getenv("IVALI_API_TAILNET_SOCKET"),
+			}
+			if f := os.Getenv("IVALI_API_PIN_HASH_FILE"); f != "" {
+				hash, err := readSecretFile(f)
+				if err != nil {
+					return fmt.Errorf("operator PIN: %w", err)
+				}
+				cfg.PINHash = []byte(hash)
 			}
 
 			server := api.NewServer(cfg)
@@ -147,6 +165,7 @@ type operatorEntry struct {
 	Role           string `json:"role"`
 	TokenFile      string `json:"token_file"`
 	SigningKeyFile string `json:"signing_key_file,omitempty"`
+	TailscaleLogin string `json:"tailscale_login,omitempty"`
 }
 
 // loadOperators reads the operator manifest and each operator's token file
@@ -177,7 +196,7 @@ func loadOperators(manifest string) ([]api.Operator, error) {
 		if token == "" {
 			return nil, fmt.Errorf("operator %q: token file %s is empty", e.Name, e.TokenFile)
 		}
-		op := api.Operator{Name: e.Name, Role: role, Token: token}
+		op := api.Operator{Name: e.Name, Role: role, Token: token, TailscaleLogin: e.TailscaleLogin}
 		if e.SigningKeyFile != "" {
 			key, err := readSecretFile(e.SigningKeyFile)
 			if err != nil {

@@ -52,12 +52,14 @@ let
       # Build the full URL for the target
       targetUrl = serviceCfg.target;
 
-      # Health check URL for readiness probe
+      # Health check for the readiness probe: a unix: target is probed over
+      # its socket (issue #145).
+      isUnix = lib.hasPrefix "unix:" targetUrl;
       healthUrl =
-        if serviceCfg.healthCheck != null then
-          "${targetUrl}${serviceCfg.healthCheck}"
-        else
-          null;
+        if serviceCfg.healthCheck == null then null
+        else if isUnix then "http://localhost${serviceCfg.healthCheck}"
+        else "${targetUrl}${serviceCfg.healthCheck}";
+      curlHealth = lib.optionalString isUnix "--unix-socket ${lib.removePrefix "unix:" targetUrl} ";
 
     in
     {
@@ -104,7 +106,7 @@ let
           ${lib.optionalString (healthUrl != null) ''
             echo "[tailscale-serve-${name}] Waiting for health check at ${healthUrl}..."
             for i in $(seq 1 60); do
-              if curl -sf "${healthUrl}" >/dev/null 2>&1; then
+              if curl -sf ${curlHealth}${healthUrl} >/dev/null 2>&1; then
                 echo "[tailscale-serve-${name}] Health check passed"
                 break
               fi
