@@ -124,12 +124,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = with pkgs; [
-      bitwarden-cli
-      jq
-      libnotify
-    ] ++ lib.optional (inputs ? self)
-      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.bw-tui;
+    # bitwarden-cli, bw-tui, jq and libnotify are in the app catalog
+    # (packages/cli/secrets.nix, core.nix, desktop.nix; issue #146).
 
     home.sessionVariables = {
       BW_SESSION_DIR = "${config.xdg.cacheHome}/bitwarden";

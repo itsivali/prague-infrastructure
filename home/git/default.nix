@@ -15,7 +15,6 @@
 
 {
   imports = [
-    ./packages.nix
     ./git.nix
     ./delta.nix
   ];

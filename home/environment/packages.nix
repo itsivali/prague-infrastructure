@@ -4,16 +4,17 @@
 #
 # Purpose
 # -------
-# Home Manager user packages — imports the packages/user set which
-# includes all CLI tools. Shell-specific extras (zsh plugins) go here.
+# Shell completion data installed per user. The apps themselves are in the
+# app catalog (packages/, installed system-wide once, issue #146); the CLI
+# set used to be installed here a second time.
 #
 # Ownership
 # ---------
-# home.packages
+# home.packages (zsh-completions)
 #
 # Does NOT Own
 # ------------
-# - System-wide packages (packages/cli, packages/system)
+# - Apps (packages/gui, packages/cli)
 # - Shell tool configs (home/shell/tools/*.nix)
 # - Git tool configs (home/git/*.nix)
 # - Editor packages (home/editors/)
@@ -23,8 +24,5 @@
 { pkgs, ... }:
 
 {
-  home.packages = (import ../../packages/user { inherit pkgs; }) ++ (with pkgs; [
-    # Zsh plugins (not in system packages)
-    zsh-completions
-  ]);
+  home.packages = [ pkgs.zsh-completions ];
 }

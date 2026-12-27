@@ -28,16 +28,7 @@ in
 {
   imports = [ ./options.nix ];
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = with pkgs; [
-      # Google Cloud SDK
-      google-cloud-sdk
-
-      # Kubernetes (GKE)
-      kubectl
-      kubernetes-helm
-      kubectx
-      kustomize
-    ];
+    # The CLIs are in the app catalog (packages/cli/cloud.nix, issue #146).
 
     # Default GCP project/region/zone
     environment.sessionVariables = lib.mkMerge [

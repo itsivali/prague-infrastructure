@@ -33,10 +33,7 @@ in
     ivali.services.valkey.enable = true;
 
     # Database CLI tools
-    environment.systemPackages = with pkgs; [
-      postgresql
-      pgcli
-      valkey
-    ];
+    # The clients are in the app catalog (packages/cli/developer/databases.nix,
+    # issue #146); valkey-cli comes with the valkey service.
   };
 }

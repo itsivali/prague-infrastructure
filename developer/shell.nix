@@ -21,7 +21,7 @@
 # ------------
 # - Interactive shell config (home/shell/)
 # - Docker (virtualization/docker.nix)
-# - Language toolchains (developer/languages.nix)
+# - Language toolchains (packages/cli/developer, issue #146)
 #
 ##############################################################################
 

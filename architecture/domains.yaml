@@ -132,12 +132,40 @@ domains:
     level: 1
     paths:
       - packages/
+    # The app catalog (issue #146): which GUI and terminal apps are
+    # installed. Owns the ivali.apps, ivali.devops and ivali.dev.aiFallback
+    # options; reads other domains' enable options, imports nothing outside.
     public:
-      - packages/system/default.nix
-      - packages/cli/default.nix
-      - packages/desktop/default.nix
-      - packages/user/default.nix
+      - packages/default.nix
     internal:
+      - packages/cli/ai/ai-fallback.nix
+      - packages/cli/ai/assistants.nix
+      - packages/cli/ai/default.nix
+      - packages/cli/cloud.nix
+      - packages/cli/core.nix
+      - packages/cli/default.nix
+      - packages/cli/desktop.nix
+      - packages/cli/developer/databases.nix
+      - packages/cli/developer/default.nix
+      - packages/cli/developer/devops.nix
+      - packages/cli/developer/go.nix
+      - packages/cli/developer/kotlin.nix
+      - packages/cli/developer/nix.nix
+      - packages/cli/developer/node.nix
+      - packages/cli/developer/python.nix
+      - packages/cli/encryption.nix
+      - packages/cli/git.nix
+      - packages/cli/monitoring.nix
+      - packages/cli/platform.nix
+      - packages/cli/shell.nix
+      - packages/gui/browsers.nix
+      - packages/gui/communication.nix
+      - packages/gui/default.nix
+      - packages/gui/development.nix
+      - packages/gui/files.nix
+      - packages/gui/media.nix
+      - packages/gui/productivity.nix
+      - packages/gui/system.nix
     allowed_dependencies:
       - shared.theme
     forbidden_dependencies: ["*"]
@@ -226,18 +254,13 @@ domains:
       - developer/
     public:
       - developer/default.nix
+    # The developer apps moved to the app catalog (packages/cli/developer,
+    # packages/cli/ai; issue #146); configuration stays here.
     internal:
-      - developer/go.nix
-      - developer/node.nix
-      - developer/python.nix
-      - developer/kotlin.nix
-      - developer/nix.nix
-      - developer/devops.nix
       - developer/databases.nix
       - developer/aliases.nix
       - developer/shell.nix
       - developer/openhands.nix
-      - developer/languages.nix
     allowed_dependencies:
       - core.*
       - platform.*

@@ -134,18 +134,17 @@
       # Package sets
       # ─────────────────────────────────────────────
       packages.${system} = {
+        # The app catalog's sets (packages/, issue #146), as prague installs
+        # them: every GUI and terminal app, and the terminal apps alone.
         system = pkgs.buildEnv {
           name = "ivali-system-packages";
-          paths =
-            (import ./packages/cli { inherit pkgs; })
-            ++ (import ./packages/desktop { inherit pkgs; })
-            ++ [ self.packages.${system}.bw-tui ];
+          paths = nixosConfigurations.prague.config.ivali.apps.gui
+            ++ nixosConfigurations.prague.config.ivali.apps.cli;
         };
 
         user = pkgs.buildEnv {
           name = "ivali-user-packages";
-          paths = (import ./packages/user { inherit pkgs; })
-            ++ [ self.packages.${system}.bw-tui self.packages.${system}.ivali ];
+          paths = nixosConfigurations.prague.config.ivali.apps.cli;
         };
 
         bw-tui = pkgs.buildGoModule {
@@ -1095,6 +1094,38 @@
               bash ${./tests/gitlab-token-rotate-now.sh} ${./scripts}
               touch $out
             '';
+
+        # The app catalog (issue #146): which GUI and terminal apps are
+        # installed is decided in packages/ only, each app is installed in
+        # one place, and the restructuring lost and added nothing.
+        app-catalog =
+          let
+            c = nixosConfigurations.prague.config;
+            hm = c.home-manager.users.ivali;
+            name = p: p.pname or (builtins.parseDrvName p.name).name;
+            names = ps: lib.unique (map name ps);
+            system = names c.environment.systemPackages;
+            home = names hm.home.packages;
+            installed = lib.unique (system ++ home);
+            baseline = builtins.filter (l: l != "" && !(lib.hasPrefix "#" l))
+              (lib.splitString "\n" (builtins.readFile ./tests/app-catalog-baseline.txt));
+            # Added at both levels by NixOS and Home Manager themselves
+            # (programs.zsh, documentation, xdg mime), not by any app list.
+            baseModules = [ "bash-interactive" "man-db" "nix-zsh-completions" "shared-mime-info" "zsh" ];
+            twice = builtins.filter (n: builtins.elem n home && !(builtins.elem n baseModules)) system;
+            lost = builtins.filter (n: !(builtins.elem n installed)) baseline;
+            added = builtins.filter (n: !(builtins.elem n baseline)) installed;
+            homeManaged = builtins.filter (n: !(builtins.elem n home)) c.ivali.apps.homeManaged;
+            failures =
+              lib.optional (lost != [ ]) "apps no longer installed: ${toString lost}"
+              ++ lib.optional (added != [ ]) "apps installed that are not in the baseline: ${toString added}"
+              ++ lib.optional (twice != [ ]) "apps installed both system-wide and by Home Manager: ${toString twice}"
+              ++ lib.optional (homeManaged != [ ]) "catalog says Home Manager installs these, but it does not: ${toString homeManaged}";
+          in
+          if failures != [ ] then
+            throw "app-catalog: ${builtins.concatStringsSep "; " failures}"
+          else
+            pkgs.runCommand "app-catalog" { } "touch $out";
 
         # The ntfy server alerts reach the phone through (#144): loopback
         # only, published on the tailnet by Tailscale Serve, deny-all with

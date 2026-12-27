@@ -33,7 +33,7 @@ let
   p = mokka.palette;
 
   # The web apps used to launch microsoft-edge, which is not installed.
-  # Google Chrome is (packages/desktop), so they open as Chrome app windows.
+  # Google Chrome is (packages/gui/browsers.nix), so they open as Chrome app windows.
   localsend = osConfig.programs.localsend or { };
 
   ms365Icon = pkgs.fetchurl {
@@ -51,13 +51,9 @@ let
   };
 in
 {
-  home.packages = with pkgs; [
-    nautilus
-    gnome-text-editor
-    eog
-    evince
-    adwaita-icon-theme
-  ];
+  # The apps are in the app catalog (packages/gui, issue #146); the icon
+  # theme is part of the desktop's look.
+  home.packages = [ pkgs.adwaita-icon-theme ];
 
   programs.foot = {
     enable = true;

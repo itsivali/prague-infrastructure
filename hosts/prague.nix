@@ -77,10 +77,6 @@
     # Hyprland (UWSM) + Caelestia shell, greetd/tuigreet login.
     ivali.desktop.hyprland.enable = true;
 
-    # Developer tools.
-    ivali.kilocode.enable = true;
-    ivali.antigravity.enable = true;
-
     ##########################################################################
     # OBSERVABILITY
     ##########################################################################

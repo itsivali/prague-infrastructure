@@ -25,17 +25,17 @@
 #   home      — Home Manager configs; wired up in flake.nix directly
 #   hosts     — prague's spec, hardware and profile; wired up in flake.nix
 #   lib       — Nix helper functions, not modules
-#   packages  — package sets, not modules (except packages/system, below)
+#   (packages/ is the app catalog, imported below: issue #146)
 #   theme     — imported by the desktop and home modules that use it
 #   opencode, scripts, secrets, shared, tests — not NixOS modules
 #
 { ... }:
 {
   # Order matters for list-valued options (it is the merge order), so keep
-  # it stable: desktop and packages/system first, then alphabetical.
+  # it stable: desktop and the app catalog first, then alphabetical.
   imports = [
     ./desktop
-    ./packages/system
+    ./packages
     ./automation
     ./boot
     ./cache

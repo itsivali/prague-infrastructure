@@ -66,9 +66,46 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #145): tailnet identity, PIN, web app serving (B1)
+## In progress — this branch (issue #146): the app catalog
 
-`feature/api-tailnet-identity-and-pin-for-the-phone-web-app`
+`architecture/app-catalog-every-gui-and-terminal-app-in-packa` (rebased onto
+main after !164 merged)
+
+- Operator request 2026-12-28: every GUI and terminal app in one place,
+  grouped GUI / CLI with category folders; duplicates removed; Antigravity
+  and Kilo Code removed ("I don't use them anymore"). Operator choices:
+  layout packages/gui/<cat>.nix + packages/cli/<cat>.nix + cli/developer/,
+  cli/ai/; service tools stay with their service.
+- packages/default.nix: options ivali.apps.{gui,cli} (installed once,
+  system-wide) and ivali.apps.homeManaged (names of apps whose Home
+  Manager module installs and configures them: firefox, zed-editor, bat,
+  eza, fzf, zoxide, starship, direnv, btop, fastfetch, git, git-lfs).
+  Moved: developer/{go,node,python,kotlin,nix,devops,ai-fallback}.nix,
+  cloud CLIs, desktop/common/packages.nix, the home/desktop apps,
+  home/shell/bitwarden's tools, home/git/packages.nix, packages/{cli,
+  desktop,system,user}. Removed: developer/{kilocode,antigravity,
+  languages}.nix, prague's enables and its FHS cache. ivali.devops and
+  ivali.dev.aiFallback keep their names (now owned by shared.packages);
+  the ai wrapper tries opencode then claude.
+- `secrets.nix` is git-ignored (`*secret*`): the category is
+  encryption.nix.
+- Check `app-catalog`: installed set (system and ivali's home.packages) ==
+  tests/app-catalog-baseline.txt (agy, kilo removed deliberately); no app
+  both system-wide and per-user except 5 NixOS/HM base-module ones; every
+  homeManaged name really comes from Home Manager. On main: 48 apps
+  installed twice.
+- Closure: main 25.55 GiB -> 21.29 GiB. Besides Antigravity/Kilo, the
+  `gitlab` package (the GitLab server, no binaries) dropped out: it was
+  only kept by Home Manager's profile; system-wide it links nothing. The
+  operator confirmed it was a mistake for glab (installed): removed from
+  packages/cli/git.nix and the baseline.
+- architecture/domains.yaml: shared.packages lists the catalog; developer
+  keeps databases, aliases, shell, openhands. README tree; DOCS.md
+  regenerated (ivali docs).
+- Go: internal/commands/flow.go's AI fallback still names kilo and agy
+  (runAITool); they are simply absent now. Not changed here.
+
+## Issue #145 (!164, merged 2026-12-28): tailnet identity, PIN, web app serving (B1)
 
 - internal/api/tailnet.go: TailnetHandler (the routes, caller from
   Tailscale Serve's Tailscale-User-Login matched to an operator's
@@ -101,7 +138,7 @@ operator's API token and signing key.
   phone (Tailscale on) returns ivali/admin without a token; POST without
   the PIN → 401.
 
-## Issue #144 (!163, merged 2026-12-28): push alerts through ntfy
+## Issue #144 (!163, merged and deployed 2026-12-28): push alerts through ntfy
 
 `feature/push-alerts-to-the-phone-through-a-self-hosted-ntf`
 
@@ -783,9 +820,10 @@ MR 1 contents (merged):
 
 ## Next exact action
 
-Follow "Control-plane plan" (top of this file). !160–!163 merged. This branch: B1 (#145). Next: B2, the React +
-shadcn/ui web app (web/, packaged by Nix, set as
-ivali.services.webUI.webApp), then C, laptop actions. After those: an ix-based AppArmor
+Follow "Control-plane plan" (top of this file). !160–!164 merged; this
+branch is the app catalog (#146). Next: B2, the React + shadcn/ui web app
+(web/, packaged by Nix, set as ivali.services.webUI.webApp; served by the
+API, not an installed app, so not in the catalog), then C, laptop actions. After those: an ix-based AppArmor
 profile tested under NoNewPrivileges. Syncthing
 with the phone works (both folders shared, 2026-12-26). GRUB theme and the
 logind lid setting show at the next reboot. Local `main` carries a stray
