@@ -1074,6 +1074,58 @@
               touch $out
             '';
 
+        # The ntfy server alerts reach the phone through (#144): loopback
+        # only, published on the tailnet by Tailscale Serve, deny-all with
+        # one declared user and token from SOPS, iOS wake-ups through
+        # ntfy.sh (message IDs only), and notify.sh told where to publish.
+        ntfy =
+          let
+            c = nixosConfigurations.prague.config;
+            n = c.services.ntfy-sh;
+            st = n.settings;
+            serve = c.ivali.tailscale.serve.services.ntfy or null;
+            tmpl = c.sops.templates."ntfy.env" or null;
+            fw = c.networking.firewall;
+            openSomewhere = builtins.elem 2586 fw.allowedTCPPorts
+              || builtins.any (i: builtins.elem 2586 (i.allowedTCPPorts or [ ])) (builtins.attrValues fw.interfaces);
+            failures =
+              if !n.enable then [ "ntfy is not enabled" ] else
+              lib.optional ((st.listen-http or "") != "127.0.0.1:2586") "ntfy does not listen on loopback 127.0.0.1:2586 only"
+              ++ lib.optional ((st.base-url or "") != "https://prague.codlet-trench.ts.net:8443") "base-url is not the tailnet address"
+              ++ lib.optional ((st.auth-default-access or "") != "deny-all") "anonymous access is not denied"
+              ++ lib.optional (!(st.behind-proxy or false)) "behind-proxy is off (Tailscale Serve is the proxy)"
+              ++ lib.optional ((st.upstream-base-url or "") != "https://ntfy.sh") "no upstream: iOS gets alerts only while the app is open"
+              ++ lib.optional ((st.auth-access or [ ]) != [ "ivali:prague:rw" ]) "access is not exactly ivali:prague:rw"
+              ++ lib.optional (tmpl == null) "no sops template ntfy.env for the user and token"
+              ++ lib.optional (tmpl != null && n.environmentFile != tmpl.path) "ntfy does not read the sops template"
+              ++ lib.optional (tmpl != null && !(lib.hasInfix "NTFY_AUTH_USERS=ivali:${c.sops.placeholder.ntfy_ivali_hash or "?"}:user" tmpl.content))
+                "the template does not declare ivali from the ntfy_ivali_hash secret"
+              ++ lib.optional (tmpl != null && !(lib.hasInfix "NTFY_AUTH_TOKENS=ivali:${c.sops.placeholder.ntfy_publish_token or "?"}" tmpl.content))
+                "the template does not declare the publish token from ntfy_publish_token"
+              ++ lib.optional openSomewhere "2586 is open in the firewall"
+              ++ lib.optional (serve == null) "ntfy is not published with Tailscale Serve"
+              ++ lib.optional (serve != null && (serve.port != 8443 || serve.target != "http://127.0.0.1:2586"))
+                "Tailscale Serve does not map :8443 to 127.0.0.1:2586"
+              ++ lib.optional ((c.environment.etc."ivali/ntfy".text or "") != "url=http://127.0.0.1:2586\ntopic=prague\n")
+                "/etc/ivali/ntfy does not tell notify.sh where to publish"
+              ++ lib.optional ((c.sops.secrets.ntfy_publish_token.owner or "") != "ivali")
+                "the publish token is not readable by ivali (the reconciler's alerts)";
+          in
+          if failures != [ ] then
+            throw "ntfy: ${builtins.concatStringsSep "; " failures}"
+          else
+            pkgs.runCommand "ntfy" { } "touch $out";
+
+        # Every alert also goes to the phone through the tailnet ntfy (#144).
+        notify-push =
+          pkgs.runCommand "notify-push"
+            { nativeBuildInputs = with pkgs; [ bash coreutils gnugrep gnused ]; }
+            ''
+              export ZONEINFO=${pkgs.tzdata}/share/zoneinfo
+              bash ${./tests/notify-push.sh} ${./scripts/notify.sh}
+              touch $out
+            '';
+
         # HTML alert email: prague banner and fastfetch panel (#116).
         notify-banner =
           pkgs.runCommand "notify-banner"

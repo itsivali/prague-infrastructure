@@ -233,7 +233,63 @@ send_email() {
 }
 
 ###########################################################################
+# Push to the phone (issue #144)
+###########################################################################
+# The self-hosted ntfy on prague (services/ntfy), reached on loopback.
+# /etc/ivali/ntfy (declared in Nix) holds url= and topic=; the publish token
+# is a SOPS secret, sent in a 0600 header file so it is never on curl's
+# argv. Not configured means no push; nothing here stops the email.
+
+send_push() {
+  local conf="${NOTIFY_NTFY_FILE:-/etc/ivali/ntfy}"
+  local token_file="${NOTIFY_NTFY_TOKEN_FILE:-/run/secrets/ntfy_publish_token}"
+  [[ -r "$conf" ]] || return 0
+
+  local url topic
+  url="$(sed -n 's/^url=//p' "$conf" | head -n1)"
+  topic="$(sed -n 's/^topic=//p' "$conf" | head -n1)"
+  [[ -n "$url" && -n "$topic" ]] || return 0
+  if [[ ! -r "$token_file" ]]; then
+    echo "notify.sh: ntfy token not readable, skipping push" >&2
+    return 0
+  fi
+
+  local curl
+  curl="$(command -v curl 2>/dev/null || true)"
+  if [[ -z "$curl" ]]; then
+    local system_curl="${NOTIFY_SYSTEM_CURL:-/run/current-system/sw/bin/curl}"
+    [[ -x "$system_curl" ]] && curl="$system_curl"
+  fi
+  if [[ -z "$curl" ]]; then
+    echo "notify.sh: curl not available, skipping push" >&2
+    return 0
+  fi
+
+  local sev priority tags label
+  sev="$(severity "$MESSAGE")"
+  case "$sev" in
+    critical) priority=5 tags=rotating_light label=CRITICAL ;;
+    warning) priority=4 tags=warning label=WARNING ;;
+    recovered) priority=3 tags=white_check_mark label=RECOVERED ;;
+    *) priority=3 tags=information_source label=INFO ;;
+  esac
+
+  local headers
+  headers="$(umask 077 && mktemp)" || return 0
+  {
+    printf 'Authorization: Bearer %s\n' "$(head -n1 "$token_file")"
+    printf 'Title: %s · %s\n' "$HOST" "$label"
+    printf 'Priority: %s\n' "$priority"
+    printf 'Tags: %s\n' "$tags"
+  } > "$headers"
+  "$curl" -sS --max-time 10 -H "@${headers}" --data-binary "$MESSAGE" "${url%/}/${topic}" >/dev/null 2>&1 \
+    || echo "notify.sh: ntfy push failed" >&2
+  rm -f "$headers"
+}
+
+###########################################################################
 # Send — failures are non-fatal to the caller
 ###########################################################################
 
 send_email || true
+send_push || true
