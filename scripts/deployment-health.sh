@@ -459,18 +459,24 @@ emit_human() {
 ################################################################################
 
 write_results() {
-  local results_dir="/var/lib/deployment-health"
+  local results_dir="${DEPLOYMENT_HEALTH_RESULTS_DIR:-/var/lib/deployment-health}"
 
-  # Try to create directory (may fail if not running as root)
-  if ! mkdir -p "$results_dir" 2>/dev/null; then
-    # Can't write results — skip silently
+  # deployment-health.service (root) owns the results. Other callers (the
+  # GitOps reconciler's post-deploy gate runs as ivali) cannot write them:
+  # skip quietly (issue #141).
+  if ! mkdir -p "$results_dir" 2>/dev/null || [[ ! -w "$results_dir" ]]; then
     return 0
   fi
 
+  # Readable by the operator's tools (ivali status, the Telegram bot) whatever
+  # the unit's UMask: check names, states and messages, no secrets (#141).
+  umask 022
   mkdir -p "$results_dir/history" 2>/dev/null || true
+  chmod 0755 "$results_dir" "$results_dir/history" 2>/dev/null || true
 
   # Write current results
   emit_json > "$results_dir/last-results.json" 2>/dev/null || true
+  chmod 0644 "$results_dir/last-results.json" 2>/dev/null || true
 
   # Write last-ok marker for Prometheus
   if [[ "$FAIL" -gt 0 ]]; then
@@ -503,6 +509,7 @@ Time: $(date -Iseconds)" 2>/dev/null || true
   local ts
   ts="$(date +%s)"
   cp "$results_dir/last-results.json" "$results_dir/history/result-${ts}.json" 2>/dev/null || true
+  chmod 0644 "$results_dir/history/result-${ts}.json" 2>/dev/null || true
   ls -t "$results_dir"/history/result-*.json 2>/dev/null | tail -n +11 | xargs rm -f 2>/dev/null || true
 }
 

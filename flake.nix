@@ -694,6 +694,16 @@
               touch $out
             '';
 
+        # Health results are readable by the operator's tools whatever the
+        # unit's umask; a caller that cannot write them skips quietly (#141).
+        deployment-health-results =
+          pkgs.runCommand "deployment-health-results"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.gnugrep pkgs.gnused pkgs.findutils ]; }
+            ''
+              bash ${./tests/deployment-health-results.sh} ${./scripts/deployment-health.sh}
+              touch $out
+            '';
+
         # The rebuild skip in deployment-health.sh is for observers only; the
         # strict GitOps post-deploy gate always checks (issue #107).
         deployment-health-rebuild =

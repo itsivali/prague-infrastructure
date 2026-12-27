@@ -18,9 +18,56 @@ goes in sequential MRs through `ivali flow`.
 | !102 | #90 | Prague-only flake: explicit `nixosConfigurations.prague`; Tuscany, TestVM, `hosts/hosts.nix`, the hardware fallback and root auto-discovery removed; new `prague-only` check; new `declared_paths` architecture check (it removed 16 stale manifest entries). |
 | !103 | #91 | Desktop: Hyprland + UWSM, greetd/tuigreet (UWSM session only), pinned Caelestia fork over nixpkgs' plugin, Mokka tokens, GNOME/GDM/GNOME RDP retired; checks `desktop-session`, `hyprland-config`, `greeter-sessions`, `gitops-activation-mode`. See docs/DESKTOP.md. |
 
-## In progress — this branch (issue #140): the GitHub mirror stalled on a fake token
+## Control-plane plan (operator request 2026-12-27)
 
-`security/test-fixtures-never-contain-a-token-shaped-literal`
+Before the remaining open items: make the control plane refined and pretty,
+and add Telegram control. One MR each, in order:
+
+1. Health results readable (#141, this branch).
+2. Drift's critical services from the host, not a hardcoded list
+   (grafana-server is not on prague, so overall_drift is always true).
+3. The cd TUI (home/shell/core/startup/15-cd-dashboard.nix → `ivali
+   status`, internal/commands/status.go) redesigned: compact Mokka cards,
+   width-aware, < 300 ms, accurate (deployed commit vs main from the deploy
+   records, generation number and age, health from last-results.json, key
+   services, sync/tailnet, disk, branch and working tree). Today it compares
+   the stale local main, shows every component as "?", events always 0, a
+   raw store path and a 19-line domain list. Golden tests at 80/120 columns.
+4. Telegram bot (`ivali bot`): long polling (outbound only, no ports, no
+   Funnel); answers only the operator's numeric Telegram user ID; acts
+   through the local API as operator `telegram` (own role, token and
+   signing key, so roles, signing and audit apply). /status /health /drift
+   /jobs /deploy /rollback. No arbitrary shell.
+5. Laptop control and alerts.
+
+Operator decisions 2026-12-27: Telegram only (free Bot API; WhatsApp's
+official API needs a Meta Business account, unofficial clients break its
+terms). Laptop actions: lock screen, reboot/power off, restart services
+from a fixed list, screenshot. Destructive actions (deploy, rollback,
+reboot, power off): confirm button + a PIN kept in SOPS. Push messages:
+deploy finished/failed and health failures. Secrets the operator creates
+(never the agent): the bot token from @BotFather, the PIN, the `telegram`
+operator's API token and signing key.
+
+## In progress — this branch (issue #141): health results readable
+
+`bugfix/health-results-are-unreadable-to-the-operator-and-`
+
+- /var/lib/deployment-health/last-results.json and history/ were 0600/0700
+  root (deployment-health.service UMask=0077): no operator tool could read
+  them. The reconciler's gate (same script, as ivali) printed "line 473:
+  …: Permission denied" on every deploy.
+- write_results: results dir overridable (DEPLOYMENT_HEALTH_RESULTS_DIR,
+  for tests); skips quietly when the directory is not writable; files
+  0644, directories 0755 (check names, states, messages; no secrets). The
+  health domain stays the only writer.
+- Check `deployment-health-results` (7; RED 4; the writability guard
+  mutation-tested). `deployment-health-rebuild` still passes.
+- After deploy: the files become 0644 on the next timer run (≤ 5 min).
+
+## Issue #140 (!159, merged 2026-12-26): the GitHub mirror stalled on a fake token
+
+Mirror back in sync (55df54c, then 50d2f9d synced on its own).
 
 - GitLab is canonical; GitHub (public, github.com/itsivali/
   nixos-infrastructure) is only a push mirror (GitLab remote mirror
