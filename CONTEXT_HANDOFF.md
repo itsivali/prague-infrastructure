@@ -40,7 +40,24 @@ and add Telegram control. One MR each, in order:
    /jobs /deploy /rollback. No arbitrary shell.
 5. Laptop control and alerts.
 
-Operator decisions 2026-12-27: Telegram only (free Bot API; WhatsApp's
+**Superseded 2026-12-27 (operator):** no Telegram (activation needed a
+paid SMS). Instead: (A) push alerts through a self-hosted ntfy on the
+tailnet (#144), (B) a phone-first web app served by the API on the tailnet
+(API MR 7), identity from Tailscale Serve (Tailscale-User-Login, the
+operator's login itsivali@outlook.com) and the PIN for destructive actions,
+(C) laptop actions (lock, reboot/power off, restart a fixed list of
+services, screenshot) as API endpoints with roles, audit and PIN.
+The operator chose the PIN (told in the session, not recorded here): store
+only its bcrypt hash in SOPS; 4 digits, so lock PIN actions for 15 minutes
+after 5 wrong attempts. Web app: React + shadcn/ui, styled after the
+operator's portfolio (https://ivali.netlify.app: bg #0e0d0b, surfaces
+#15130f/#1d1a15, ink #ece6da, muted #8d8576, accent gold #c9a96e/#e6d2a8,
+hairlines rgba(236,230,218,.12); Cormorant Garamond display with italic
+accent words, Manrope 300 body; numbered uppercase eyebrows; pill buttons;
+film grain; ease cubic-bezier(0.22,1,0.36,1)). Steps
+4–5 below are replaced by A–C.
+
+Earlier operator decisions 2026-12-27: Telegram only (free Bot API; WhatsApp's
 official API needs a Meta Business account, unofficial clients break its
 terms). Laptop actions: lock screen, reboot/power off, restart services
 from a fixed list, screenshot. Destructive actions (deploy, rollback,
@@ -49,7 +66,35 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #143): the overview on cd
+## In progress — this branch (issue #144): push alerts through ntfy
+
+`feature/push-alerts-to-the-phone-through-a-self-hosted-ntf`
+
+- scripts/notify.sh `send_push`: after the email, POST the alert to
+  /etc/ivali/ntfy's url/topic with the token from
+  /run/secrets/ntfy_publish_token in a 0600 header file (never argv);
+  Priority 5/4/3 and Tags from `severity`; system curl fallback for narrow
+  unit PATHs (as sendmail, #108); every failure non-fatal.
+- services/ntfy (ivali.services.ntfy, enabled in hosts/prague/profile.nix):
+  ntfy-sh on 127.0.0.1:2586, base-url https://prague.codlet-trench.ts.net:8443
+  (Tailscale Serve), deny-all, auth-access ivali:prague:rw,
+  upstream-base-url https://ntfy.sh, NTFY_AUTH_USERS/NTFY_AUTH_TOKENS from
+  the sops template ntfy.env (secrets/ntfy.yaml: ntfy_ivali_hash,
+  ntfy_publish_token).
+- Checks: `notify-push` (17; RED 9 against main's notify.sh), `ntfy`
+  (RED: not enabled). notify-recipient and notify-banner still pass.
+- secrets/ntfy.yaml (2026-12-28): the operator asked the agent to generate
+  the values. The phone login password is the operator's choice (told in
+  the session, not recorded here); its bcrypt hash and a generated publish
+  token were encrypted with `sops --encrypt --filename-override
+  secrets/ntfy.yaml` (values never printed); the plaintext was shredded,
+  including a leftover sops temp file from the operator's first attempt.
+  The private age key is not on this account: the file cannot be
+  decrypted here, so changing a value means regenerating both.
+- After deploy: the phone's ntfy app adds server
+  https://prague.codlet-trench.ts.net:8443, user ivali, topic prague.
+
+## Issue #143 (!162, merged 2026-12-27): the overview on cd
 
 `feature/a-pretty-accurate-overview-when-you-cd-into-the-re` (stacked on
 !161, which is stacked on !160: merge !160, !161, then this)
@@ -703,10 +748,10 @@ MR 1 contents (merged):
 
 ## Next exact action
 
-Follow "Control-plane plan" (top of this file). Open: !160 (#141), !161 (#142) and
-this branch (#143, the overview), stacked in that order. Next: the
-Telegram bot (steps 4–5). After those: an ix-based AppArmor
-profile tested under NoNewPrivileges; API MR 7 (embedded GUI). Syncthing
+Follow "Control-plane plan" (top of this file). !160–!162 merged 2026-12-27. This branch (#144, ntfy) waits for
+secrets/ntfy.yaml from the operator. Next: B, the phone web app (API MR 7),
+then C, laptop actions. After those: an ix-based AppArmor
+profile tested under NoNewPrivileges. Syncthing
 with the phone works (both folders shared, 2026-12-26). GRUB theme and the
 logind lid setting show at the next reboot. Local `main` carries a stray
 old copy of #121 (be3908f, merged as 7282aae): base new branches on

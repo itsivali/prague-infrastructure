@@ -825,11 +825,23 @@ Notification contract
 Configured notification adapter
     ├── desktop
     ├── email
-    ├── web UI
-    └── WhatsApp / other provider when explicitly configured
+    ├── push: ntfy on the tailnet (implemented, #144)
+    └── web UI
 ```
 
 This keeps Alertmanager independent of a particular messaging provider.
+
+The implemented contract is `scripts/notify.sh`: every caller (the GitOps
+reconciler's deploy results and rollbacks, deployment-health failures) gets
+email and, since #144, a push to the operator's phone through the
+self-hosted ntfy (`services/ntfy`). ntfy listens on loopback, Tailscale Serve
+publishes it on the tailnet (`https://prague.codlet-trench.ts.net:8443`),
+anonymous access is denied, and the user and publish token come from SOPS.
+Priority follows the alert's severity (critical 5, warning 4, otherwise 3).
+For iOS, ntfy.sh relays only a poll request with the message ID; the phone
+fetches the message from prague. Telegram and WhatsApp were rejected
+(2026-12-27): Telegram needed a paid SMS activation, WhatsApp a Meta
+Business account.
 
 Telegram should not be treated as an architectural dependency.
 

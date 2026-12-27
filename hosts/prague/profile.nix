@@ -290,6 +290,9 @@ in
     tailscaleServe = true;
   };
 
+  # Push alerts to the operator's phone (ntfy on the tailnet, issue #144).
+  ivali.services.ntfy.enable = true;
+
   ############################################################################
   # SECURITY SCANNING
   ############################################################################
