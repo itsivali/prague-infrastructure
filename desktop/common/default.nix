@@ -29,6 +29,5 @@
     ./audio.nix
     ./environment.nix
     ./fonts.nix
-    ./packages.nix
   ];
 }

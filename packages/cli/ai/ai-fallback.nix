@@ -8,8 +8,9 @@
 # agents in priority order:
 #
 #   1. opencode — primary agent
-#   2. kilo     — fallback if opencode is not found on PATH
-#   3. agy      — fallback if kilo is not found on PATH
+#   2. claude   — Claude Code, if opencode is not found on PATH
+#
+# (Kilo Code and Antigravity were removed, issue #146.)
 #
 # This ensures uninterrupted agentic development regardless of which tool
 # is available on any given machine or environment.
@@ -19,12 +20,12 @@
 #
 # Ownership
 # ---------
-# environment.systemPackages
+# ivali.apps.cli (the app catalog, packages/default.nix)
 #
 # Dependencies
 # ------------
-# Intended for use alongside ivali.kilocode and ivali.antigravity being
-# enabled. The wrapper degrades gracefully if any tool is absent.
+# The agents come from packages/cli/ai/assistants.nix. The wrapper degrades
+# gracefully if either is absent.
 #
 ##############################################################################
 
@@ -36,7 +37,7 @@ let
   ai-wrapper = pkgs.writeShellScriptBin "ai" ''
     # ai — AI coding agent fallback wrapper
     #
-    # Priority order: opencode → kilo → agy
+    # Priority order: opencode → claude
     # Passes all arguments through to the selected agent.
 
     _try_agent() {
@@ -49,11 +50,10 @@ let
     }
 
     _try_agent opencode "$@"
-    _try_agent kilo     "$@"
-    _try_agent agy      "$@"
+    _try_agent claude   "$@"
 
     echo "[ai] ERROR: no AI coding agent found on PATH." >&2
-    echo "[ai] Install at least one of: opencode, kilo (kilocode), agy (antigravity)" >&2
+    echo "[ai] Install at least one of: opencode, claude (Claude Code)" >&2
     exit 1
   '';
 in
@@ -63,8 +63,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [
-      ai-wrapper
-    ];
+    ivali.apps.cli = [ ai-wrapper ];
   };
 }

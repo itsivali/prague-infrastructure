@@ -325,6 +325,13 @@ The fundamental invariant is:
 
 The repository is organized by **architectural domain**, not merely by technology.
 
+Which apps are installed is decided in one place, `packages/` (issue #146): desktop apps
+under `packages/gui/<category>.nix`, terminal apps under `packages/cli/<category>.nix`,
+each installed once. An app's settings stay with the module that configures it (for
+example `home/shell` for the prompt, `home/git` for git), and tools a service needs (restic,
+tailscale, valkey, the security scanners) stay with that service. Check `app-catalog`
+holds the installed set to `tests/app-catalog-baseline.txt`.
+
 ```text
 .
 ├── flake.nix
@@ -339,8 +346,10 @@ The repository is organized by **architectural domain**, not merely by technolog
 │
 ├── desktop/               # Hyprland / UWSM desktop (system layer)
 ├── home/                  # Home Manager configuration
-├── developer/             # Development environments
-├── packages/              # Package sets
+├── developer/             # Developer configuration (databases, aliases, login shell)
+├── packages/              # The app catalog: every GUI and terminal app
+│   ├── gui/               #   browsers, communication, productivity, media, files, system
+│   └── cli/               #   core, shell, monitoring, git, encryption, cloud, ai/, developer/
 │
 ├── services/              # Reusable infrastructure services
 ├── observability/         # Metrics, logs, traces and alerting

@@ -150,22 +150,6 @@ in
   goBinaryCache.enable = true;
 
   ############################################################################
-  # FHS ENVIRONMENT CACHE
-  # Caches FHS environment builds (kilocode, antigravity, etc.) in the
-  # attic binary cache so they are restored in seconds instead of being
-  # rebuilt from scratch. FHS environments are expensive to build because
-  # they create entire Linux filesystem hierarchies.
-  ############################################################################
-  fhsCache = lib.mkIf (config.ivali.kilocode.enable || config.ivali.antigravity.enable) {
-    enable = true;
-    packages = lib.optionals config.ivali.kilocode.enable [
-      config.ivali.kilocode.package
-    ] ++ lib.optionals config.ivali.antigravity.enable [
-      config.ivali.antigravity.package
-    ];
-  };
-
-  ############################################################################
   # BINARY CACHE (attic)
   # Dormant by design: the attic signing key has not been provisioned yet, so
   # `publicKey` stays empty. The consumer module is fail-safe — it only wires
