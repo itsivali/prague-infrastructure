@@ -7,7 +7,10 @@ in
 {
   programs.zsh.initContent = ''
     ######################################################################
-    # Auto-dashboard — launch ivali dashboard on cd into repo
+    # Overview on cd into the repo (issue #143): `ivali overview` reads
+    # local state only (deploy records, health results, systemd, git,
+    # /proc), so it is fast enough for every new shell. `ivali dashboard`
+    # is the full TUI.
     ######################################################################
     _ivali_auto_dashboard() {
       # Only trigger on interactive terminals
@@ -21,8 +24,7 @@ in
         # Only show once per shell session
         if [[ -z "$IVALI_DASHBOARD_SHOWN" ]] && command -v ivali &>/dev/null; then
           export IVALI_DASHBOARD_SHOWN=1
-          # Brief health summary on cd, not the full TUI (use `ivali dashboard` for that)
-          ivali status 2>/dev/null || true
+          ivali overview 2>/dev/null || true
         fi
       fi
     }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -35,6 +36,10 @@ var criticalServices = []string{
 	"prometheus.service",
 	"grafana-server.service",
 }
+
+// CriticalServices returns the units health and drift check, for views
+// that show them (ivali overview).
+func CriticalServices() []string { return slices.Clone(criticalServices) }
 
 // NewHealthService creates a health service.
 func NewHealthService() *healthService {

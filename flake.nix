@@ -634,6 +634,28 @@
                 touch $out
               '';
 
+        # The cd hook shows `ivali overview` (#143), and the overview's
+        # colours are the Mokka palette: each colour constant in
+        # internal/overview/render.go equals theme/mokka/colors.nix.
+        overview-on-cd =
+          let
+            hm = nixosConfigurations.prague.config.home-manager.users.ivali;
+            zsh = hm.programs.zsh.initContent;
+            mokka = (import ./theme/mokka/colors.nix).palette;
+            src = builtins.readFile ./internal/overview/render.go;
+            names = [ "mauve" "text" "subtext0" "overlay0" "green" "yellow" "red" ];
+            flat = lib.replaceStrings [ " " "\t" ] [ "" "" ] src;
+            wrong = builtins.filter (n: !(lib.hasInfix "${n}=\"#${mokka.${n}}\"" flat)) names;
+            failures =
+              lib.optional (!(lib.hasInfix "ivali overview" zsh)) "the cd hook does not run ivali overview"
+              ++ lib.optional (lib.hasInfix "ivali status 2>" zsh) "the cd hook still runs ivali status"
+              ++ lib.optional (wrong != [ ]) "overview colours differ from theme/mokka: ${builtins.concatStringsSep ", " wrong}";
+          in
+          if failures != [ ] then
+            throw "overview-on-cd: ${builtins.concatStringsSep "; " failures}"
+          else
+            pkgs.runCommand "overview-on-cd" { } "touch $out";
+
         notify-recipient =
           pkgs.runCommand "notify-recipient"
             { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.gnused ]; }
