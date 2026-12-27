@@ -151,7 +151,7 @@
         bw-tui = pkgs.buildGoModule {
           name = "bw-tui";
           src = goSrc;
-          vendorHash = "sha256-cGilGwaEoLUnkzxiMjbT6SdEE7nFKMp2gup7HlXnB5s=";
+          vendorHash = "sha256-F3hwr9pl+nFrBb4QtV59ZQxdtQhPhcyx3kJoI8Qxyvs=";
           subPackages = [ "cmd/bw-tui" ];
           preBuild = "export CGO_ENABLED=0";
         };
@@ -159,7 +159,7 @@
         ivali = pkgs.buildGoModule {
           name = "ivali";
           src = goSrc;
-          vendorHash = "sha256-cGilGwaEoLUnkzxiMjbT6SdEE7nFKMp2gup7HlXnB5s=";
+          vendorHash = "sha256-F3hwr9pl+nFrBb4QtV59ZQxdtQhPhcyx3kJoI8Qxyvs=";
           subPackages = [ "cmd/ivali" ];
           preBuild = "export CGO_ENABLED=0";
         };
@@ -846,7 +846,23 @@
               ++ lib.optional (builtins.elem w.port c.networking.firewall.allowedTCPPorts) "port ${toString w.port} is open"
               ++ lib.optional (!w.tailscaleServe || serve == null) "the API is not behind Tailscale Serve"
               ++ lib.optional (serve != null && serve.funnel) "the API is on Tailscale Funnel (public internet)"
-              ++ lib.optional (serve != null && serve.target != "http://127.0.0.1:${toString w.port}") "Serve does not target the loopback API"
+              # Issue #145: Serve proxies to the API's tailnet socket, where its
+              # Tailscale-User-Login header is trusted; only tailscaled (root)
+              # and the API's user can open it, never other local processes.
+              ++ lib.optional (serve != null && serve.target != "unix:/run/operations-web-ui/tailnet.sock")
+                "Serve does not target the API's tailnet socket"
+              ++ lib.optional ((env.IVALI_API_TAILNET_SOCKET or "") != "/run/operations-web-ui/tailnet.sock")
+                "the API does not listen on the tailnet socket"
+              ++ lib.optional (!(builtins.elem "operations-web-ui" (lib.toList (svc.serviceConfig.RuntimeDirectory or [ ]))))
+                "the socket's directory is not the unit's RuntimeDirectory"
+              ++ lib.optional ((svc.serviceConfig.RuntimeDirectoryMode or "0755") != "0700")
+                "the socket's directory is not private (RuntimeDirectoryMode 0700)"
+              ++ lib.optional ((env.IVALI_API_PIN_HASH_FILE or "") != "/run/secrets/api_pin_hash")
+                "the API does not read the PIN hash from the api_pin_hash secret"
+              ++ lib.optional ((c.sops.secrets.api_pin_hash.owner or "") != "ivali" || (c.sops.secrets.api_pin_hash.mode or "") != "0400")
+                "the PIN hash secret is not 0400 ivali"
+              ++ lib.optional ((w.operators.ivali.tailscaleLogin or null) != "itsivali@outlook.com")
+                "operator ivali does not declare the Tailscale login itsivali@outlook.com"
               ++ lib.optional (!(lib.hasPrefix "/nix/store/" (env.IVALI_API_ROLLBACK_SCRIPT or "") && lib.hasSuffix "/rollback.sh" (env.IVALI_API_ROLLBACK_SCRIPT or "")))
                 "IVALI_API_ROLLBACK_SCRIPT is not the packaged rollback.sh"
               ++ lib.optional (builtins.elem "ivali-api" jobs) "Prometheus scrapes the API, which has no /metrics"
@@ -862,8 +878,10 @@
                   start = su.script or "";
                   stop = su.preStop or "";
                 in
-                lib.optional (!(lib.hasInfix "tailscale serve --bg --https=443 --set-path=/ http://127.0.0.1:${toString w.port}" start))
+                lib.optional (!(lib.hasInfix "tailscale serve --bg --https=443 --set-path=/ unix:/run/operations-web-ui/tailnet.sock" start))
                   "the Serve unit does not run `tailscale serve --bg --https=443 --set-path=/ <target>`"
+                ++ lib.optional (!(lib.hasInfix "curl -sf --unix-socket /run/operations-web-ui/tailnet.sock http://localhost/api/v1/health" (su.preStart or "")))
+                  "the Serve unit's health check does not probe the socket"
                 ++ lib.optional (lib.hasInfix "--remove" (start + stop)) "the Serve unit uses --remove, which tailscale does not have"
                 ++ lib.optional (!(lib.hasInfix "tailscale serve --https=443 --set-path=/ off" stop))
                   "the Serve unit does not turn its mapping off when stopped"
@@ -1009,8 +1027,12 @@
           # derivation at evaluation).
             pkgs.runCommand "api-operators" { nativeBuildInputs = [ pkgs.jq ]; } ''
               m=${manifest}
-              jq -e 'length == 2 and all(.[]; (keys - ["signing_key_file"]) == ["name", "role", "token_file"])' "$m" >/dev/null ||
-                { echo "manifest entries are not {name, role, token_file[, signing_key_file]}:"; cat "$m"; exit 1; }
+              jq -e 'length == 2 and all(.[]; (keys - ["signing_key_file", "tailscale_login"]) == ["name", "role", "token_file"])' "$m" >/dev/null ||
+                { echo "manifest entries are not {name, role, token_file[, signing_key_file][, tailscale_login]}:"; cat "$m"; exit 1; }
+              jq -e '.[] | select(.name == "ivali" and .tailscale_login == "itsivali@outlook.com")' "$m" >/dev/null ||
+                { echo "ivali's tailscale_login is not in the manifest (issue #145)"; exit 1; }
+              jq -e '.[] | select(.name == "ci" and (has("tailscale_login") | not))' "$m" >/dev/null ||
+                { echo "an operator without a Tailscale login got one in the manifest"; exit 1; }
               jq -e --arg f ${(secret "api_token").path} --arg k ${(secret "api_hmac_secret").path} \
                 '.[] | select(.name == "ivali" and .role == "admin" and .token_file == $f and .signing_key_file == $k)' "$m" >/dev/null ||
                 { echo "ivali is not admin with the api_token secret and its own signing key (api_hmac_secret)"; exit 1; }

@@ -74,3 +74,25 @@ func TestLoadOperators(t *testing.T) {
 		t.Error("missing manifest accepted")
 	}
 }
+
+// Issue #145: an operator may declare its Tailscale login, the tailnet
+// user who is that operator on the Tailscale Serve socket.
+func TestLoadOperators_TailscaleLogin(t *testing.T) {
+	dir := t.TempDir()
+	tok := filepath.Join(dir, "tok")
+	key := filepath.Join(dir, "key")
+	for _, p := range []string{tok, key} {
+		if err := os.WriteFile(p, []byte(strings.Repeat("t", 40)+filepath.Base(p)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	manifest := filepath.Join(dir, "ops.json")
+	if err := os.WriteFile(manifest, []byte(`[{"name":"ivali","role":"admin","token_file":"`+tok+`","signing_key_file":"`+key+
+		`","tailscale_login":"itsivali@outlook.com"}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ops, err := loadOperators(manifest)
+	if err != nil || len(ops) != 1 || ops[0].TailscaleLogin != "itsivali@outlook.com" {
+		t.Errorf("loadOperators = %+v, %v; want ivali with tailscale login itsivali@outlook.com", ops, err)
+	}
+}

@@ -124,6 +124,16 @@
               shared with another operator.
             '';
           };
+          tailscaleLogin = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "itsivali@outlook.com";
+            description = ''
+              The tailnet user (Tailscale-User-Login) who is this operator on
+              the Tailscale Serve socket (issue #145): the phone web app's
+              caller. Its mutations need the operator PIN. Unique.
+            '';
+          };
         };
       });
       default = { };
@@ -134,6 +144,23 @@
         The operator's name is the actor of the jobs, audit entries and
         deployment records it causes. The API refuses to start with an
         invalid set (short or shared tokens).
+      '';
+    };
+
+    pinHashSecret = lib.mkOption {
+      type = lib.types.str;
+      default = "api_pin_hash";
+      description = ''
+        Key in secrets/web-ui-pin.yaml holding the bcrypt hash of the
+        operator PIN that tailnet (web app) mutations carry (issue #145).
+      '';
+    };
+
+    webApp = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      description = ''
+        The phone web app's built files, served at / (issue #145).
       '';
     };
 
@@ -151,6 +178,7 @@
     let
       cfg = config.ivali.services.webUI;
       tokenSecrets = lib.unique (lib.mapAttrsToList (_: o: o.tokenSecret) cfg.operators);
+      tailnetSocket = "/run/operations-web-ui/tailnet.sock";
       signingSecrets = lib.unique (lib.filter (x: x != null) (lib.mapAttrsToList (_: o: o.signingKeySecret) cfg.operators));
       # Names, roles and token paths only; the tokens stay in SOPS.
       operatorManifest = pkgs.writeText "ivali-api-operators.json" (builtins.toJSON
@@ -161,6 +189,8 @@
             token_file = config.sops.secrets.${o.tokenSecret}.path;
           } // lib.optionalAttrs (o.signingKeySecret != null) {
             signing_key_file = config.sops.secrets.${o.signingKeySecret}.path;
+          } // lib.optionalAttrs (o.tailscaleLogin != null) {
+            tailscale_login = o.tailscaleLogin;
           })
           cfg.operators));
     in
@@ -230,12 +260,21 @@
         signingKeySecret = "api_hmac_secret";
       };
 
-      # Each operator's bearer token and signing key.
-      sops.secrets = lib.genAttrs (tokenSecrets ++ signingSecrets) (_: {
-        sopsFile = ../../secrets/web-ui.yaml;
-        owner = "ivali";
-        mode = "0400";
-      });
+      # Each operator's bearer token and signing key; behind Tailscale Serve,
+      # the operator PIN's bcrypt hash (issue #145).
+      sops.secrets = lib.genAttrs (tokenSecrets ++ signingSecrets)
+        (_: {
+          sopsFile = ../../secrets/web-ui.yaml;
+          owner = "ivali";
+          mode = "0400";
+        })
+      // lib.optionalAttrs cfg.tailscaleServe {
+        ${cfg.pinHashSecret} = {
+          sopsFile = ../../secrets/web-ui-pin.yaml;
+          owner = "ivali";
+          mode = "0400";
+        };
+      };
 
       systemd.services.operations-web-ui = {
         description = "Operations Web UI API Server";
@@ -286,6 +325,11 @@
           # The packaged rollback.sh (with its lib/), never the working
           # copy's (issue #125).
           IVALI_API_ROLLBACK_SCRIPT = "${../../scripts}/rollback.sh";
+          # Tailscale Serve's socket and the PIN for its callers, and the
+          # phone web app (issue #145).
+          IVALI_API_TAILNET_SOCKET = lib.mkIf cfg.tailscaleServe tailnetSocket;
+          IVALI_API_PIN_HASH_FILE = lib.mkIf cfg.tailscaleServe config.sops.secrets.${cfg.pinHashSecret}.path;
+          IVALI_API_WEB_DIR = lib.mkIf (cfg.webApp != null) "${cfg.webApp}";
         };
 
         serviceConfig = {
@@ -328,6 +372,10 @@
 
           # ivali-api: durable job records (issue #121).
           StateDirectory = [ "deployment" "ivali-api" ];
+          # The Tailscale Serve socket's directory (issue #145): private, so
+          # only the API's user and root (tailscaled) reach the socket.
+          RuntimeDirectory = "operations-web-ui";
+          RuntimeDirectoryMode = "0700";
 
           # Restrict system calls
           SystemCallFilter = [ "@system-service" "~@privileged" "~@resources" ];
@@ -366,7 +414,9 @@
         services = {
           "web-ui" = {
             path = "/";
-            target = "http://127.0.0.1:${toString cfg.port}";
+            # The tailnet socket, where Serve's identity header is trusted
+            # (issue #145); the TCP port stays loopback-only for local tools.
+            target = "unix:${tailnetSocket}";
             port = 443;
             healthCheck = "/api/v1/health";
             after = [ "operations-web-ui.service" ];

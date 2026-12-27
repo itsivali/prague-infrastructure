@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"strings"
 )
 
 // Operator identity and roles (issue #123). Every caller is a named
@@ -61,6 +62,9 @@ type Operator struct {
 	Role       Role
 	Token      string
 	SigningKey string
+	// TailscaleLogin is the tailnet user (Tailscale-User-Login) who is this
+	// operator on the Tailscale Serve socket (issue #145). Optional.
+	TailscaleLogin string
 }
 
 // minTokenLen is the shortest bearer token accepted (e.g. 32 random hex
@@ -114,6 +118,16 @@ func validateOperators(ops []Operator) error {
 			}
 			if j != i && other.Name != op.Name && subtle.ConstantTimeCompare([]byte(op.SigningKey), []byte(other.SigningKey)) == 1 {
 				return fmt.Errorf("operators %s and %s share a signing key", op.Name, other.Name)
+			}
+		}
+	}
+	for i, op := range ops {
+		if op.TailscaleLogin == "" {
+			continue
+		}
+		for _, other := range ops[:i] {
+			if other.Name != op.Name && strings.EqualFold(other.TailscaleLogin, op.TailscaleLogin) {
+				return fmt.Errorf("operators %s and %s share the tailscale login %s", other.Name, op.Name, op.TailscaleLogin)
 			}
 		}
 	}
@@ -181,6 +195,14 @@ func (s *Server) requireRole(min Role, next http.HandlerFunc) http.HandlerFunc {
 // nothing to verify against.
 func (s *Server) requireSignature(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// The tailnet socket's browser callers prove the action with the
+		// operator PIN instead (tailnet.go, issue #145).
+		if len(s.operators) > 0 && viaTailnet(r) {
+			if s.checkPIN(w, r) {
+				next(w, r)
+			}
+			return
+		}
 		if len(s.operators) > 0 {
 			c := callerOf(r)
 			if err := s.verifyRequestSignature(r, c.signingKey); err != nil {

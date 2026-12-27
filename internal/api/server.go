@@ -8,6 +8,7 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -53,6 +54,17 @@ type Server struct {
 	// window so an identical request cannot be replayed.
 	nonceMu sync.Mutex
 	nonces  map[string]int64
+
+	// The operator PIN for tailnet mutations (tailnet.go, issue #145): its
+	// bcrypt hash and the wrong-PIN lockout. now is replaced in tests.
+	pinHash []byte
+	pin     pinGuard
+	now     func() time.Time
+
+	// The phone web app's files (web.go) and the Tailscale Serve socket
+	// (tailnet.go), issue #145. Empty: neither.
+	webDir        string
+	tailnetSocket string
 }
 
 // Config holds the API server configuration.
@@ -73,6 +85,14 @@ type Config struct {
 	RollbackScript string
 	// JobsDir holds the durable job records (default /var/lib/ivali-api/jobs).
 	JobsDir string
+	// TailnetSocket is the Unix socket Tailscale Serve proxies to; there
+	// the caller is the operator with the request's Tailscale login, and
+	// mutations need the PIN (issue #145). Empty: no socket.
+	TailnetSocket string
+	// PINHash is the bcrypt hash of the operator PIN for tailnet mutations.
+	PINHash []byte
+	// WebDir holds the phone web app's built files, served at /.
+	WebDir string
 	// RestartableUnits is the set POST /api/v1/services/{unit}/restart may
 	// restart; from Nix, the same list the polkit rule allows. Empty: the
 	// built-in ServiceRestartAllowlist.
@@ -174,6 +194,9 @@ func NewServer(cfg Config) *Server {
 		followUnit:     followJournal,
 		jobsDir:        jobsDir,
 		restartable:    restartable,
+		pinHash:        cfg.PINHash,
+		webDir:         cfg.WebDir,
+		tailnetSocket:  cfg.TailnetSocket,
 		addr:           cfg.Addr,
 		repoDir:        cfg.RepoDir,
 		deployment:     deploy,
@@ -225,6 +248,25 @@ func (s *Server) Start() error {
 		IdleTimeout:  120 * time.Second,
 	}
 
+	if s.tailnetSocket != "" {
+		l, err := listenTailnet(s.tailnetSocket)
+		if err != nil {
+			return fmt.Errorf("tailnet socket %s: %w", s.tailnetSocket, err)
+		}
+		tsrv := &http.Server{
+			Handler:      s.TailnetHandler(),
+			ReadTimeout:  srv.ReadTimeout,
+			WriteTimeout: srv.WriteTimeout,
+			IdleTimeout:  srv.IdleTimeout,
+		}
+		go func() {
+			if err := tsrv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Printf("tailnet socket: %v", err)
+			}
+		}()
+		log.Printf("Operations API (Tailscale Serve) listening on unix:%s", s.tailnetSocket)
+	}
+
 	log.Printf("Operations API listening on %s", s.addr)
 	return srv.ListenAndServe()
 }
@@ -250,6 +292,11 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 		// No operators: development mode (Start refuses it unless --insecure).
 		if len(s.operators) == 0 {
 			next(w, withCaller(r, insecureIdentity))
+			return
+		}
+		// The Tailscale Serve socket: the caller is the tailnet user (#145).
+		if viaTailnet(r) {
+			s.authenticateTailnet(w, r, next)
 			return
 		}
 
