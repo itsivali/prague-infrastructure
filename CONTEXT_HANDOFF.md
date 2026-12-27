@@ -46,7 +46,15 @@ tailnet (#144), (B) a phone-first web app served by the API on the tailnet
 (API MR 7), identity from Tailscale Serve (Tailscale-User-Login, the
 operator's login itsivali@outlook.com) and the PIN for destructive actions,
 (C) laptop actions (lock, reboot/power off, restart a fixed list of
-services, screenshot) as API endpoints with roles, audit and PIN. Steps
+services, screenshot) as API endpoints with roles, audit and PIN.
+The operator chose the PIN (told in the session, not recorded here): store
+only its bcrypt hash in SOPS; 4 digits, so lock PIN actions for 15 minutes
+after 5 wrong attempts. Web app: React + shadcn/ui, styled after the
+operator's portfolio (https://ivali.netlify.app: bg #0e0d0b, surfaces
+#15130f/#1d1a15, ink #ece6da, muted #8d8576, accent gold #c9a96e/#e6d2a8,
+hairlines rgba(236,230,218,.12); Cormorant Garamond display with italic
+accent words, Manrope 300 body; numbered uppercase eyebrows; pill buttons;
+film grain; ease cubic-bezier(0.22,1,0.36,1)). Steps
 4–5 below are replaced by A–C.
 
 Earlier operator decisions 2026-12-27: Telegram only (free Bot API; WhatsApp's
@@ -75,11 +83,14 @@ operator's API token and signing key.
   ntfy_publish_token).
 - Checks: `notify-push` (17; RED 9 against main's notify.sh), `ntfy`
   (RED: not enabled). notify-recipient and notify-banner still pass.
-- **Blocked on the operator:** secrets/ntfy.yaml does not exist yet, so the
-  system does not build (sops-nix validates the file). The operator runs
-  `nix run nixpkgs#ntfy-sh -- user hash` and `… token generate` and puts
-  the two values in `sops secrets/ntfy.yaml`; then commit the encrypted
-  file on this branch (never decrypt it).
+- secrets/ntfy.yaml (2026-12-28): the operator asked the agent to generate
+  the values. The phone login password is the operator's choice (told in
+  the session, not recorded here); its bcrypt hash and a generated publish
+  token were encrypted with `sops --encrypt --filename-override
+  secrets/ntfy.yaml` (values never printed); the plaintext was shredded,
+  including a leftover sops temp file from the operator's first attempt.
+  The private age key is not on this account: the file cannot be
+  decrypted here, so changing a value means regenerating both.
 - After deploy: the phone's ntfy app adds server
   https://prague.codlet-trench.ts.net:8443, user ivali, topic prague.
 
