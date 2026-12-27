@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func buildBinary(t *testing.T) string {
@@ -225,5 +226,28 @@ func TestIntegrationHelp(t *testing.T) {
 	}
 	if !strings.Contains(output, "Operations") {
 		t.Errorf("expected 'Operations' in help output")
+	}
+}
+
+// Issue #143: the overview shown on cd runs fast, prints every card and,
+// piped with NO_COLOR, no escape codes.
+func TestIntegrationOverview(t *testing.T) {
+	binary := buildBinary(t)
+	start := time.Now()
+	output, code := runIvali(t, binary, "overview", "--width", "100")
+	elapsed := time.Since(start)
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d\noutput:\n%s", code, output)
+	}
+	for _, want := range []string{"Deploy", "Services", "Workspace", "System"} {
+		if !strings.Contains(output, want) {
+			t.Errorf("missing card %q:\n%s", want, output)
+		}
+	}
+	if strings.Contains(output, "\x1b[") {
+		t.Errorf("escape codes with NO_COLOR:\n%q", output)
+	}
+	if elapsed > 2*time.Second {
+		t.Errorf("overview took %v; it runs on every cd", elapsed)
 	}
 }

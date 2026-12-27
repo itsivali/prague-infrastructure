@@ -1138,7 +1138,14 @@ For diagnostics:
 ivali doctor
 ```
 
-For status:
+For a glance at prague (deploy, health, services, workspace, system; the
+same view the shell shows when you `cd` into the repository):
+
+```bash
+ivali overview
+```
+
+For the repository inventory (modules, domains, hosts):
 
 ```bash
 ivali status
@@ -1211,6 +1218,7 @@ Before performing destructive or hardware-sensitive operations, verify the gener
 ## Repository
 
 ```bash
+ivali overview      # shown on cd into the repo
 ivali status
 ivali doctor
 ivali verify

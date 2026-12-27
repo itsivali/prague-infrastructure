@@ -49,10 +49,33 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #142): drift's critical services
+## In progress — this branch (issue #143): the overview on cd
 
-`bugfix/drift-flags-grafana-server-which-prague-does-not-r` (stacked on
-!160; merge !160 first)
+`feature/a-pretty-accurate-overview-when-you-cd-into-the-re` (stacked on
+!161, which is stacked on !160: merge !160, !161, then this)
+
+- Operator choice 2026-12-27: the "Cards" layout. New `ivali overview`
+  (internal/overview: Collect + Render; internal/commands/overview.go);
+  the cd hook (home/shell/core/startup/15-cd-dashboard.nix) runs it
+  instead of `ivali status`. `ivali status` is unchanged (its integration
+  tests pin the inventory output: Modules, Domains, Repository Status).
+- Reads local state only: last-deploy.json / history / desired.json,
+  /var/lib/deployment-health/last-results.json (readable after #141),
+  one `systemctl show` for operations.CriticalServices() (units the host
+  does not define are left out), `git status --porcelain=v2 --branch`,
+  /proc, statfs (df's formula). 115 ms on prague (status: 321 ms).
+- Header: host, OS, generation, uptime; health pill (healthy / N failing
+  with names / unknown, stale > 30 min in yellow); sync pill (in sync,
+  behind main, staged, last deploy failed). Cards: Deploy, Services,
+  Workspace, System; two columns from 100 columns, max 112.
+- Tests: collect_test.go (9), render_test.go (golden 80 and 120, every
+  line fits 60–200 columns, column switch, 10 states, NO_COLOR), command
+  tests (colour, width), TestIntegrationOverview (real binary, every card,
+  no escape codes, < 2 s). Check `overview-on-cd`: the hook runs it, and
+  every colour constant equals theme/mokka/colors.nix (mutation-tested).
+  The width test caught a header one column too wide.
+
+## Issue #142 (!161): drift's critical services
 
 - drift.checkServiceDrift had its own list and flagged every listed unit
   not active, so grafana-server.service (not on prague) made overall_drift
@@ -680,10 +703,9 @@ MR 1 contents (merged):
 
 ## Next exact action
 
-Follow "Control-plane plan" (top of this file). Open: !160 (#141, health
-results readable) and this branch (#142, drift). Next: step 3, the cd TUI
-(internal/commands/status.go, home/shell/core/startup/15-cd-dashboard.nix),
-then the Telegram bot (steps 4–5). After those: an ix-based AppArmor
+Follow "Control-plane plan" (top of this file). Open: !160 (#141), !161 (#142) and
+this branch (#143, the overview), stacked in that order. Next: the
+Telegram bot (steps 4–5). After those: an ix-based AppArmor
 profile tested under NoNewPrivileges; API MR 7 (embedded GUI). Syncthing
 with the phone works (both folders shared, 2026-12-26). GRUB theme and the
 logind lid setting show at the next reboot. Local `main` carries a stray
