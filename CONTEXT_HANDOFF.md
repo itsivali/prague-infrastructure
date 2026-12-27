@@ -820,9 +820,10 @@ MR 1 contents (merged):
 
 ## Next exact action
 
-Follow "Control-plane plan" (top of this file). !160–!163 merged. This branch: B1 (#145). Next: B2, the React +
-shadcn/ui web app (web/, packaged by Nix, set as
-ivali.services.webUI.webApp), then C, laptop actions. After those: an ix-based AppArmor
+Follow "Control-plane plan" (top of this file). !160–!164 merged; this
+branch is the app catalog (#146). Next: B2, the React + shadcn/ui web app
+(web/, packaged by Nix, set as ivali.services.webUI.webApp; served by the
+API, not an installed app, so not in the catalog), then C, laptop actions. After those: an ix-based AppArmor
 profile tested under NoNewPrivileges. Syncthing
 with the phone works (both folders shared, 2026-12-26). GRUB theme and the
 logind lid setting show at the next reboot. Local `main` carries a stray
