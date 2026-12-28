@@ -130,6 +130,9 @@ in
     home.sessionVariables = {
       BW_SESSION_DIR = "${config.xdg.cacheHome}/bitwarden";
       BW_MASTER_PASSWORD_FILE = "${cfg.sops.password}";
+      # bw-tui signs in with the API key: no emailed code (issue #162).
+      BW_CLIENTID_FILE = "${cfg.sops.clientId}";
+      BW_CLIENTSECRET_FILE = "${cfg.sops.clientSecret}";
     } // lib.optionalAttrs (cfg.sops.email != null) {
       BW_SOPS_EMAIL_FILE = "${cfg.sops.email}";
     };

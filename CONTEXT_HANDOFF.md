@@ -66,7 +66,35 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #161): off-site backups to Backblaze B2
+## In progress — this branch (issue #162): bw-tui signs in with the stored credentials
+
+`bugfix/bw-tui-sign-in-with-the-stored-api-key-and-passwor` (from main
+after !178–!182 merged and deployed as generation 56, 2026-12-28: Funnel
+status live and healthy, Pages 200).
+
+- Causes: bw-tui signed in with email+password (Bitwarden emails a
+  new-device code it could not take) and never used the API key in SOPS;
+  Shift+S never matched (Bubble Tea reports "S"; the old tests sent the
+  text "shift+s"); the stored sign-in needed bitwarden_email, which is
+  empty in secrets/bitwarden.yaml and not declared on prague.
+- internal/bitwarden/credentials.go: LoadStoredCredentials (BW_CLIENTID_FILE,
+  BW_CLIENTSECRET_FILE, BW_MASTER_PASSWORD_FILE, BW_SOPS_EMAIL_FILE;
+  unset → the /run/secrets/bitwarden_* defaults, "" → none),
+  Client.SignInStored (login --apikey when logged out, then unlock),
+  Client.LoginPassword (email+password, optional --method 1 --code;
+  ErrVerificationRequired), hintFor. LoginAndUnlock removed.
+- internal/bitwarden/connect.go: the connect screen — status card (vault,
+  account, stored API key/password), menu (↑↓/Enter or S/E/P/Q), form
+  (Tab, Ctrl+P stored password, Esc back), code step, spinner, error +
+  hint. home/shell/bitwarden: BW_CLIENTID_FILE/BW_CLIENTSECRET_FILE.
+- Tests RED first (connect_test.go, 12 with a fake bw); the two old Shift+S
+  tests ported to real key events.
+- Not verified against the live vault by the agent (signing in is the
+  operator's). Pending after sign-in: save the restic password and B2 key
+  to Bitwarden (item "prague — restic backup (B2)"); first backup run
+  (`sudo systemctl start restic-backup`, needs root).
+
+## Issue #161 (!182, merged and deployed 2026-12-28, generation 56): off-site backups to Backblaze B2
 
 `feature/off-site-backups-restic-to-backblaze-b2-restore-ve`, stacked on
 #160 (merge !178–!181 first).
