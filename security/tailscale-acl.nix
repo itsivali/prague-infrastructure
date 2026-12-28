@@ -7,6 +7,13 @@
 # Manages the declarative Tailscale ACL policy file and provides a service
 # to apply it via the Tailscale API.
 #
+# State (issue #147): the live policy is the one saved in the Tailscale
+# admin console. enablePolicy is off on prague and no API key is
+# provisioned, so nothing applies tailscale-policy.hujson; it mirrors the
+# console (change the console, then copy the saved policy here). Check
+# `tailscale-policy` keeps the own-devices rule (443, 8443, 22000) and the
+# policy tests that pin it.
+#
 # Ownership
 # ---------
 # security/tailscale.nix (parent module)

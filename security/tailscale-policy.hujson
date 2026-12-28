@@ -1,45 +1,124 @@
+// The tailnet's access policy, as saved in the Tailscale admin console
+// (https://login.tailscale.com/admin/acls) on 2026-12-28 (issue #147).
+//
+// This file MIRRORS the live policy; nothing applies it
+// (ivali.tailscale.enablePolicy is off). Change the console first, then
+// copy the saved policy here. Check `tailscale-policy` keeps the
+// own-devices rule and its tests.
 {
-  "tagOwners": {
-    "tag:admin": ["group:admin"],
-    "tag:infra": ["group:admin"],
-    "tag:personal": ["autogroup:member"],
-    "tag:exit-node": ["tag:admin"],
-    "tag:server": ["tag:admin"],
-    "tag:laptop": ["tag:admin"]
-  },
-  "ssh": [
-    {
-      "action": "accept",
-      "src": ["group:admin"],
-      "dst": ["autogroup:self"],
-      "users": ["autogroup:nonroot", "root"]
-    }
-  ],
-  "acls": [
-    {
-      "action": "accept",
-      "src": ["tag:infra"],
-      "dst": ["tag:infra:*"]
+    "tagOwners": {
+        "tag:admin": [
+            "autogroup:admin"
+        ],
+        "tag:user": [
+            "itsivali@outlook.com"
+        ],
+        "tag:personal": [
+            "autogroup:admin"
+        ],
+        "tag:infra": [
+            "autogroup:admin"
+        ],
+        "tag:exit-node": [
+            "autogroup:admin"
+        ],
+        "tag:quarantine": [
+            "autogroup:admin"
+        ]
     },
-    {
-      "action": "accept",
-      "src": ["group:admin"],
-      "dst": ["tag:infra:22,80"]
+
+    "acls": [
+        {
+            "action": "accept",
+            "src": [
+                "tag:admin"
+            ],
+            "dst": [
+                "*:*"
+            ]
+        },
+        {
+            "action": "accept",
+            "src": [
+                "itsivali@outlook.com",
+                "tag:user",
+                "tag:personal"
+            ],
+            "dst": [
+                "tag:personal:*",
+                "tag:infra:*",
+                "autogroup:internet:*"
+            ]
+        },
+        // Your own untagged devices (prague, the phone) reach each other on:
+        // 443 the web app and API, 8443 ntfy, 22000 Syncthing (TCP and QUIC).
+        // Without it the phone's ntfy and tailnet Syncthing were dropped
+        // ("no rules matched").
+        {
+            "action": "accept",
+            "src": [
+                "itsivali@outlook.com"
+            ],
+            "dst": [
+                "itsivali@outlook.com:443,8443,22000"
+            ]
+        }
+    ],
+
+    "ssh": [
+        {
+            "action": "accept",
+            "src": [
+                "tag:admin"
+            ],
+            "dst": [
+                "tag:infra",
+                "tag:personal"
+            ],
+            "users": [
+                "ivali"
+            ]
+        },
+        {
+            "action": "accept",
+            "src": [
+                "itsivali@outlook.com",
+                "tag:user"
+            ],
+            "dst": [
+                "tag:personal"
+            ],
+            "users": [
+                "ivali"
+            ]
+        }
+    ],
+
+    "autoApprovers": {
+        "exitNode": [
+            "tag:exit-node"
+        ]
     },
-    {
-      "action": "accept",
-      "src": ["tag:personal"],
-      "dst": ["tag:personal:*"]
-    },
-    {
-      "action": "accept",
-      "src": ["autogroup:internet"],
-      "dst": ["autogroup:internet:53"]
-    },
-    {
-      "action": "accept",
-      "src": ["autogroup:internet"],
-      "dst": ["autogroup:internet:443"]
-    }
-  ]
+
+    "tests": [
+        {
+            "src": "itsivali@outlook.com",
+            "deny": [
+                "tag:admin:22"
+            ]
+        },
+        // prague (100.73.12.80) is reachable on the three ports, and nothing else opened.
+        {
+            "src": "itsivali@outlook.com",
+            "accept": [
+                "100.73.12.80:443",
+                "100.73.12.80:8443",
+                "100.73.12.80:22000"
+            ],
+            "deny": [
+                "100.73.12.80:22",
+                "100.73.12.80:8080"
+            ]
+        }
+    ]
 }
