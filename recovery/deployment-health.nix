@@ -52,6 +52,14 @@ let
 
         scripts/deployment-health.sh
       '';
+
+  home = "/var/lib/deployment-health";
+  worktree = "/var/lib/gitops";
+
+  # Root reads ivali's worktree. Nix's libgit2 refuses a repo the caller
+  # does not own unless ~/.gitconfig lists it (it ignores GIT_CONFIG_*
+  # variables), so flake-eval always warned (#149).
+  gitconfig = pkgs.writeText "deployment-health-gitconfig" "[safe]\n\tdirectory = ${worktree}\n";
 in
 {
   ##########################################################################
@@ -143,12 +151,16 @@ in
         GITOPS_REPO = cfg.gitopsRepo;
         GITOPS_BRANCH = cfg.gitopsBranch;
 
-        GITOPS_WORKTREE = "/var/lib/gitops";
+        GITOPS_WORKTREE = worktree;
 
         # nix needs a writable $HOME (its flake cache lives in ~/.cache/nix).
         # ProtectHome + ProtectSystem=strict make /root and /var/lib read-only,
         # so point it at the dedicated state dir (StateDirectory + ReadWritePaths).
-        HOME = "/var/lib/deployment-health";
+        HOME = home;
+
+        # The store is read-only under ProtectSystem=strict: root's nix
+        # goes through the daemon rather than opening the store itself.
+        NIX_REMOTE = "daemon";
 
         # Periodic observer: connectivity blips must NOT trip the FAIL/rollback
         # path. Critical-service-down still FAILs and triggers rollback-on-failure.
@@ -242,6 +254,9 @@ in
         "rollback-on-failure.service"
       ];
     };
+
+    # $HOME/.gitconfig: trust the GitOps worktree (see gitconfig above).
+    systemd.tmpfiles.rules = [ "L+ ${home}/.gitconfig - - - - ${gitconfig}" ];
 
     ########################################################################
     ## TIMER

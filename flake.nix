@@ -735,6 +735,40 @@
               touch $out
             '';
 
+        # The root observer probes the repo over anonymous HTTPS, never the
+        # reconciler's SSH remote it has no key for (#149).
+        deployment-health-gitops =
+          pkgs.runCommand "deployment-health-gitops"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.gnugrep pkgs.gnused ]; }
+            ''
+              bash ${./tests/deployment-health-gitops.sh} ${./scripts/deployment-health.sh}
+              touch $out
+            '';
+
+        # The root observer reads ivali's worktree: Nix's libgit2 refuses a
+        # repo the caller does not own unless the caller's ~/.gitconfig lists
+        # it in safe.directory (environment variables are not read), so
+        # flake-eval always warned (#149). The unit's $HOME holds that file.
+        deployment-health-git-trust =
+          let
+            c = nixosConfigurations.prague.config;
+            env = c.systemd.services.deployment-health.environment;
+            link = "L+ ${env.HOME}/.gitconfig";
+            rules = builtins.filter (lib.hasPrefix link) c.systemd.tmpfiles.rules;
+            target = lib.last (lib.splitString " " (builtins.head rules));
+            trusted = lib.hasInfix "directory = ${env.GITOPS_WORKTREE}\n" (builtins.readFile target);
+          in
+          if !c.fleet.deploymentHealth.enable then
+            pkgs.runCommand "deployment-health-git-trust" { } "touch $out"
+          else if rules == [ ] then
+            throw "deployment-health-git-trust: no tmpfiles rule links ${env.HOME}/.gitconfig"
+          else if !trusted then
+            throw "deployment-health-git-trust: ${env.HOME}/.gitconfig does not trust ${env.GITOPS_WORKTREE}"
+          else if (env.NIX_REMOTE or "") != "daemon" then
+            throw "deployment-health-git-trust: the unit's nix must use the daemon (the store is read-only under ProtectSystem=strict)"
+          else
+            pkgs.runCommand "deployment-health-git-trust" { } "touch $out";
+
         # Token rotation publish path (issue #106): a rotation whose push
         # failed is pushed first on the next run, never stranded.
         gitlab-token-rotate =
