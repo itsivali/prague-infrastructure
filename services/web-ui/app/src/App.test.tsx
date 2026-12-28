@@ -19,6 +19,8 @@ const reads: Record<string, unknown> = {
   "/api/v1/generations": [{ number: 50, date: now, active: true }],
   "/api/v1/services": [{ name: "sshd.service", active: "active", running: true, enabled: true }],
   "/api/v1/jobs": [],
+  "/api/v1/jobs/j-lock": { id: "j-lock", kind: "lock", state: "succeeded", actor: "ivali", created: now },
+  "/api/v1/jobs/j-reboot": { id: "j-reboot", kind: "reboot", state: "running", actor: "ivali", created: now },
   "/api/v1/jobs/j-new": { id: "j-new", kind: "deploy", state: "running", actor: "ivali", created: now },
 };
 
@@ -38,6 +40,13 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init: RequestInit) => {
+      if (init.method === "POST" && url === "/api/v1/laptop/screenshot") {
+        return Promise.resolve(new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status: 200, headers: { "Content-Type": "image/jpeg" } }));
+      }
+      if (init.method === "POST" && url.startsWith("/api/v1/laptop/")) {
+        const kind = url.split("/").pop();
+        return json(202, { data: { id: "j-" + kind, kind, state: "queued", actor: "ivali", created: now }, meta: { request_id: "r" } });
+      }
       if (init.method === "POST") {
         const ok = new Headers(init.headers).get("X-Ivali-PIN") === "4502";
         return ok
@@ -67,6 +76,36 @@ describe("App", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Deploy" }));
     await waitFor(() => expect(screen.getByText("Job j-new")).toBeInTheDocument());
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
+
+  // Issue #156: the laptop from the phone.
+  it("locks the laptop with the PIN", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    fireEvent.click(screen.getByRole("button", { name: /Lock/ }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lock" }));
+    await waitFor(() => expect(screen.getByText("Job j-lock")).toBeInTheDocument());
+  });
+
+  it("shows a screenshot taken with the PIN", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    fireEvent.click(screen.getByRole("button", { name: /Screenshot/ }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Capture" }));
+    const img = await screen.findByAltText("The laptop's screen");
+    expect(img.getAttribute("src")).toMatch(/^data:image\/jpeg;base64,/);
+  });
+
+  it("asks before rebooting, naming the consequence", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    fireEvent.click(screen.getByRole("button", { name: /Reboot/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/unreachable until it is back/)).toBeInTheDocument();
   });
 
   it("explains a stranger", async () => {

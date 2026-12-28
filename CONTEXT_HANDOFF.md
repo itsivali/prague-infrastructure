@@ -66,7 +66,24 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #155): grafana and restic "stopped"
+## In progress — this branch (issue #156): the app's laptop controls
+
+`feature/web-app-laptop-controls-lock-screenshot-reboot-pow`
+
+- Section 05 Laptop: Lock and Screenshot (operator+), Reboot and Power
+  off (admin, disabled while a job runs; the API also refuses during a
+  deploy). Each through ConfirmDialog with the PIN; the dialogs say the
+  consequence (reboot: unreachable until back; power off: stays off).
+  Jobs open their live log; a screenshot opens in a viewer with Save.
+  api.postBlob for the JPEG; shown as a data: URL (the CSP allows data:
+  images, not blob:).
+- Tests RED first: api.postBlob (2), App lock / screenshot / reboot
+  wording (3); 34 total. Also fixed a <div> inside <p> in Stat (React's
+  nesting warning since #150).
+- !175/!176 deployed 2026-12-28 as generation 54: IVALI_API_GRIM set,
+  pkcheck login1.reboot for ivali = yes.
+
+## Issue #155 (!176, merged and deployed 2026-12-28): grafana and restic "stopped"
 
 `bugfix/services-grafana-and-restic-shown-as-stopped-wrong`, stacked on
 #154 (merge !175 first).
@@ -88,7 +105,7 @@ operator's API token and signing key.
   public read-only status page with all control kept on the tailnet; a
   descriptive project page on GitHub Pages, linked from the portfolio.
 
-## In progress — this branch (issue #154): laptop actions (C), backend
+## Issue #154 (!175, merged and deployed 2026-12-28): laptop actions (C), backend
 
 `feature/laptop-actions-lock-reboot-power-off-and-screensho`
 

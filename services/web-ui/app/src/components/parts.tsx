@@ -48,7 +48,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
   return (
     <div className="border-l border-line pl-4">
       <p className="eyebrow">{label}</p>
-      <p className="mt-2 font-display text-3xl leading-none text-ink">{value}</p>
+      <div className="mt-2 font-display text-3xl leading-none text-ink">{value}</div>
       {hint && <p className="mt-1.5 text-xs text-muted">{hint}</p>}
     </div>
   );

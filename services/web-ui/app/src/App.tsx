@@ -1,4 +1,4 @@
-import { ArrowUpRight, RefreshCw, RotateCcw, Rocket } from "lucide-react";
+import { ArrowUpRight, Camera, Download, Lock, Power, RefreshCw, RotateCcw, RotateCw, Rocket } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { JobLog } from "@/components/JobLog";
@@ -6,6 +6,7 @@ import { Dot, Empty, Row, Section, Stat } from "@/components/parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { jobTone, relativeTime, shortSha, summarize, unitName, type Tone } from "@/lib/status";
@@ -17,7 +18,7 @@ interface Pending {
   description: string;
   action: string;
   danger?: boolean;
-  run: (pin: string) => Promise<Job>;
+  run: (pin: string) => Promise<void>;
 }
 
 const nav = [
@@ -25,6 +26,7 @@ const nav = [
   ["deploy", "Deploy"],
   ["health", "Health"],
   ["services", "Services"],
+  ["laptop", "Laptop"],
   ["jobs", "Jobs"],
 ] as const;
 
@@ -40,6 +42,7 @@ export default function App() {
 
   const [pending, setPending] = useState<Pending>();
   const [openJob, setOpenJob] = useState<string>();
+  const [shot, setShot] = useState<{ src: string; at: Date }>();
 
   if (me.error?.status === 401) return <NotOperator />;
 
@@ -53,10 +56,21 @@ export default function App() {
   function confirm(p: Pending) {
     setPending(p);
   }
-  async function launch(run: (pin: string) => Promise<Job>, pin: string) {
-    const job = await run(pin);
-    void jobs.refresh();
-    setOpenJob(job.id);
+  // job confirms a mutation that starts a job, then opens the job's log.
+  function job(p: Omit<Pending, "run"> & { start: (pin: string) => Promise<Job> }) {
+    const { start, ...rest } = p;
+    confirm({
+      ...rest,
+      run: async (pin) => {
+        const j = await start(pin);
+        void jobs.refresh();
+        setOpenJob(j.id);
+      },
+    });
+  }
+  async function capture(pin: string) {
+    const img = await api.postBlob("/laptop/screenshot", pin);
+    setShot({ src: await dataURL(img), at: new Date() });
   }
 
   const words = verdict.headline.split(" ");
@@ -117,11 +131,11 @@ export default function App() {
                 <Button
                   disabled={!isAdmin || !!running}
                   onClick={() =>
-                    confirm({
+                    job({
                       title: "Deploy main",
                       description: "Fetches main, builds it and switches prague to the new generation. Health is checked afterwards; a failure rolls back.",
                       action: "Deploy",
-                      run: (pin) => api.post<Job>("/deployments", {}, pin),
+                      start: (pin) => api.post<Job>("/deployments", {}, pin),
                     })
                   }
                 >
@@ -131,12 +145,12 @@ export default function App() {
                   variant="danger"
                   disabled={!isAdmin || !!running}
                   onClick={() =>
-                    confirm({
+                    job({
                       title: "Roll back",
                       description: "Switches prague to the newest generation older than the running one.",
                       action: "Roll back",
                       danger: true,
-                      run: (pin) => api.post<Job>("/rollbacks", {}, pin),
+                      start: (pin) => api.post<Job>("/rollbacks", {}, pin),
                     })
                   }
                 >
@@ -171,12 +185,12 @@ export default function App() {
                           variant="ghost"
                           disabled={!!running}
                           onClick={() =>
-                            confirm({
+                            job({
                               title: `Return to ${g.number}`,
                               description: `Switches prague to generation ${g.number}, built ${relativeTime(g.date)}.`,
                               action: "Roll back",
                               danger: true,
-                              run: (pin) => api.post<Job>("/rollbacks", { generation: g.number }, pin),
+                              start: (pin) => api.post<Job>("/rollbacks", { generation: g.number }, pin),
                             })
                           }
                         >
@@ -251,11 +265,11 @@ export default function App() {
                     aria-label={`Restart ${unitName(s.name)}`}
                     disabled={!!running}
                     onClick={() =>
-                      confirm({
+                      job({
                         title: `Restart ${unitName(s.name)}`,
                         description: `Restarts ${s.name} on prague. Only units on the API's restart list can be restarted.`,
                         action: "Restart",
-                        run: (pin) => api.post<Job>(`/services/${encodeURIComponent(s.name)}/restart`, {}, pin),
+                        start: (pin) => api.post<Job>(`/services/${encodeURIComponent(s.name)}/restart`, {}, pin),
                       })
                     }
                   >
@@ -267,8 +281,77 @@ export default function App() {
             {services.loading && <Skeleton className="h-40 w-full" />}
           </Section>
 
-          {/* 05 — jobs */}
-          <Section id="jobs" index={5} eyebrow="Jobs" title="Recent operations">
+          {/* 05 — the laptop */}
+          <Section id="laptop" index={5} eyebrow="Laptop" title="In your pocket">
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant="outline"
+                className="h-20 flex-col rounded-2xl"
+                disabled={!canRestart}
+                onClick={() =>
+                  job({
+                    title: "Lock the laptop",
+                    description: "Locks the desktop session on prague; it unlocks with your password at the laptop.",
+                    action: "Lock",
+                    start: (pin) => api.post<Job>("/laptop/lock", {}, pin),
+                  })
+                }
+              >
+                <Lock /> Lock
+              </Button>
+              <Button
+                variant="outline"
+                className="h-20 flex-col rounded-2xl"
+                disabled={!canRestart}
+                onClick={() =>
+                  confirm({
+                    title: "Take a screenshot",
+                    description: "Captures prague's screen and shows it here. It is never stored; the capture is recorded in the audit log.",
+                    action: "Capture",
+                    run: capture,
+                  })
+                }
+              >
+                <Camera /> Screenshot
+              </Button>
+              <Button
+                variant="danger"
+                className="h-20 flex-col rounded-2xl"
+                disabled={!isAdmin || !!running}
+                onClick={() =>
+                  job({
+                    title: "Reboot prague",
+                    description: "Restarts the laptop. The control plane is unreachable until it is back, usually two to three minutes. Refused while a deploy is running.",
+                    action: "Reboot",
+                    danger: true,
+                    start: (pin) => api.post<Job>("/laptop/reboot", {}, pin),
+                  })
+                }
+              >
+                <RotateCw /> Reboot
+              </Button>
+              <Button
+                variant="danger"
+                className="h-20 flex-col rounded-2xl"
+                disabled={!isAdmin || !!running}
+                onClick={() =>
+                  job({
+                    title: "Power off prague",
+                    description: "Shuts the laptop down. Nothing can turn it back on remotely: it stays off until someone presses the power button.",
+                    action: "Power off",
+                    danger: true,
+                    start: (pin) => api.post<Job>("/laptop/poweroff", {}, pin),
+                  })
+                }
+              >
+                <Power /> Power off
+              </Button>
+            </div>
+            {role === "viewer" && <p className="mt-5 text-xs text-muted">Laptop actions need the operator role; reboot and power off need admin.</p>}
+          </Section>
+
+          {/* 06 — jobs */}
+          <Section id="jobs" index={6} eyebrow="Jobs" title="Recent operations">
             {(jobs.data ?? []).slice(0, 10).map((j) => (
               <Row key={j.id} onClick={() => setOpenJob(j.id)}>
                 <Dot tone={jobTone(j.state)} pulse={j.state === "running"} />
@@ -306,8 +389,23 @@ export default function App() {
         description={pending?.description ?? ""}
         action={pending?.action ?? ""}
         danger={pending?.danger}
-        onConfirm={(pin) => launch(pending!.run, pin)}
+        onConfirm={(pin) => pending!.run(pin)}
       />
+      <Dialog open={!!shot} onOpenChange={(o) => !o && setShot(undefined)}>
+        <DialogContent className="sm:max-w-3xl">
+          <p className="eyebrow">Screenshot</p>
+          <DialogTitle className="mt-3">prague, just now</DialogTitle>
+          <DialogDescription>Taken {shot?.at.toLocaleTimeString()}. Only on this phone; nothing was stored.</DialogDescription>
+          {shot && <img src={shot.src} alt="The laptop's screen" className="mt-6 w-full rounded-xl border border-line" />}
+          {shot && (
+            <Button asChild variant="outline" className="mt-5 w-full">
+              <a href={shot.src} download={`prague-${shot.at.toISOString().replace(/[:.]/g, "-")}.jpg`}>
+                <Download /> Save
+              </a>
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
       <JobLog jobId={openJob} onClose={() => setOpenJob(undefined)} />
     </div>
   );
@@ -352,4 +450,15 @@ function shortUptime(u: string): string {
   const h = u.match(/(\d+)\s*h/);
   if (h) return `${h[1]} h`;
   return u.split(",")[0];
+}
+
+// dataURL reads an image into a data: URL (the API's CSP allows data:
+// images, not blob:).
+async function dataURL(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return `data:${blob.type || "image/jpeg"};base64,${btoa(bin)}`;
 }
