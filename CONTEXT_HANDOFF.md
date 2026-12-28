@@ -66,7 +66,30 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #153): one dropped ping failed the gate
+## In progress — this branch (issue #154): laptop actions (C), backend
+
+`feature/laptop-actions-lock-reboot-power-off-and-screensho`
+
+- POST /api/v1/laptop/lock (operator), /screenshot (operator), /reboot and
+  /poweroff (admin); PIN on the tailnet like every mutation. Lock, reboot,
+  power off are jobs (kinds lock/reboot/poweroff); reboot and power off
+  answer 409 while /run/deploy.lock is held (lockHeld). Screenshot returns
+  image/jpeg directly, Cache-Control no-store, audited, never stored; 503
+  without a graphical session.
+- operations.Laptop (internal/operations/laptop.go): lock = loginctl
+  show-user <uid> -p Display → loginctl lock-session (logind allows the
+  session owner; Caelestia's lock follows logind's Lock signal); reboot /
+  poweroff = systemctl (inhibitors respected); screenshot = grim -t jpeg
+  -q 75 - with WAYLAND_DISPLAY/XDG_RUNTIME_DIR of /run/user/<uid>.
+  Verified: grim under the unit's sandbox settings returns a JPEG.
+- Nix: polkit rule adds login1 reboot/power-off (+ multiple-sessions) for
+  ivali, never *-ignore-inhibit; IVALI_API_GRIM. Check api-polkit
+  extended (RED: no grim; GREEN, 21 cases). openapi.yaml lists the routes.
+- Tests RED first: operations laptop (6), api laptop (5), route roles.
+- Not yet: the web app's Laptop section; lock/reboot not exercised on the
+  real desktop (would lock or reboot the operator's laptop).
+
+## Issue #153 (!174, merged and deployed 2026-12-28): one dropped ping failed the gate
 
 `bugfix/health-one-dropped-ping-fails-the-post-deploy-gate`, stacked on
 #152 (merge !173 first).
@@ -78,7 +101,7 @@ operator's API token and signing key.
   deployment-health-network): RED (one dropped ping failed; dns aborted),
   GREEN (8). Live: ping passes on prague.
 
-## Issue #152 (!173): automatic rollback always runs
+## Issue #152 (!173, merged and deployed 2026-12-28): automatic rollback always runs
 
 `bugfix/rollback-the-reconcilers-automatic-rollback-cannot`
 
