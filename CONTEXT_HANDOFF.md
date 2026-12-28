@@ -66,6 +66,28 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
+## In progress — this branch (issue #155): grafana and restic "stopped"
+
+`bugfix/services-grafana-and-restic-shown-as-stopped-wrong`, stacked on
+#154 (merge !175 first).
+
+- The phone app listed grafana and restic as stopped. NixOS's Grafana unit
+  is grafana.service (running); grafana-server.service does not exist.
+  prague has no restic-backup.timer: fleet.backup (recovery/backup.nix) is
+  not enabled, so no backup has ever run.
+- Fix: GET /api/v1/services skips not-found units (as health/drift since
+  #142) and Status uses the stubbable runner; grafana.service in the view
+  list, health's critical list, the restart allowlist and
+  restartableUnits. Tests: TestServiceManagerList_OnlyTheHostsUnits RED →
+  GREEN; api-polkit fails on grafana-server.service / a non-restartable
+  enabled Grafana (RED → GREEN). Fixture renames in health_test and
+  server_test.
+- Left: internal/services/impl (SystemHealthChecker) is used only by its
+  tests and still names grafana-server — dead code to remove.
+- Operator decisions 2026-12-28: backups to a cloud bucket (B2/S3); a
+  public read-only status page with all control kept on the tailnet; a
+  descriptive project page on GitHub Pages, linked from the portfolio.
+
 ## In progress — this branch (issue #154): laptop actions (C), backend
 
 `feature/laptop-actions-lock-reboot-power-off-and-screensho`

@@ -27,7 +27,7 @@ func TestServiceManagerList(t *testing.T) {
 		"tailscaled.service":        true,
 		"nginx.service":             true,
 		"prometheus.service":        true,
-		"grafana-server.service":    true,
+		"grafana.service":           true,
 		"loki.service":              true,
 		"alertmanager.service":      true,
 		"operations-web-ui.service": true,
@@ -181,5 +181,50 @@ func TestRestartReportsSystemctlOutput(t *testing.T) {
 	err := m.Restart(context.Background(), "nginx.service")
 	if err == nil || !strings.Contains(err.Error(), "Interactive authentication required") {
 		t.Errorf("err = %v, want systemctl's message", err)
+	}
+}
+
+// Issue #155: the phone app showed grafana and restic as stopped. On NixOS
+// Grafana's unit is grafana.service (not grafana-server.service), and
+// prague defines no restic-backup.timer (backups are not enabled yet). The
+// list shows the units the host defines, with their real names; a
+// not-found unit is not "stopped", it is not there.
+func TestServiceManagerList_OnlyTheHostsUnits(t *testing.T) {
+	absent := map[string]bool{"restic-backup.timer": true, "nginx.service": true}
+	m := &serviceManager{run: func(_ context.Context, _ string, args ...string) ([]byte, error) {
+		unit := args[len(args)-1]
+		switch {
+		case len(args) >= 3 && args[0] == "show" && args[1] == "-p" && args[2] == "LoadState":
+			if absent[unit] {
+				return []byte("not-found\n"), nil
+			}
+			return []byte("loaded\n"), nil
+		case args[0] == "is-active":
+			return []byte("active\n"), nil
+		case args[0] == "is-enabled":
+			return []byte("enabled\n"), nil
+		case args[0] == "show":
+			return []byte("SubState=running\n"), nil
+		}
+		return nil, nil
+	}}
+	services, err := m.List(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]bool{}
+	for _, s := range services {
+		names[s.Name] = true
+		if !s.Running {
+			t.Errorf("%s is listed as stopped", s.Name)
+		}
+	}
+	if !names["grafana.service"] {
+		t.Errorf("grafana.service is missing from %v", names)
+	}
+	for _, gone := range []string{"grafana-server.service", "restic-backup.timer", "nginx.service"} {
+		if names[gone] {
+			t.Errorf("%s is listed, but the host does not define it", gone)
+		}
 	}
 }

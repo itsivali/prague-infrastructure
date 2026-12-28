@@ -159,7 +159,7 @@ var ServiceRestartAllowlist = map[string]bool{
 	"operations-web-ui.service": true,
 	"nginx.service":             true,
 	"prometheus.service":        true,
-	"grafana-server.service":    true,
+	"grafana.service":           true,
 	"loki.service":              true,
 	"alertmanager.service":      true,
 	"deployment-health.timer":   true,
