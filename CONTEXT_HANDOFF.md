@@ -66,6 +66,35 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
+## In progress — this branch (issue #150): the phone web app (B2)
+
+`feature/web-app-the-phone-control-plane-ui-react-shadcnui`, stacked on
+#149's commit (merge !170 first).
+
+- services/web-ui/app/: Vite + React 19 + TypeScript 5.9 + Tailwind 4 with
+  shadcn/ui primitives (Button, Card, Badge, Dialog, Skeleton; Radix),
+  lucide icons, fonts bundled from @fontsource (the API's CSP allows only
+  same-origin fonts). Portfolio tokens in src/index.css (@theme).
+- One page, phone-first: 01 verdict (summarize: health, then drift, then
+  stopped services) and stats; 02 deploy/rollback, generations ("Return"
+  to one), history; 03 health components and drift; 04 services with
+  restart (operator+); 05 jobs. Every mutation goes through ConfirmDialog
+  (PIN, wrong/locked/conflict explained) and opens the job's live log
+  (JobLog: GET /jobs/{id} + SSE job.log/job.updated). Reads poll while
+  visible (usePoll). 401 → "not an operator" page.
+- Tests (vitest, jsdom): api client, status helpers, usePoll,
+  ConfirmDialog, JobLog, App flow — 29. RED first for each; one regression
+  found in Chrome: current Chrome's scrollIntoView returns a Promise, so an
+  expression-bodied effect blanked the page (JobLog test now stubs that).
+- Nix: services/web-ui/app/package.nix (buildNpmPackage; build = tsc +
+  vite, check = vitest); ivali.services.webUI.webApp defaults to it when
+  tailscaleServe is on. Check web-ui-app (RED: webApp null; GREEN).
+- Visual check: against a scratch mock API in Chrome (desktop width; the
+  PIN dialog's wrong-PIN state). The phone-width and on-device check is
+  still to do after deploy: https://prague.codlet-trench.ts.net/.
+- Not done here: C (laptop actions). Root package.json still lists
+  @kilocode/cli (left over from #146).
+
 ## In progress — this branch (issue #149): two health warnings as root
 
 `bugfix/deployment-health-gitops-repo-and-flake-eval-alway`
@@ -879,9 +908,8 @@ MR 1 contents (merged):
 ## Next exact action
 
 Follow "Control-plane plan" (top of this file). !160–!164 merged; this
-branch is the app catalog (#146). Next: B2, the React + shadcn/ui web app
-(web/, packaged by Nix, set as ivali.services.webUI.webApp; served by the
-API, not an installed app, so not in the catalog), then C, laptop actions. After those: an ix-based AppArmor
+B2, the web app, is #150 (services/web-ui/app; see above). Next: check it on
+the phone after deploy, then C, laptop actions. After those: an ix-based AppArmor
 profile tested under NoNewPrivileges. Syncthing
 with the phone works (both folders shared, 2026-12-26). GRUB theme and the
 logind lid setting show at the next reboot. Local `main` carries a stray
