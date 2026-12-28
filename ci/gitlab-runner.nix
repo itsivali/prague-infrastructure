@@ -201,6 +201,11 @@ in
 
       enable = true;
 
+      # The tools jobs need, on the runner's own PATH (issue #148): git
+      # fetches every job's sources. It used to come only from the system
+      # profile, which no longer installs git (#146: Home Manager does).
+      extraPackages = [ pkgs.git ];
+
       settings.concurrent = cfg.concurrent;
 
       services.default = {
