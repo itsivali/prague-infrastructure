@@ -36,7 +36,33 @@ async function call<T>(method: "GET" | "POST", path: string, init: RequestInit =
   return body.data as T;
 }
 
+// postBlob is a mutation whose answer is a file (the screenshot, #156):
+// the body on success, the API's error envelope otherwise.
+async function postBlob(path: string, pin: string): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch(PREFIX + path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Ivali-PIN": pin },
+      body: "{}",
+    });
+  } catch {
+    throw new ApiError(0, "network", "prague is not reachable — is Tailscale on?");
+  }
+  if (res.ok) return res.blob();
+  let body: { error?: { code: string; message: string; request_id?: string } } | undefined;
+  try {
+    body = await res.json();
+  } catch {
+    body = undefined;
+  }
+  if (body?.error) throw new ApiError(res.status, body.error.code, body.error.message, body.error.request_id);
+  throw new ApiError(res.status, "unavailable", `the control plane answered ${res.status}`);
+}
+
 export const api = {
+  postBlob,
   get: <T>(path: string) => call<T>("GET", path, { headers: { Accept: "application/json" } }),
   post: <T>(path: string, body: unknown, pin: string) =>
     call<T>("POST", path, {

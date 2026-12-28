@@ -82,3 +82,35 @@ describe("api.post", () => {
     await expect(api.post("/deployments", undefined, "4321")).rejects.toMatchObject({ status: 429, code: "pin_locked" });
   });
 });
+
+// Issue #156: a screenshot comes back as image/jpeg, not an envelope.
+describe("api.postBlob", () => {
+  it("returns the image and sends the PIN", async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
+        status: 200,
+        headers: { "Content-Type": "image/jpeg" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const img = await api.postBlob("/laptop/screenshot", "4321");
+    expect(img.type).toBe("image/jpeg");
+    expect(img.size).toBe(3);
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe("/api/v1/laptop/screenshot");
+    expect(new Headers(init.headers).get("X-Ivali-PIN")).toBe("4321");
+    expect(init.body).toBe("{}");
+  });
+
+  it("throws the API's error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      respond(503, { error: { code: "unavailable", message: "no graphical session is running on the laptop", request_id: "r6" } }),
+    );
+    await expect(api.postBlob("/laptop/screenshot", "4321")).rejects.toMatchObject({
+      status: 503,
+      code: "unavailable",
+      message: "no graphical session is running on the laptop",
+    });
+  });
+});
