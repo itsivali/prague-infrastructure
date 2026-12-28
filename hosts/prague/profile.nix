@@ -279,6 +279,13 @@ in
     publicStatus.enable = true;
   };
 
+  # Off-site backups (issue #161): restic to the private Backblaze B2
+  # bucket ivali-prague-restic, restore proven on every run.
+  fleet.backup = {
+    enable = true;
+    repository = "b2:ivali-prague-restic:prague";
+  };
+
   # Push alerts to the operator's phone (ntfy on the tailnet, issue #144).
   ivali.services.ntfy.enable = true;
 

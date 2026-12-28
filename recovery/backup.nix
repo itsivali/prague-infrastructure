@@ -1,24 +1,41 @@
 ##############################################################################
 #
-# Backups — restic + optional rclone mirror
+# Backups — restic, off-site (Backblaze B2)
 #
 # Purpose
 # -------
-# Encrypted, deduplicated backups of the infrastructure checkout, system
-# config, and operator dotfiles. The whole control plane depends on
-# /home/ivali/nixos-infrastructure existing and clean, so Git is NOT a
-# backup — this is. Off-machine (rclone -> S3/B2) is optional.
+# Encrypted, deduplicated backups of the operator's home and the state a
+# full restore needs (SSH host keys, deploy records; the sops age key is in
+# the home). Git is not a backup: this is.
 #
 # Ownership
 # ---------
-# fleet.backup.*, systemd restic-backup.{service,timer}
+# fleet.backup.*, systemd restic-backup.{service,timer},
+# restic-backup-failed.service, secrets/restic.yaml
+#
+# Behaviour (issue #161)
+# ----------------------
+# scripts/restic-backup.sh: initialise the repository only when restic says
+# it does not exist; back up; restore a probe file from the new snapshot
+# and compare it byte for byte (every run proves the backup restores);
+# forget and prune (7 daily, 4 weekly, 6 monthly); check a 2% data sample.
+# Any failure fails the unit, which alerts (notify). Nothing is "skipped".
 #
 # Dependencies
 # ------------
-# Requires SOPS secrets (created by the operator):
-#   secrets/restic.yaml   -> restic_password
-#   secrets/rclone.yaml   -> rclone config (only if useRclone)
-# restic is CPU/IO light; runs at idle priority, daily by default.
+# secrets/restic.yaml (SOPS):
+#   restic_password -> the repository password (keep a copy off the laptop:
+#                      without it the backup cannot be read)
+#   restic_b2_env   -> B2_ACCOUNT_ID=… / B2_ACCOUNT_KEY=… (a key limited to
+#                      the bucket, read and write)
+#
+# Restore
+# -------
+#   sudo -i
+#   set -a; . /run/secrets/restic_b2_env; set +a
+#   export RESTIC_REPOSITORY=b2:ivali-prague-restic:prague RESTIC_PASSWORD_FILE=/run/secrets/restic_password
+#   restic snapshots
+#   restic restore latest --target /tmp/restore --include /home/ivali/Documents
 #
 ##############################################################################
 
@@ -26,97 +43,119 @@
 
 let
   cfg = config.fleet.backup;
-
-  backupScript = pkgs.writeShellScript "restic-backup" ''
-    #!/bin/sh
-    set -eu
-
-    LOCAL="''${1:-/mnt/backup}"
-    USE_RCLONE="''${2:-false}"
-
-    export RESTIC_PASSWORD_FILE=/run/secrets/restic_password
-
-    if [ "$USE_RCLONE" = "true" ]; then
-      export RCLONE_CONFIG=/run/secrets/restic_rclone
-      REPO="rclone:restic-backup"
-    else
-      REPO="$LOCAL"
-      # Local USB/disk not mounted -> skip gracefully, never fail the boot.
-      if [ ! -d "$LOCAL" ]; then
-        echo "backup target $LOCAL not mounted; skipping"
-        exit 0
-      fi
-    fi
-
-    export RESTIC_REPOSITORY="$REPO"
-
-    if ! restic cat config >/dev/null 2>&1; then
-      echo "initializing restic repo at $REPO"
-      restic init || { echo "restic init failed; skipping"; exit 0; }
-    fi
-
-    restic backup \
-      --exclude=/home/ivali/.cache \
-      --exclude=/home/ivali/.cargo \
-      --exclude=/home/ivali/.rustup \
-      --exclude=/nix/store \
-      --exclude=/var/lib/docker \
-      /home/ivali/nixos-infrastructure \
-      /etc \
-      /root \
-      /home/ivali/.config
-
-    restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 3
-    restic check || echo "WARNING: restic repository integrity check failed" >&2
-  '';
+  notify = import ../shared/notify.nix { inherit pkgs; };
 in
 {
   options.fleet.backup = {
-    enable = lib.mkEnableOption "restic + rclone backups";
+    enable = lib.mkEnableOption "restic backups";
 
-    localPath = lib.mkOption {
+    repository = lib.mkOption {
       type = lib.types.str;
-      default = "/mnt/backup";
-      description = "Local restic repository path (e.g. a mounted USB disk).";
+      example = "b2:ivali-prague-restic:prague";
+      description = ''
+        The restic repository: b2:<bucket>:<path> for Backblaze B2 (the
+        credentials come from the restic_b2_env secret), or a local path.
+      '';
     };
 
-    useRclone = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = "Also mirror the repository to a remote via rclone (S3/B2).";
+    paths = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ "/home/ivali" "/etc/ssh" "/var/lib/deployment" "/root" ];
+      description = "What is backed up.";
+    };
+
+    excludes = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "/home/ivali/.cache"
+        "/home/ivali/.local/share/Trash"
+        "/home/ivali/.local/share/Steam"
+        "/home/ivali/go/pkg"
+        "/home/ivali/.cargo/registry"
+        "/home/ivali/.rustup"
+        "/home/ivali/.npm"
+        "**/node_modules"
+        "/home/ivali/.config/google-chrome/*/Cache"
+        "/home/ivali/.config/google-chrome/*/Code Cache"
+        "/home/ivali/.config/google-chrome/*/GPUCache"
+        "/home/ivali/.config/google-chrome/*/Service Worker/CacheStorage"
+        "/home/ivali/.config/*/Cache"
+        "/home/ivali/.config/*/CachedData"
+      ];
+      description = "Paths and patterns left out (restic --exclude-file).";
+    };
+
+    restoreProbe = lib.mkOption {
+      type = lib.types.str;
+      default = "/home/ivali/nixos-infrastructure/flake.nix";
+      description = ''
+        A file under paths that every run restores from the new snapshot
+        and compares byte for byte, proving the backup restores.
+      '';
     };
 
     schedule = lib.mkOption {
       type = lib.types.str;
-      default = "daily";
-      example = "*-*-* 03:00:00";
-      description = "systemd OnCalendar expression for the backup timer.";
+      default = "*-*-* 13:00:00";
+      description = ''
+        systemd OnCalendar for the backup timer (Persistent: a run missed
+        while the laptop was off happens at the next boot).
+      '';
     };
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ pkgs.restic pkgs.rclone ];
+    environment.systemPackages = [ pkgs.restic ];
 
-    sops.secrets.restic_password = {
+    sops.secrets = lib.genAttrs [ "restic_password" "restic_b2_env" ] (_: {
       sopsFile = ../secrets/restic.yaml;
       owner = "root";
       mode = "0400";
-    };
-
-    sops.secrets.restic_rclone = lib.mkIf cfg.useRclone {
-      sopsFile = ../secrets/rclone.yaml;
-      owner = "root";
-      mode = "0400";
-    };
+    });
 
     systemd.services.restic-backup = {
-      description = "Restic backup (local + optional rclone mirror)";
+      description = "Restic backup to ${cfg.repository}";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      onFailure = [ "restic-backup-failed.service" ];
+      path = [ pkgs.restic pkgs.coreutils pkgs.diffutils ];
+      environment = {
+        RESTIC_REPOSITORY = cfg.repository;
+        RESTIC_PASSWORD_FILE = config.sops.secrets.restic_password.path;
+        RESTIC_CACHE_DIR = "/var/cache/restic";
+        BACKUP_PATHS_FILE = "${pkgs.writeText "restic-paths" (lib.concatStringsSep "\n" cfg.paths)}";
+        BACKUP_EXCLUDES_FILE = "${pkgs.writeText "restic-excludes" (lib.concatStringsSep "\n" cfg.excludes)}";
+        BACKUP_RESTORE_PROBE = cfg.restoreProbe;
+      };
       serviceConfig = {
         Type = "oneshot";
+        # Offline (the laptop away from a network): skip this run, do not
+        # fail it; the next timer run backs up.
+        ExecCondition = "${config.fleet.network.waitOnline}/bin/wait-online";
+        ExecStart = "${pkgs.bash}/bin/bash ${../scripts}/restic-backup.sh";
+        EnvironmentFile = [ config.sops.secrets.restic_b2_env.path ];
+        CacheDirectory = "restic";
+        CacheDirectoryMode = "0700";
         Nice = 19;
         IOSchedulingClass = "idle";
-        ExecStart = "${backupScript} ${cfg.localPath} ${lib.boolToString cfg.useRclone}";
+        # Reads everything it backs up, writes only its cache.
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ProtectHome = "read-only";
+        ProtectKernelTunables = true;
+        ProtectControlGroups = true;
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+        TimeoutStartSec = "6h";
       };
+    };
+
+    systemd.services.restic-backup-failed = {
+      description = "Alert: the restic backup failed";
+      serviceConfig.Type = "oneshot";
+      script = ''
+        ${notify}/bin/notify "🚨 Backup failed on ${config.networking.hostName} (restic → ${cfg.repository}). journalctl -u restic-backup"
+      '';
     };
 
     systemd.timers.restic-backup = {
