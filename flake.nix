@@ -1125,7 +1125,10 @@
                 "the Funnel unit does not turn its mapping off when stopped"
               ++ lib.optional (!(lib.hasInfix "curl -sf --unix-socket ${sock} http://localhost/status" (unit.preStart or "")))
                 "the Funnel unit's health check does not probe the public socket"
-              ++ lib.optional (lib.hasInfix "funnel" (appUnit.script or "")) "the app's Serve unit uses funnel";
+              ++ lib.optional (lib.hasInfix "funnel" (appUnit.script or "")) "the app's Serve unit uses funnel"
+              # Issue #159: the tailnet grants Funnel, so prague publishes it.
+              ++ lib.optional (!(nixosConfigurations.prague.config.ivali.services.webUI.publicStatus.enable))
+                "prague does not publish its public status (publicStatus.enable)";
           in
           if failures != [ ] then
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
