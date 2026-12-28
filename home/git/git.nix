@@ -13,6 +13,9 @@
 {
   programs.git = {
     enable = true;
+    # git itself is installed system-wide by the app catalog
+    # (packages/cli/git.nix, #148); this module writes its configuration.
+    package = null;
 
     lfs.enable = true;
 

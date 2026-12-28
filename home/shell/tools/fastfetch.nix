@@ -17,6 +17,9 @@
 {
   programs.fastfetch = {
     enable = true;
+    # Installed system-wide by the app catalog (packages/cli/monitoring.nix,
+    # #148: notify.sh uses it); this module writes its configuration.
+    package = null;
     settings = {
       logo = {
         padding = {

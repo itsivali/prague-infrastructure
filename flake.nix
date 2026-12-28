@@ -917,6 +917,21 @@
 
         # Runner health against an SSH GitOps remote (issue #104): it used to
         # curl the SSH string and fail every run, triggering reconcile.
+        # The runner fetches every job's sources with git (issue #148). It
+        # found git only in the system profile, so moving git to Home Manager
+        # (#146) failed every job with "git: command not found". The runner
+        # owns the tools its jobs need, on its own PATH.
+        ci-runner-tools =
+          let
+            r = nixosConfigurations.prague.config.services.gitlab-runner;
+            names = map (p: p.pname or (builtins.parseDrvName p.name).name) r.extraPackages;
+            missing = builtins.filter (n: !(builtins.elem n names)) [ "git" ];
+          in
+          if r.enable && missing != [ ] then
+            throw "ci-runner-tools: not on the GitLab runner's PATH: ${toString missing}"
+          else
+            pkgs.runCommand "ci-runner-tools" { } "touch $out";
+
         gitlab-runner-health =
           pkgs.runCommand "gitlab-runner-health"
             { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.gnused pkgs.gnugrep pkgs.git pkgs.jq ]; }
@@ -1116,11 +1131,16 @@
             lost = builtins.filter (n: !(builtins.elem n installed)) baseline;
             added = builtins.filter (n: !(builtins.elem n baseline)) installed;
             homeManaged = builtins.filter (n: !(builtins.elem n home)) c.ivali.apps.homeManaged;
+            # Apps that services and other users find in the system profile:
+            # never Home Manager only (#148: git for the CI runner and root,
+            # fastfetch for notify.sh's alert panel).
+            systemRequired = builtins.filter (n: !(builtins.elem n system)) [ "git" "fastfetch" ];
             failures =
               lib.optional (lost != [ ]) "apps no longer installed: ${toString lost}"
               ++ lib.optional (added != [ ]) "apps installed that are not in the baseline: ${toString added}"
               ++ lib.optional (twice != [ ]) "apps installed both system-wide and by Home Manager: ${toString twice}"
-              ++ lib.optional (homeManaged != [ ]) "catalog says Home Manager installs these, but it does not: ${toString homeManaged}";
+              ++ lib.optional (homeManaged != [ ]) "catalog says Home Manager installs these, but it does not: ${toString homeManaged}"
+              ++ lib.optional (systemRequired != [ ]) "services rely on these in the system profile, but only Home Manager installs them: ${toString systemRequired}";
           in
           if failures != [ ] then
             throw "app-catalog: ${builtins.concatStringsSep "; " failures}"

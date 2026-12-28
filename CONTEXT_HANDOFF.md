@@ -66,7 +66,27 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #146): the app catalog
+## In progress — this branch (issue #148): CI runner lost git (regression from #146)
+
+`bugfix/ci-runner-has-no-git-since-the-app-catalog-jobs-fa`
+
+- After !166 deployed, every CI job failed in get_sources: `bash: git:
+  command not found` (the shell executor found git only in the system
+  profile; #146 made git Home Manager only). !167's pipeline is the first
+  victim. Same cause, silent: notify.sh's alert panel falls back from
+  /run/current-system/sw/bin/fastfetch to uname.
+- Fix: git and fastfetch back in the catalog system-wide
+  (packages/cli/git.nix, monitoring.nix); Home Manager keeps their config
+  with programs.{git,fastfetch}.package = null (still one install each);
+  the runner declares git itself (services.gitlab-runner.extraPackages).
+- Checks: ci-runner-tools (RED: git not on the runner's PATH) and
+  app-catalog's new rule: git and fastfetch must be system-wide (RED: both
+  Home Manager only). The #146 check verified "installed somewhere", not
+  "reachable by the users that need it": that gap is what let this through.
+- Landing: CI runs on this runner, so this MR's own pipeline cannot pass
+  until prague has the fix. Needs the operator's decision (see session).
+
+## Issue #146 (!166, merged and deployed 2026-12-28): the app catalog
 
 `architecture/app-catalog-every-gui-and-terminal-app-in-packa` (rebased onto
 main after !164 merged)
