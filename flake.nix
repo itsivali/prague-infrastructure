@@ -735,6 +735,20 @@
               touch $out
             '';
 
+        # The browser sends Origin on the app's script, stylesheet and every
+        # POST; the API refused its own tailnet origin, so the page was blank
+        # (issue #151). The API is told it: https://<host>.<tailnet>.
+        web-ui-origin =
+          let
+            c = nixosConfigurations.prague.config;
+            got = c.systemd.services.operations-web-ui.environment.IVALI_API_ALLOWED_ORIGINS or "";
+            want = "https://${c.networking.hostName}.${c.ivali.tailscale.tailnetDomain}";
+          in
+          if got != want then
+            throw "web-ui-origin: IVALI_API_ALLOWED_ORIGINS is '${got}', want '${want}'"
+          else
+            pkgs.runCommand "web-ui-origin" { } "touch $out";
+
         # The phone web app (issue #150): prague serves it on the tailnet,
         # and building it runs its typecheck and tests (vitest).
         web-ui-app =

@@ -128,3 +128,44 @@ func TestTailnetSocket(t *testing.T) {
 		t.Errorf("listener is %T, want a Unix listener", l)
 	}
 }
+
+// Issue #151: a browser sends Origin on the app's own module script and
+// crossorigin stylesheet (Vite marks both) and on every POST. Served on the
+// tailnet, the app's origin is the host's tailnet name: it must be allowed
+// (IVALI_API_ALLOWED_ORIGINS), and any other origin still refused.
+func TestWeb_TheAppsOwnOriginOnTheTailnet(t *testing.T) {
+	const appOrigin = "https://prague.codlet-trench.ts.net"
+	s, _ := newTailnetServer(t)
+	s.webDir = webServer(t).webDir
+	s.allowedOrigins = []string{appOrigin}
+
+	send := func(method, path, origin string) int {
+		var body *strings.Reader
+		if method == http.MethodPost {
+			body = strings.NewReader(`{}`)
+		} else {
+			body = strings.NewReader("")
+		}
+		req := httptest.NewRequest(method, path, body)
+		req.RemoteAddr = "@"
+		req.Header.Set("Origin", origin)
+		req.Header.Set("Tailscale-User-Login", adminLogin)
+		req.Header.Set("X-Ivali-PIN", testPIN)
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		s.TailnetHandler().ServeHTTP(w, req)
+		return w.Code
+	}
+
+	if c := send(http.MethodGet, "/assets/app-1a.js", appOrigin); c != http.StatusOK {
+		t.Errorf("the app's script with its own Origin: %d, want 200", c)
+	}
+	c := send(http.MethodPost, v1Prefix+"/deployments", appOrigin)
+	s.jobs.Wait()
+	if c != http.StatusAccepted {
+		t.Errorf("a deploy from the app's own origin: %d, want 202", c)
+	}
+	if c := send(http.MethodGet, "/assets/app-1a.js", "https://evil.example"); c != http.StatusForbidden {
+		t.Errorf("another origin: %d, want 403", c)
+	}
+}

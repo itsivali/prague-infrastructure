@@ -66,7 +66,23 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #150): the phone web app (B2)
+## In progress — this branch (issue #151): the app's own origin refused
+
+`bugfix/web-app-assets-and-actions-refused-as-origin-not-a`
+
+- After #150 deployed, the phone showed a blank page: the module script
+  and stylesheet got 403. Vite marks both crossorigin, so the browser
+  sends Origin (it does on every POST too); the API's CORS guard only
+  knew http://127.0.0.1:8080 and answered "origin not allowed".
+  Reproduced with curl -H "Origin: https://prague.codlet-trench.ts.net".
+- Fix: IVALI_API_ALLOWED_ORIGINS (ivali api) set by services/web-ui to
+  https://<hostName>.<ivali.tailscale.tailnetDomain> when tailscaleServe.
+  Check web-ui-origin (RED: unset; GREEN). Go contract test
+  TestWeb_TheAppsOwnOriginOnTheTailnet: the app's asset and a PIN deploy
+  with its Origin succeed, another origin is 403.
+- index.html: mobile-web-app-capable replaces the deprecated apple tag.
+
+## Issue #150 (!171, merged and deployed 2026-12-28): the phone web app (B2)
 
 `feature/web-app-the-phone-control-plane-ui-react-shadcnui`, stacked on
 #149's commit (merge !170 first).

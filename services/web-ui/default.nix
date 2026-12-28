@@ -333,6 +333,10 @@
           IVALI_API_TAILNET_SOCKET = lib.mkIf cfg.tailscaleServe tailnetSocket;
           IVALI_API_PIN_HASH_FILE = lib.mkIf cfg.tailscaleServe config.sops.secrets.${cfg.pinHashSecret}.path;
           IVALI_API_WEB_DIR = lib.mkIf (cfg.webApp != null) "${cfg.webApp}";
+          # The app's origin on the tailnet (issue #151): browsers send it on
+          # the app's module script, stylesheet and every POST.
+          IVALI_API_ALLOWED_ORIGINS = lib.mkIf (cfg.tailscaleServe && config.ivali.tailscale.tailnetDomain != null)
+            "https://${config.networking.hostName}.${config.ivali.tailscale.tailnetDomain}";
         };
 
         serviceConfig = {
