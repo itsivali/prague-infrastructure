@@ -735,6 +735,21 @@
               touch $out
             '';
 
+        # The phone web app (issue #150): prague serves it on the tailnet,
+        # and building it runs its typecheck and tests (vitest).
+        web-ui-app =
+          let
+            app = nixosConfigurations.prague.config.ivali.services.webUI.webApp;
+          in
+          if app == null then
+            throw "web-ui-app: prague serves no web app (ivali.services.webUI.webApp is null)"
+          else
+            pkgs.runCommand "web-ui-app" { } ''
+              test -f ${app}/index.html
+              ls ${app}/assets/*.js > /dev/null
+              touch $out
+            '';
+
         # The root observer probes the repo over anonymous HTTPS, never the
         # reconciler's SSH remote it has no key for (#149).
         deployment-health-gitops =

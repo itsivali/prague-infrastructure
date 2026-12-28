@@ -1,0 +1,77 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "./App";
+
+// The whole flow against a fake API: the overview reads prague, and a
+// deploy confirmed with the PIN opens the new job's live log.
+
+const sha = "bfb74cde9c295a9188dff2d424c055ce8ae9bad1";
+const now = new Date().toISOString();
+const reads: Record<string, unknown> = {
+  "/api/v1/me": { name: "ivali", role: "admin" },
+  "/api/v1/health": { healthy: true, status: "healthy", components: { disk: { name: "disk", healthy: true, status: "pass" } } },
+  "/api/v1/drift": {
+    timestamp: now, git_desired_commit: sha, git_deployed_commit: sha, git_drift: false,
+    generation_expected: 50, generation_active: 50, generation_drift: false, services_drift: false, overall_drift: false,
+  },
+  "/api/v1/status": { id: "d", commit_sha: sha, generation: 50, actor: "gitops", source: "reconciler", timestamp: now, state: "succeeded", status: "success" },
+  "/api/v1/deployments": [],
+  "/api/v1/generations": [{ number: 50, date: now, active: true }],
+  "/api/v1/services": [{ name: "sshd.service", active: "active", running: true, enabled: true }],
+  "/api/v1/jobs": [],
+  "/api/v1/jobs/j-new": { id: "j-new", kind: "deploy", state: "running", actor: "ivali", created: now },
+};
+
+function json(status: number, body: unknown) {
+  return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
+}
+
+beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  vi.stubGlobal(
+    "EventSource",
+    class {
+      addEventListener() {}
+      close() {}
+    },
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init: RequestInit) => {
+      if (init.method === "POST") {
+        const ok = new Headers(init.headers).get("X-Ivali-PIN") === "4502";
+        return ok
+          ? json(202, { data: { id: "j-new", kind: "deploy", state: "queued", actor: "ivali", created: now }, meta: { request_id: "r" } })
+          : json(401, { error: { code: "unauthorized", message: "PIN required", request_id: "r" } });
+      }
+      return url in reads ? json(200, { data: reads[url], meta: { request_id: "r" } }) : json(404, { error: { code: "not_found", message: "no", request_id: "r" } });
+    }),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("App", () => {
+  it("reads prague into the overview", async () => {
+    render(<App />);
+    expect(await screen.findByText("ivali · admin")).toBeInTheDocument();
+    expect(await screen.findByText(/All systems/)).toBeInTheDocument();
+    expect(screen.getAllByText("bfb74cd").length).toBeGreaterThan(0);
+  });
+
+  it("deploys with the PIN and opens the job's log", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    fireEvent.click(screen.getByRole("button", { name: /Deploy main/ }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Deploy" }));
+    await waitFor(() => expect(screen.getByText("Job j-new")).toBeInTheDocument());
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
+
+  it("explains a stranger", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => json(401, { error: { code: "unauthorized", message: "this tailnet user is not an operator", request_id: "r" } })));
+    render(<App />);
+    expect(await screen.findByText(/not an operator/i)).toBeInTheDocument();
+  });
+});

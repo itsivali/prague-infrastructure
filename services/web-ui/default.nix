@@ -158,9 +158,12 @@
 
     webApp = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
-      default = null;
+      default = if config.ivali.services.webUI.tailscaleServe then pkgs.callPackage ./app/package.nix { } else null;
+      defaultText = lib.literalExpression "if tailscaleServe then the app in ./app else null";
       description = ''
-        The phone web app's built files, served at / (issue #145).
+        The phone web app's built files, served at / (issues #145, #150):
+        by default the React app in ./app whenever the API is on the
+        tailnet.
       '';
     };
 

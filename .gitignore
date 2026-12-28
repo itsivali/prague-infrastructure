@@ -14,6 +14,7 @@ bw
 /cmd/ivali/ivali
 .direnv/
 node_modules/
+services/web-ui/app/dist/
 # Go
 /ivali
 /ivali-bot
