@@ -55,9 +55,11 @@ in
         # Re-check in observer mode so a network blip does not trigger a rollback.
         Environment = "STRICT_HEALTH=false";
 
-        # rollback.sh writes its hysteresis timestamp here; keep the dir writable.
+        # deployment-health.sh writes its results here; rollback.sh keeps its
+        # lock and cooldown record in the activation directory, shared with
+        # the reconciler's rollback (#152).
         StateDirectory = "deployment-health";
-        ReadWritePaths = [ "/var/lib/deployment-health" ];
+        ReadWritePaths = [ "/var/lib/deployment-health" "/var/lib/gitops-activate" ];
 
         TimeoutStartSec = "120s";
         StandardOutput = "journal";

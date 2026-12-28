@@ -29,6 +29,9 @@
 #   ROLLBACK_TARGET  — exact system toplevel to return to (optional)
 #   ROLLBACK_COMMIT  — commit of the failed deploy (unprivileged callers;
 #                      default: the last deploy record)
+#   GITOPS_ACTIVATE_DIR — the activation directory (default:
+#                      /var/lib/gitops-activate): the lock and the cooldown
+#                      record live there, writable by both callers (#152)
 
 set -Eeuo pipefail
 
@@ -42,10 +45,15 @@ HOST="${HOST_NAME:-$(hostname)}"
 
 # Hysteresis: minimum seconds between two rollbacks.
 COOLDOWN_SECONDS="${COOLDOWN_SECONDS:-900}"
-# Lock file prevents concurrent rollbacks from racing the system profile.
-ROLLBACK_LOCK="/run/rollback.lock"
-# Remediation timestamp dir (matches deployment-health.sh results dir).
-COOLDOWN_STATE_DIR="${COOLDOWN_STATE_DIR:-/var/lib/deployment-health}"
+# The lock and the cooldown record are shared by the reconciler (ivali) and
+# rollback-on-failure (root), so they live in the activation directory both
+# can write; /run was root-only and the reconciler's rollback died on it
+# (#152).
+ACTIVATE_DIR="${GITOPS_ACTIVATE_DIR:-/var/lib/gitops-activate}"
+ROLLBACK_LOCK="${ACTIVATE_DIR}/rollback.lock"
+COOLDOWN_STATE_DIR="${COOLDOWN_STATE_DIR:-$ACTIVATE_DIR}"
+# Seconds services get to settle before the post-rollback health check.
+ROLLBACK_SETTLE_SECONDS="${ROLLBACK_SETTLE_SECONDS:-10}"
 
 log() { echo "[$(date -Iseconds)] $*"; }
 
@@ -117,7 +125,10 @@ fi
 # Concurrency control — single flyweight for all rollback callers
 ###########################################################################
 
-exec 9>"$ROLLBACK_LOCK"
+# Opened read-only: flock needs no write access, so a lock file the other
+# caller created still locks.
+[[ -e "$ROLLBACK_LOCK" ]] || : > "$ROLLBACK_LOCK"
+exec 9<"$ROLLBACK_LOCK"
 if ! flock -n 9; then
   log "Another rollback is already running — exiting."
   exit 0
@@ -127,9 +138,14 @@ fi
 # Hysteresis — suppress re-rollback within the cooldown window
 ###########################################################################
 
+# The cooldown breaks rollback → fail → rollback loops of the implicit
+# path (rollback-on-failure: "the generation below the running one"). A
+# rollback to the exact system that ran before a failed deploy
+# (ROLLBACK_TARGET, the reconciler's) cannot loop, and skipping it would
+# leave the failed generation running: it always runs (#152).
 mkdir -p "$COOLDOWN_STATE_DIR" 2>/dev/null || true
 LAST="${COOLDOWN_STATE_DIR}/last-remediation"
-if [[ -f "$LAST" ]]; then
+if [[ -z "${ROLLBACK_TARGET:-}" && -f "$LAST" ]]; then
   LAST_EPOCH="$(cat "$LAST" 2>/dev/null || echo 0)"
   NOW_EPOCH="$(date +%s)"
   if [[ "$LAST_EPOCH" =~ ^[0-9]+$ ]] && (( NOW_EPOCH - LAST_EPOCH < COOLDOWN_SECONDS )); then
@@ -144,19 +160,20 @@ fi
 ###########################################################################
 # readlink only: the profile symlinks are world-readable, while
 # `nix-env --list-generations` needs the root-owned profile lock.
+PROFILES="${ROLLBACK_PROFILES:-/nix/var/nix/profiles}"
 CURRENT_GEN="$(
-  readlink /nix/var/nix/profiles/system \
+  readlink "$PROFILES/system" \
     | sed -E 's/.*system-([0-9]+)-link.*/\1/'
 )"
-RUNNING="$(readlink -f /run/current-system)"
+RUNNING="${ROLLBACK_RUNNING:-$(readlink -f /run/current-system)}"
 
-if ! TARGET="$(rollback_target "$RUNNING" /nix/var/nix/profiles "${ROLLBACK_TARGET:-}")"; then
+if ! TARGET="$(rollback_target "$RUNNING" "$PROFILES" "${ROLLBACK_TARGET:-}")"; then
   notify "❌ Rollback impossible on ${HOST}: no generation older than the running one ($(basename "$RUNNING"))"
   log "No rollback target below ${RUNNING}."
   exit 1
 fi
 
-if [[ "$(id -u)" -ne 0 && -z "${ROLLBACK_COMMIT:-}" ]]; then
+if [[ "${ROLLBACK_UID:-$(id -u)}" -ne 0 && -z "${ROLLBACK_COMMIT:-}" ]]; then
   ROLLBACK_COMMIT="$(jq -r '.commit_sha // empty' /var/lib/deployment/last-deploy.json 2>/dev/null || true)"
   export ROLLBACK_COMMIT
 fi
@@ -174,7 +191,7 @@ $(echo "$ROLLBACK_OUTPUT" | tail -10)"
 fi
 
 ROLLED_TO="$(
-  readlink /nix/var/nix/profiles/system \
+  readlink "$PROFILES/system" \
     | sed -E 's/.*system-([0-9]+)-link.*/\1/'
 )"
 
@@ -184,7 +201,10 @@ ROLLED_TO="$(
 # cycle will be suppressed within the cooldown window.
 ###########################################################################
 
-if date +%s > "$COOLDOWN_STATE_DIR/last-remediation" 2>/dev/null; then
+# Written to a temporary file and renamed: the record may belong to the
+# other caller, and the directory lets either replace it.
+if stamp="$(mktemp "${COOLDOWN_STATE_DIR}/.last-remediation.XXXXXX" 2>/dev/null)" \
+  && date +%s > "$stamp" && chmod 0644 "$stamp" && mv -f "$stamp" "$LAST"; then
   log "Recorded remediation timestamp at ${COOLDOWN_STATE_DIR}/last-remediation."
 else
   log "WARNING: could not write remediation timestamp (${COOLDOWN_STATE_DIR} not writable)."
@@ -194,7 +214,7 @@ fi
 # Verify health after rollback
 ###########################################################################
 
-sleep 10  # let services settle
+sleep "$ROLLBACK_SETTLE_SECONDS"  # let services settle
 
 health_passed=false
 health_output=""

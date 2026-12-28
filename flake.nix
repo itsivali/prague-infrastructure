@@ -1373,6 +1373,16 @@
               touch $out
             '';
 
+        # A failed health gate always ends in a rollback (#152): run as the
+        # unprivileged reconciler, against a fake gitops-activate.
+        rollback-unprivileged =
+          pkgs.runCommand "rollback-unprivileged"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.gnugrep pkgs.gnused pkgs.jq pkgs.util-linux ]; }
+            ''
+              bash ${./tests/rollback-unprivileged.sh} ${./scripts}
+              touch $out
+            '';
+
         # The manual break-glass path (ivali deploy -> scripts/rebuild.sh)
         # takes the reconciler's deploy lock before doing anything.
         rebuild-lock =

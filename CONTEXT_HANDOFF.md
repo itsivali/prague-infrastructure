@@ -66,7 +66,34 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #151): the app's own origin refused
+## In progress — this branch (issue #152): automatic rollback always runs
+
+`bugfix/rollback-the-reconcilers-automatic-rollback-cannot`
+
+Operator rule (2026-12-28): when the health gate says roll back, it rolls
+back automatically; there must never be a manual rollback.
+
+- 2026-12-28 15:05 UTC: the #151 deploy's strict gate failed on one ping;
+  the reconciler (ivali) ran rollback.sh, which died on
+  `exec 9>/run/rollback.lock` (root-only /run): no rollback, "manual
+  recovery" alert. Its cooldown could also skip a second failed deploy's
+  rollback, and ivali could not write the record in the root-owned
+  /var/lib/deployment-health.
+- Fix: lock and cooldown record in GITOPS_ACTIVATE_DIR
+  (/var/lib/gitops-activate, ivali-owned, root writes too); lock opened
+  read-only (flock needs no write); record replaced via temp + mv. An
+  explicit ROLLBACK_TARGET (the reconciler's exact previous system) skips
+  the cooldown; the implicit rollback-on-failure path keeps it.
+  rollback-on-failure gets the dir in ReadWritePaths.
+- tests/rollback-unprivileged.sh (check rollback-unprivileged): rollback.sh
+  run unprivileged against a fake gitops-activate. RED (died on the lock),
+  GREEN (10 checks).
+- A failed commit is retried on the next reconcile (deployed_sha only
+  counts complete/staged), so a persistently bad commit deploys and rolls
+  back every cycle until a new commit; a transient failure heals itself.
+- Next: issue for the strict gate's single ping (retry before failing).
+
+## Issue #151 (!172, merged and deployed 2026-12-28): the app's own origin refused
 
 `bugfix/web-app-assets-and-actions-refused-as-origin-not-a`
 
