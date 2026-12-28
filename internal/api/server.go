@@ -65,6 +65,11 @@ type Server struct {
 	// (tailnet.go), issue #145. Empty: neither.
 	webDir        string
 	tailnetSocket string
+
+	// Laptop actions (v1_laptop.go, issue #154). deployBusy reports a
+	// deploy holding the deploy lock; reboot and power off wait for it.
+	laptop     operations.Laptop
+	deployBusy func() bool
 }
 
 // Config holds the API server configuration.
@@ -97,6 +102,9 @@ type Config struct {
 	// restart; from Nix, the same list the polkit rule allows. Empty: the
 	// built-in ServiceRestartAllowlist.
 	RestartableUnits []string
+	// Grim is the screenshot tool's path (issue #154). Empty: no
+	// screenshots.
+	Grim string
 }
 
 // rateLimiter provides token-bucket rate limiting per IP
@@ -204,6 +212,8 @@ func NewServer(cfg Config) *Server {
 		drift:          operations.NewDriftService(),
 		generations:    operations.NewGenerationService(),
 		services:       operations.NewServiceManager(),
+		laptop:         operations.NewLaptop(cfg.Grim),
+		deployBusy:     func() bool { return lockHeld(deployLockPath) },
 		audit:          audit,
 		operators:      cfg.Operators,
 		allowedOrigins: allowedOrigins,

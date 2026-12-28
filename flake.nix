@@ -1035,7 +1035,9 @@
                 "the API cannot write rollback requests (/var/lib/gitops-activate)"
               ++ lib.optional (!(builtins.elem "ivali-api" (lib.toList (svc.serviceConfig.StateDirectory or [ ]))))
                 "no ivali-api state directory for job records"
-              ++ lib.optional (lib.hasInfix "sudo" (svc.serviceConfig.ExecStart or "")) "the API is started through sudo";
+              ++ lib.optional (lib.hasInfix "sudo" (svc.serviceConfig.ExecStart or "")) "the API is started through sudo"
+              ++ lib.optional (!(lib.hasSuffix "/bin/grim" (svc.environment.IVALI_API_GRIM or "")))
+                "the API has no screenshot tool (IVALI_API_GRIM, #154)";
             ruleFile = pkgs.writeText "ivali-api-polkit.js" rules;
             testJs = pkgs.writeText "api-polkit-test.js" ''
               const fs = require("fs");
@@ -1058,7 +1060,19 @@
                 [M, "ivali", "nginx.service", "start", "not-handled"],
                 [M, "ivali", "gitops-activate.service", "start", "not-handled"],
                 [M, "mallory", "gitops-reconciler.service", "start", "not-handled"],
-                ["org.freedesktop.login1.reboot", "ivali", "", "", "not-handled"],
+                // Laptop actions (#154): the API's user may reboot and power
+                // off, also with other sessions open, but never past an
+                // inhibitor; nobody else gains anything; other logind
+                // actions stay unhandled.
+                ["org.freedesktop.login1.reboot", "ivali", "", "", "yes"],
+                ["org.freedesktop.login1.reboot-multiple-sessions", "ivali", "", "", "yes"],
+                ["org.freedesktop.login1.power-off", "ivali", "", "", "yes"],
+                ["org.freedesktop.login1.power-off-multiple-sessions", "ivali", "", "", "yes"],
+                ["org.freedesktop.login1.reboot-ignore-inhibit", "ivali", "", "", "not-handled"],
+                ["org.freedesktop.login1.power-off-ignore-inhibit", "ivali", "", "", "not-handled"],
+                ["org.freedesktop.login1.suspend", "ivali", "", "", "not-handled"],
+                ["org.freedesktop.login1.reboot", "mallory", "", "", "not-handled"],
+                ["org.freedesktop.login1.power-off", "mallory", "", "", "not-handled"],
               ];
               let fail = 0;
               for (const [id, user, unit, verb, want] of cases) {

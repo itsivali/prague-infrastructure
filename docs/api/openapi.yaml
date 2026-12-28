@@ -203,6 +203,69 @@ paths:
         "500": { $ref: "#/components/responses/Internal" }
         "503": { $ref: "#/components/responses/Unavailable" }
 
+  /api/v1/laptop/lock:
+    post:
+      x-ivali-role: operator
+      summary: Lock the desktop session (background job, issue #154)
+      description: Asks logind to lock the API user's graphical session; the shell's lock screen follows.
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/laptop/reboot:
+    post:
+      x-ivali-role: admin
+      summary: Reboot the laptop (background job, issue #154)
+      description: Through systemd; inhibitors are respected. 409 while a deploy holds the deploy lock.
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/laptop/poweroff:
+    post:
+      x-ivali-role: admin
+      summary: Power the laptop off (background job, issue #154)
+      description: Through systemd; inhibitors are respected. 409 while a deploy holds the deploy lock.
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/laptop/screenshot:
+    post:
+      x-ivali-role: operator
+      summary: The screen as a JPEG (issue #154)
+      description: Returned directly, never stored (Cache-Control no-store); every capture is audited. 503 when no graphical session runs.
+      responses:
+        "200":
+          description: The screenshot.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
   /api/v1/jobs:
     get:
       x-ivali-role: viewer
@@ -477,7 +540,7 @@ components:
       required: [id, kind, state, actor, created]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [deploy, rollback, restart] }
+        kind: { type: string, enum: [deploy, rollback, restart, lock, reboot, poweroff] }
         state: { type: string, enum: [queued, running, succeeded, failed, interrupted] }
         actor: { type: string }
         request_id: { type: string }

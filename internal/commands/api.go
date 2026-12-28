@@ -65,6 +65,11 @@ instead of a signature; 5 wrong PINs lock PIN actions for 15 minutes.
 IVALI_API_ALLOWED_ORIGINS lists the browser origins allowed (comma-
 separated): the app's own tailnet origin (issue #151).
 
+Laptop actions (issue #154): POST /api/v1/laptop/{lock,reboot,poweroff,
+screenshot}. Lock locks the user's graphical session through logind;
+reboot and power off go through systemd (polkit allows the API's user) and
+wait for a running deploy; IVALI_API_GRIM is the screenshot tool.
+
 Use --insecure to disable authentication (development only); every caller
 is then "insecure" with the admin role.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -101,6 +106,8 @@ is then "insecure" with the admin role.`,
 				// The app's own tailnet origin (issue #151): browsers send
 				// it on the app's assets and every POST.
 				AllowedOrigins: parseUnitList(os.Getenv("IVALI_API_ALLOWED_ORIGINS")),
+				// Laptop actions (issue #154): the screenshot tool.
+				Grim: os.Getenv("IVALI_API_GRIM"),
 			}
 			if f := os.Getenv("IVALI_API_PIN_HASH_FILE"); f != "" {
 				hash, err := readSecretFile(f)

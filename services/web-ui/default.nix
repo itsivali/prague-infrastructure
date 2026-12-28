@@ -199,14 +199,29 @@
     in
     lib.mkIf cfg.enable {
       # The API (User=ivali, NoNewPrivileges) cannot use sudo (issue #121).
-      # Polkit lets it start exactly the GitOps reconciler and restart only
-      # cfg.restartableUnits, over D-Bus. Rollback goes through the
+      # Polkit lets it start exactly the GitOps reconciler, restart only
+      # cfg.restartableUnits, and reboot or power off the laptop (#154), over
+      # D-Bus. Rollback goes through the
       # gitops-activate request boundary instead (ReadWritePaths below).
       # The markers let the `api-polkit` check test this rule on its own.
       security.polkit.extraConfig = ''
         // ivali-api:begin
         polkit.addRule(function(action, subject) {
-          if (action.id != "org.freedesktop.systemd1.manage-units" || subject.user != "ivali") {
+          if (subject.user != "ivali") {
+            return polkit.Result.NOT_HANDLED;
+          }
+          // Laptop actions (#154): reboot and power off, also with other
+          // sessions open; never past an inhibitor (no *-ignore-inhibit).
+          var power = [
+            "org.freedesktop.login1.reboot",
+            "org.freedesktop.login1.reboot-multiple-sessions",
+            "org.freedesktop.login1.power-off",
+            "org.freedesktop.login1.power-off-multiple-sessions"
+          ];
+          if (power.indexOf(action.id) >= 0) {
+            return polkit.Result.YES;
+          }
+          if (action.id != "org.freedesktop.systemd1.manage-units") {
             return polkit.Result.NOT_HANDLED;
           }
           var unit = action.lookup("unit"), verb = action.lookup("verb");
@@ -333,6 +348,8 @@
           IVALI_API_TAILNET_SOCKET = lib.mkIf cfg.tailscaleServe tailnetSocket;
           IVALI_API_PIN_HASH_FILE = lib.mkIf cfg.tailscaleServe config.sops.secrets.${cfg.pinHashSecret}.path;
           IVALI_API_WEB_DIR = lib.mkIf (cfg.webApp != null) "${cfg.webApp}";
+          # Screenshots of the desktop session (laptop actions, #154).
+          IVALI_API_GRIM = "${pkgs.grim}/bin/grim";
           # The app's origin on the tailnet (issue #151): browsers send it on
           # the app's module script, stylesheet and every POST.
           IVALI_API_ALLOWED_ORIGINS = lib.mkIf (cfg.tailscaleServe && config.ivali.tailscale.tailnetDomain != null)

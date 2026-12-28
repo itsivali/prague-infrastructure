@@ -103,6 +103,11 @@ var wantRouteRoles = map[string]Role{
 	"POST /api/v1/services/{unit}/restart": RoleOperator,
 	"POST /api/v1/deployments":             RoleAdmin,
 	"POST /api/v1/rollbacks":               RoleAdmin,
+	// Laptop actions (issue #154).
+	"POST /api/v1/laptop/lock":       RoleOperator,
+	"POST /api/v1/laptop/screenshot": RoleOperator,
+	"POST /api/v1/laptop/reboot":     RoleAdmin,
+	"POST /api/v1/laptop/poweroff":   RoleAdmin,
 }
 
 func TestRoles_RouteTableIsThePolicy(t *testing.T) {

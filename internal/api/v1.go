@@ -57,6 +57,12 @@ var v1Routes = []v1Route{
 	{http.MethodGet, v1Prefix + "/jobs", RoleViewer, (*Server).v1JobsList},
 	{http.MethodGet, v1Prefix + "/jobs/{id}", RoleViewer, (*Server).v1JobGet},
 
+	// Laptop actions (v1_laptop.go, issue #154).
+	{http.MethodPost, v1Prefix + "/laptop/lock", RoleOperator, (*Server).v1LaptopLock},
+	{http.MethodPost, v1Prefix + "/laptop/screenshot", RoleOperator, (*Server).v1LaptopScreenshot},
+	{http.MethodPost, v1Prefix + "/laptop/reboot", RoleAdmin, (*Server).v1LaptopReboot},
+	{http.MethodPost, v1Prefix + "/laptop/poweroff", RoleAdmin, (*Server).v1LaptopPowerOff},
+
 	// Live job progress and deploy logs (Server-Sent Events, v1_events.go).
 	{http.MethodGet, v1Prefix + "/events", RoleViewer, (*Server).v1Events},
 }

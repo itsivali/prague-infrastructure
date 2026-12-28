@@ -56,6 +56,17 @@ type ServiceManager interface {
 	Restart(ctx context.Context, name string) error
 }
 
+// Laptop controls the desktop the API's user is logged in to (issue #154).
+type Laptop interface {
+	// Lock locks the user's graphical session.
+	Lock(ctx context.Context) error
+	// Reboot and PowerOff ask systemd; inhibitors are respected.
+	Reboot(ctx context.Context) error
+	PowerOff(ctx context.Context) error
+	// Screenshot captures the screen as a JPEG.
+	Screenshot(ctx context.Context) ([]byte, error)
+}
+
 // AuditLogger records operational actions.
 type AuditLogger interface {
 	// Log records an audit entry.
