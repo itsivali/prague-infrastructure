@@ -185,14 +185,28 @@ check_gitlab() {
 # 4. GitOps repository validation
 ################################################################################
 
+# The repo over anonymous HTTPS: this observer runs as root with ProtectHome
+# and no ssh, so it cannot use the reconciler's deploy key (#149). The repo
+# is public; git@host:path and ssh://[user@]host/path become https://host/path.
+gitops_probe_url() {
+  local repo="$1"
+  case "$repo" in
+    ssh://*) repo="${repo#ssh://}"; repo="${repo#*@}"; echo "https://${repo}" ;;
+    *://*) echo "$repo" ;;
+    *@*:*) repo="${repo#*@}"; echo "https://${repo%%:*}/${repo#*:}" ;;
+    *) echo "$repo" ;;
+  esac
+}
+
 check_gitops_repo() {
   if [[ -z "$GITOPS_REPO" ]]; then
     softfail "gitops-repo" "GITOPS_REPO not set"
     return
   fi
 
-  local remote_ref
-  remote_ref="$(timeout "$GIT_TIMEOUT" git ls-remote --heads "$GITOPS_REPO" "$GITOPS_BRANCH" 2>/dev/null || true)"
+  local remote_ref probe_url
+  probe_url="$(gitops_probe_url "$GITOPS_REPO")"
+  remote_ref="$(GIT_TERMINAL_PROMPT=0 timeout "$GIT_TIMEOUT" git ls-remote --heads "$probe_url" "$GITOPS_BRANCH" 2>/dev/null || true)"
   if [[ -n "$remote_ref" ]]; then
     local remote_hash="${remote_ref:0:7}"
     record_check "gitops-repo" "pass" "reachable, HEAD ${remote_hash}"

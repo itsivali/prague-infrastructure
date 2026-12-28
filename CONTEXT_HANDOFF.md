@@ -1,6 +1,6 @@
 # Context Handoff — Prague platform: Hyprland + Caelestia migration and control plane
 
-_Last updated 2026-12-24. Previous handoffs (GNOME remediation, fresh install)
+_Last updated 2026-12-28. Previous handoffs (GNOME remediation, fresh install)
 are in git history._
 
 ## Current objective
@@ -66,9 +66,28 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #147): the tailnet policy
+## In progress — this branch (issue #149): two health warnings as root
 
-`security/tailscale-policy-in-the-repo-is-not-the-live-one-o`
+`bugfix/deployment-health-gitops-repo-and-flake-eval-alway`
+
+deployment-health.service (root, ProtectHome, ProtectSystem=strict) warned
+on two checks every run; both pass as ivali.
+
+- gitops-repo probed the reconciler's SSH remote, but the unit has no ssh
+  and cannot see ivali's deploy key. The repo is public: the probe now
+  asks it over anonymous HTTPS (gitops_probe_url, GIT_TERMINAL_PROMPT=0).
+  tests/deployment-health-gitops.sh (check deployment-health-gitops): RED
+  (the SSH URL was probed), GREEN; the live HTTPS probe passes.
+- flake-eval: reproduced as ivali on a root-owned repo: Nix's libgit2
+  refuses it ("not owned by current user"). A safe.directory in
+  ~/.gitconfig fixes it; GIT_CONFIG_* variables do not. The unit's HOME
+  now links a store gitconfig trusting /var/lib/gitops (tmpfiles L+), and
+  nix uses the daemon (NIX_REMOTE=daemon; the store is read-only there).
+  Check deployment-health-git-trust: RED (no rule), GREEN.
+- Not verified as root yet: confirm both pass in last-results.json after
+  GitOps deploys it.
+
+## Issue #147 (!169, merged 2026-12-28): the tailnet policy
 
 - 2026-12-28: the phone's ntfy app timed out. tailscaled on prague logged
   `Drop: TCP{100.120.252.65 > 100.73.12.80:8443} no rules matched` and
