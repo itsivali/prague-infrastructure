@@ -1131,6 +1131,27 @@
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
           else pkgs.runCommand "public-status" { } "touch $out";
 
+        # The project page (issue #158): site/ on GitHub Pages, describing
+        # the system and showing the public status (#157) from the URL Nix
+        # publishes through Funnel. tests/project-site.mjs checks the page's
+        # contract (CSP, no inline script, local links, sections) and the
+        # status logic; the Pages workflow must publish site/.
+        project-site =
+          let
+            c = nixosConfigurations.prague.config;
+            statusURL = "https://${c.networking.hostName}.${c.ivali.tailscale.tailnetDomain}:10000/status";
+          in
+          pkgs.runCommand "project-site" { nativeBuildInputs = [ pkgs.nodejs pkgs.yq-go ]; } ''
+            node ${./tests/project-site.mjs} ${./site} ${statusURL}
+            wf=${./.github/workflows/pages.yml}
+            [ "$(yq '.jobs.deploy.steps[] | select(.uses == "actions/upload-pages-artifact*") | .with.path' "$wf")" = site ] ||
+              { echo "FAIL - the Pages workflow does not publish site/"; exit 1; }
+            [ "$(yq '.permissions.pages' "$wf")" = write ] && [ "$(yq '.permissions.contents' "$wf")" = read ] ||
+              { echo "FAIL - the Pages workflow's permissions are not contents: read, pages: write"; exit 1; }
+            echo "ok   - the Pages workflow publishes site/ with least privilege"
+            touch $out
+          '';
+
         # Operator identity (issue #123): the API reads a manifest of named
         # operators (name, role, token file); the manifest holds no secrets,
         # each token is its own SOPS secret readable only by the service

@@ -66,7 +66,29 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #157): public read-only status
+## In progress — this branch (issue #158): the project page
+
+`feature/project-site-on-github-pages-with-the-live-public-`, stacked on
+#157 (merge !178 first).
+
+- site/: static page (index.html, style.css, status.js, favicon.svg) in the
+  portfolio's palette; sections status, architecture, gitops, recovery,
+  control, security, observability, stack. No inline script; CSP allows
+  connect-src only to https://prague.codlet-trench.ts.net:10000. status.js
+  renders with textContent only; anything but a well-formed answer shows
+  "offline". Figures on the page (233 Nix files, 69 checks, 500+ Go tests,
+  178+ MRs) were counted 2026-12-28; update them by hand.
+- .github/workflows/pages.yml deploys site/ from the GitHub mirror on push
+  to main (contents: read, pages: write, id-token: write).
+- Check `project-site` (RED first: site/index.html missing) runs
+  tests/project-site.mjs (page contract + status logic) with the status URL
+  derived from prague's config, and checks the workflow publishes site/.
+- **Operator steps:** GitHub mirror → Settings → Pages → Source "GitHub
+  Actions" (once); then the page is https://itsivali.github.io/nixos-infrastructure/.
+  For the live card, allow Funnel in the tailnet policy, then turn on
+  ivali.services.webUI.publicStatus.enable on prague (one MR).
+
+## Issue #157 (!178): public read-only status
 
 `feature/public-read-only-status-endpoint-over-tailscale-fu`
 
