@@ -66,7 +66,36 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #160): README as it is today
+## In progress — this branch (issue #161): off-site backups to Backblaze B2
+
+`feature/off-site-backups-restic-to-backblaze-b2-restore-ve`, stacked on
+#160 (merge !178–!181 first).
+
+- B2 (created 2026-12-28 in the operator's account, via the web console):
+  private bucket `ivali-prague-restic` (us-east-005, SSE-B2 encryption,
+  no Object Lock, lifecycle "keep all versions"; restic deletes what it
+  prunes), application key `prague-restic` limited to that bucket, read
+  and write, no expiry, no listing of other buckets.
+- secrets/restic.yaml: restic_password (48 chars, generated, never
+  printed; the operator must keep a copy off the laptop) and restic_b2_env
+  (B2_ACCOUNT_ID/B2_ACCOUNT_KEY, entered by the operator: the browser tool
+  could not hand the key over without showing it).
+- scripts/restic-backup.sh replaces the inline script that exited 0 on
+  init failure and only warned on check failure: init only on restic exit
+  10, open timeout, backup, restore the probe and cmp, forget --prune
+  (7/4/6), check 2%. tests/restic-backup.sh (real restic, local repo, 16
+  cases; RED: script missing; a hang found: restic retries an unusable
+  backend for minutes, hence BACKUP_OPEN_TIMEOUT).
+- recovery/backup.nix: repository/paths/excludes/restoreProbe options;
+  rclone mode removed (unused); unit hardened, EnvironmentFile from SOPS,
+  wait-online ExecCondition, onFailure → restic-backup-failed (notify);
+  timer 13:00 daily, Persistent. prague: b2:ivali-prague-restic:prague.
+  Check backup-on-prague (RED first) also fails while a declared key is
+  missing from secrets/restic.yaml (sops-nix would fail activation).
+- First run after deploy: `sudo systemctl start restic-backup` and watch
+  `journalctl -u restic-backup -f` (expect "restore verified").
+
+## Issue #160 (!181): README as it is today
 
 `docs/readme-describe-the-whole-platform-as-it-is-today`, stacked on #159
 → #158 → #157 (merge !178, !179, !180 first).

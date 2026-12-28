@@ -1134,6 +1134,55 @@
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
           else pkgs.runCommand "public-status" { } "touch $out";
 
+        # Off-site backups (issue #161): scripts/restic-backup.sh with a real
+        # restic and a local repository: init once, snapshot, prove the
+        # restore, never "skip", never re-init on a wrong password.
+        restic-backup = pkgs.runCommand "restic-backup"
+          { nativeBuildInputs = [ pkgs.restic pkgs.jq pkgs.diffutils pkgs.coreutils ]; } ''
+          export HOME=$TMPDIR
+          bash ${./tests/restic-backup.sh} ${./scripts}
+          touch $out
+        '';
+
+        # prague's backup (issue #161): restic to the private B2 bucket
+        # ivali-prague-restic, credentials and repository password from
+        # SOPS (root 0400), the home and the state a full restore needs,
+        # caches out, daily, an alert on failure, and the restore proven
+        # on every run.
+        backup-on-prague =
+          let
+            c = nixosConfigurations.prague.config;
+            b = c.fleet.backup;
+            svc = c.systemd.services.restic-backup or { };
+            env = svc.environment or { };
+            sec = n: c.sops.secrets.${n} or null;
+            rootSecret = n: (sec n) != null && (sec n).owner == "root" && (sec n).mode == "0400";
+            readOr = f: if f == null then "" else builtins.readFile f;
+            paths = lib.splitString "\n" (readOr (env.BACKUP_PATHS_FILE or null));
+            excludes = readOr (env.BACKUP_EXCLUDES_FILE or null);
+            failures =
+              lib.optional (!b.enable) "backups are not enabled on prague"
+              ++ lib.optional ((env.RESTIC_REPOSITORY or "") != "b2:ivali-prague-restic:prague") "the repository is not b2:ivali-prague-restic:prague"
+              ++ lib.optional (!(rootSecret "restic_password")) "restic_password is not a root 0400 secret"
+              ++ lib.optional (!(rootSecret "restic_b2_env")) "restic_b2_env is not a root 0400 secret"
+              ++ lib.optional ((env.RESTIC_PASSWORD_FILE or "") != "/run/secrets/restic_password") "the password does not come from restic_password"
+              ++ lib.optional (!(builtins.elem "/run/secrets/restic_b2_env" (lib.toList (svc.serviceConfig.EnvironmentFile or [ ])))) "the B2 credentials are not the unit's EnvironmentFile"
+              ++ lib.optional (!(lib.hasInfix "/restic-backup.sh" (svc.serviceConfig.ExecStart or ""))) "the unit does not run scripts/restic-backup.sh"
+              ++ lib.concatMap (p: lib.optional (!(builtins.elem p paths)) "${p} is not backed up") [ "/home/ivali" "/etc/ssh" "/var/lib/deployment" ]
+              ++ lib.optional (!(lib.hasInfix "/home/ivali/.cache" excludes)) "the home's cache is backed up"
+              ++ lib.optional ((env.BACKUP_RESTORE_PROBE or "") == "") "no restore probe: the restore is never proven"
+              ++ lib.optional (!(builtins.elem "restic-backup-failed.service" (svc.onFailure or [ ]))) "a failed backup does not alert"
+              ++ lib.optional (!(c.systemd.timers ? restic-backup)) "no backup timer"
+              # sops-nix fails activation (and the deploy rolls back) when a
+              # declared key is missing from its file.
+              ++ lib.concatMap
+                (k: lib.optional (builtins.match "(.*\n)?${k}: ENC\\[.*" (builtins.readFile ./secrets/restic.yaml) == null)
+                  "secrets/restic.yaml has no ${k}") [ "restic_password" "restic_b2_env" ];
+          in
+          if failures != [ ] then
+            throw "backup-on-prague: ${builtins.concatStringsSep "; " failures}"
+          else pkgs.runCommand "backup-on-prague" { } "touch $out";
+
         # The project page (issue #158): site/ on GitHub Pages, describing
         # the system and showing the public status (#157) from the URL Nix
         # publishes through Funnel. tests/project-site.mjs checks the page's
