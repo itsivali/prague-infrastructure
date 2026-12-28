@@ -62,6 +62,8 @@ There the caller is the operator whose tailscale_login matches Serve's
 Tailscale-User-Login, and a mutation carries the operator PIN
 (X-Ivali-PIN, checked against the bcrypt hash in IVALI_API_PIN_HASH_FILE)
 instead of a signature; 5 wrong PINs lock PIN actions for 15 minutes.
+IVALI_API_ALLOWED_ORIGINS lists the browser origins allowed (comma-
+separated): the app's own tailnet origin (issue #151).
 
 Use --insecure to disable authentication (development only); every caller
 is then "insecure" with the admin role.`,
@@ -96,6 +98,9 @@ is then "insecure" with the admin role.`,
 				// Serve socket, and the operator PIN's bcrypt hash.
 				WebDir:        os.Getenv("IVALI_API_WEB_DIR"),
 				TailnetSocket: os.Getenv("IVALI_API_TAILNET_SOCKET"),
+				// The app's own tailnet origin (issue #151): browsers send
+				// it on the app's assets and every POST.
+				AllowedOrigins: parseUnitList(os.Getenv("IVALI_API_ALLOWED_ORIGINS")),
 			}
 			if f := os.Getenv("IVALI_API_PIN_HASH_FILE"); f != "" {
 				hash, err := readSecretFile(f)
