@@ -111,7 +111,7 @@ to Backblaze B2 (waits on the operator's bucket and bucket-scoped key).
 - networking/tailscale-serve.nix: `funnel = true` ran `tailscale serve
   --funnel`, a flag tailscale 1.104 does not have; it now runs `tailscale
   funnel` (same flags). Check `public-status` (RED first: option missing).
-- **Not on prague yet:** the node has no `funnel` attribute in the tailnet
+- **Enabled on prague by #159** (policy saved 2026-12-28, nodeAttrs funnel for itsivali@outlook.com only; CapMap shows funnel-ports 443,8443,10000). Before that the node had no `funnel` attribute in the tailnet
   policy (`tailscale status --json` CapMap). A failing Funnel unit would
   fail the deploy's health gate and roll it back, so prague enables
   publicStatus only after the operator adds `nodeAttrs: [{target:

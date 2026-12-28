@@ -274,6 +274,9 @@ in
     tailscaleServe = true;
     # The phone web app's caller (issue #145).
     operators.ivali.tailscaleLogin = "itsivali@outlook.com";
+    # The project page's live card (issues #157, #159): read-only GET
+    # /status through Funnel on :10000; the tailnet policy grants funnel.
+    publicStatus.enable = true;
   };
 
   # Push alerts to the operator's phone (ntfy on the tailnet, issue #144).

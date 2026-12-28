@@ -43,6 +43,14 @@ pinned = any(
 if not pinned:
     fail.append("no policy test accepting prague on 443/8443/22000 and denying 22/8080")
 
+# Issue #159: Funnel publishes prague's public status (:10000/status, #157).
+# Only the owner's own devices get the funnel attribute, never everyone.
+funnel = [a for a in policy.get("nodeAttrs", []) if "funnel" in a.get("attr", [])]
+if not funnel:
+    fail.append("no nodeAttrs entry granting funnel (prague's public status needs it)")
+elif any(a.get("target") != ["itsivali@outlook.com"] for a in funnel):
+    fail.append(f"funnel is granted beyond the owner's devices: {[a.get('target') for a in funnel]}")
+
 defined = set(policy.get("groups", {}))
 used = set(re.findall(r'"(group:[A-Za-z0-9_-]+)"', json.dumps(policy)))
 if used - defined:
@@ -51,5 +59,5 @@ if used - defined:
 for f_ in fail:
     print("FAIL -", f_)
 if not fail:
-    print("ok   - policy parses, own-device rule and its tests present, groups defined")
+    print("ok   - policy parses, own-device rule and its tests present, funnel only for the owner, groups defined")
 sys.exit(1 if fail else 0)
