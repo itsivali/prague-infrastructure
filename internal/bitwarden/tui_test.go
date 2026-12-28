@@ -87,50 +87,36 @@ func keyMsg(key string) tea.KeyMsg {
 	return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(key)}
 }
 
+// Ported to the connect screen (issue #162). The old test sent the text
+// "shift+s", which no terminal sends: Bubble Tea reports Shift+S as "S".
 func TestUnlockSopsKey(t *testing.T) {
-	m := NewTUI(&Env{}, "")
-	m.mode = modeUnlock
-	m.unlock = &unlockModel{
-		status:      "locked",
-		activeField: 1,
-		hasSopsPass: true,
+	m, _ := connectModel(t, "locked")
+	_, cmd := m.handleKey(keyMsg("S"))
+	if m.unlock.phase != phaseWorking {
+		t.Errorf("Shift+S with a stored password should start the unlock, phase=%v", m.unlock.phase)
 	}
-
-	for _, key := range []string{"shift+s"} {
-		m.unlock.unlocking = false
-		m.unlock.err = ""
-		_, cmd := m.handleKey(keyMsg(key))
-
-		if !m.unlock.unlocking {
-			t.Errorf("pressing %q with SOPS pass should trigger unlock, unlocking=%v", key, m.unlock.unlocking)
-		}
-		if cmd == nil {
-			t.Errorf("pressing %q with SOPS pass should return an unlock command", key)
-		}
-		if len(m.unlock.password) != 0 {
-			t.Errorf("pressing %q with SOPS pass should not type into the password field, password=%q", key, string(m.unlock.password))
-		}
+	if cmd == nil {
+		t.Error("Shift+S with a stored password should return an unlock command")
+	}
+	if len(m.unlock.password) != 0 {
+		t.Errorf("Shift+S should not type into the password field, password=%q", string(m.unlock.password))
 	}
 }
 
 func TestUnlockShiftSTypesWithoutSopsPass(t *testing.T) {
-	m := NewTUI(&Env{}, "")
-	m.mode = modeUnlock
-	m.unlock = &unlockModel{
-		status:      "locked",
-		activeField: 1,
-		hasSopsPass: false,
-	}
+	m, _ := connectModel(t, "locked")
+	t.Setenv("BW_MASTER_PASSWORD_FILE", "")
+	m.initUnlockModel() // no stored password: no [S] option
 
+	if _, cmd := m.handleKey(keyMsg("S")); cmd != nil || m.unlock.phase != phaseMenu {
+		t.Errorf("Shift+S without a stored password should not unlock, phase=%v", m.unlock.phase)
+	}
+	m.handleKey(keyMsg("P")) // Type master password
 	_, cmd := m.handleKey(keyMsg("S"))
-
-	if m.unlock.unlocking {
-		t.Errorf("pressing %q without a SOPS pass should not trigger unlock", "S")
-	}
 	if cmd != nil {
-		t.Errorf("pressing %q without a SOPS pass should not return an unlock command", "S")
+		t.Error("S in the password form should not return an unlock command")
 	}
 	if string(m.unlock.password) != "S" {
-		t.Errorf("pressing %q without a SOPS pass should type into the password field, password=%q", "S", string(m.unlock.password))
+		t.Errorf("S in the password form should type, password=%q", string(m.unlock.password))
 	}
 }

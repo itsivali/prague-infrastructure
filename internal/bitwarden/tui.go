@@ -153,17 +153,6 @@ func (c categoryTab) String() string {
 	}
 }
 
-type unlockModel struct {
-	status      string // "unauthenticated" or "locked"
-	email       []rune
-	password    []rune
-	activeField int // 0 = email (if unauthenticated), 1 = password
-	err         string
-	unlocking   bool
-	hasSopsPass bool
-	sopsPass    string
-}
-
 type detailModel struct {
 	item         VaultItem
 	password     string
@@ -297,36 +286,7 @@ func (m *tuiModel) Init() tea.Cmd {
 		m.client.Session = session
 		m.env.Session = session
 	}
-	return m.loadItems()
-}
-
-func (m *tuiModel) initUnlockModel() {
-	status, _ := m.client.GetVaultStatus()
-	if status == "" || status == "unknown" {
-		status = "locked"
-	}
-
-	m.unlock = &unlockModel{
-		status:      status,
-		activeField: 0,
-	}
-
-	if status == "unauthenticated" {
-		m.unlock.activeField = 0
-	} else {
-		m.unlock.activeField = 1
-	}
-
-	// Read SOPS password if present (via BW_MASTER_PASSWORD_FILE env var)
-	if password, err := ReadMasterPasswordFromFile(); err == nil && password != "" {
-		m.unlock.hasSopsPass = true
-		m.unlock.sopsPass = password
-	}
-
-	// Read SOPS email if present (via BW_SOPS_EMAIL_FILE env var)
-	if email, err := ReadSopsEmailFromFile(); err == nil && email != "" {
-		m.unlock.email = []rune(email)
-	}
+	return tea.Batch(m.loadItems(), spinnerTick())
 }
 
 func (m *tuiModel) loadItems() tea.Cmd {
@@ -450,11 +410,11 @@ func (m *tuiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.reloadItems()
 
 	case unlockErrMsg:
-		if m.unlock != nil {
-			m.unlock.unlocking = false
-			m.unlock.err = msg.err.Error()
-		}
+		m.connectFailed(msg.err)
 		return m, nil
+
+	case spinnerTickMsg:
+		return m, spinnerTick()
 
 	case passwordMsg:
 		if m.detail != nil {
@@ -493,84 +453,6 @@ func (m *tuiModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleDetailKey(msg)
 	}
 	return m, nil
-}
-
-func (m *tuiModel) handleUnlockKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	if m.unlock == nil {
-		m.initUnlockModel()
-	}
-
-	switch msg.String() {
-	case "ctrl+c", "esc":
-		return m, tea.Quit
-
-	case "tab", "down", "up":
-		if m.unlock.status == "unauthenticated" {
-			if m.unlock.activeField == 0 {
-				m.unlock.activeField = 1
-			} else {
-				m.unlock.activeField = 0
-			}
-		}
-
-	case "backspace":
-		if m.unlock.activeField == 0 && len(m.unlock.email) > 0 {
-			m.unlock.email = m.unlock.email[:len(m.unlock.email)-1]
-		} else if len(m.unlock.password) > 0 {
-			m.unlock.password = m.unlock.password[:len(m.unlock.password)-1]
-		}
-
-	case "enter":
-		if !m.unlock.unlocking {
-			if m.unlock.status == "unauthenticated" && len(m.unlock.email) == 0 {
-				m.unlock.err = "Please enter your Bitwarden email address"
-				return m, nil
-			}
-			if len(m.unlock.password) == 0 {
-				m.unlock.err = "Please enter your master password"
-				return m, nil
-			}
-			m.unlock.unlocking = true
-			m.unlock.err = ""
-			return m, m.performLoginAndUnlock(string(m.unlock.email), string(m.unlock.password))
-		}
-
-	case "shift+s":
-		if m.unlock.hasSopsPass && !m.unlock.unlocking {
-			m.unlock.unlocking = true
-			m.unlock.err = ""
-			return m, m.performLoginAndUnlock(string(m.unlock.email), m.unlock.sopsPass)
-		}
-
-	case "s", "S":
-		if !m.unlock.unlocking && isPrintableKey(msg) {
-			if m.unlock.activeField == 0 && m.unlock.status == "unauthenticated" {
-				m.unlock.email = append(m.unlock.email, []rune(msg.String())...)
-			} else {
-				m.unlock.password = append(m.unlock.password, []rune(msg.String())...)
-			}
-		}
-
-	default:
-		if isPrintableKey(msg) && !m.unlock.unlocking {
-			if m.unlock.activeField == 0 && m.unlock.status == "unauthenticated" {
-				m.unlock.email = append(m.unlock.email, []rune(msg.String())...)
-			} else {
-				m.unlock.password = append(m.unlock.password, []rune(msg.String())...)
-			}
-		}
-	}
-	return m, nil
-}
-
-func (m *tuiModel) performLoginAndUnlock(email, password string) tea.Cmd {
-	return func() tea.Msg {
-		session, err := m.client.LoginAndUnlock(email, password, "", "")
-		if err != nil {
-			return unlockErrMsg{err: err}
-		}
-		return unlockSuccessMsg{session: session}
-	}
 }
 
 func (m *tuiModel) handleListKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -873,75 +755,6 @@ func (m *tuiModel) View() string {
 		return m.renderDetail()
 	}
 	return ""
-}
-
-func (m *tuiModel) renderUnlock() string {
-	var b strings.Builder
-
-	if m.unlock == nil {
-		m.initUnlockModel()
-	}
-
-	if m.unlock.status == "unauthenticated" {
-		title := styleTitleBar.Render(" 🔑 Bitwarden Vault — Login Required ")
-		b.WriteString(title + "\n\n")
-
-		var dialogContent string
-		if m.unlock.unlocking {
-			dialogContent += "Logging into Bitwarden...\n\n"
-		} else {
-			emailStr := string(m.unlock.email)
-			if m.unlock.activeField == 0 {
-				dialogContent += fmt.Sprintf("%s Email: %s█\n\n", styleKey.Render("►"), emailStr)
-			} else {
-				dialogContent += fmt.Sprintf("  Email: %s\n\n", emailStr)
-			}
-
-			maskedPass := strings.Repeat("•", len(m.unlock.password))
-			if m.unlock.activeField == 1 {
-				dialogContent += fmt.Sprintf("%s Master Password: %s█\n\n", styleKey.Render("►"), maskedPass)
-			} else {
-				dialogContent += fmt.Sprintf("  Master Password: %s\n\n", maskedPass)
-			}
-
-			if m.unlock.hasSopsPass {
-				dialogContent += lipgloss.NewStyle().Foreground(clrGreen).Render("✓ SOPS master password detected") + "\n"
-				dialogContent += fmt.Sprintf("Press %s to login using SOPS secret\n\n", styleKey.Render("[Shift+S]"))
-			}
-
-			if m.unlock.err != "" {
-				dialogContent += lipgloss.NewStyle().Foreground(clrRed).Render("Error: "+m.unlock.err) + "\n\n"
-			}
-			dialogContent += "Press [Tab/↑↓] switch field  •  [Enter] submit  •  [Esc] quit"
-		}
-
-		box := styleBox.Width(min(65, m.width-4)).Render(dialogContent)
-		b.WriteString(box + "\n")
-	} else {
-		title := styleTitleBar.Render(" 🔐 Bitwarden Vault — Unlock Required ")
-		b.WriteString(title + "\n\n")
-
-		var dialogContent string
-		masked := strings.Repeat("•", len(m.unlock.password))
-		if m.unlock.unlocking {
-			dialogContent += "Unlocking vault...\n\n"
-		} else {
-			dialogContent += fmt.Sprintf("Master Password: %s█\n\n", masked)
-			if m.unlock.hasSopsPass {
-				dialogContent += lipgloss.NewStyle().Foreground(clrGreen).Render("✓ SOPS master password detected") + "\n"
-				dialogContent += fmt.Sprintf("Press %s to unlock using SOPS secret\n\n", styleKey.Render("[Shift+S]"))
-			}
-			if m.unlock.err != "" {
-				dialogContent += lipgloss.NewStyle().Foreground(clrRed).Render("Error: "+m.unlock.err) + "\n\n"
-			}
-			dialogContent += "Press [Enter] to submit  •  [Esc/q] to quit"
-		}
-
-		box := styleBox.Width(min(60, m.width-4)).Render(dialogContent)
-		b.WriteString(box + "\n")
-	}
-
-	return lipgloss.NewStyle().Width(m.width).Render(b.String())
 }
 
 func (m *tuiModel) renderCategoryTabs() string {
