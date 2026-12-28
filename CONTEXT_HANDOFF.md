@@ -66,7 +66,26 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #162): bw-tui signs in with the stored credentials
+## In progress — this branch (issue #163): shells showed UTC
+
+`bugfix/timezone-shells-show-utc-because-the-session-sets-`
+
+- home/environment/locale.nix set TZ=Africa/Nairobi in the session without
+  TZDIR; glibc cannot find a bare zone name on NixOS (no
+  /usr/share/zoneinfo), so it read "Africa" as an abbreviation with no
+  offset: shells outside the systemd user manager showed UTC ("Africa,
+  +0000"; journal and timedatectl output too). System services were right
+  (/etc/localtime): the backup timer fires at 13:00 EAT.
+- TZ removed; time.timeZone is the one owner. Check `timezone` (RED: the
+  session sets TZ). scripts/notify.sh's TZDIR workaround stays (harmless).
+- Running sessions keep the old TZ until the next login (`unset TZ` fixes a
+  terminal now).
+- 2026-12-28: !183 (bw-tui, #162) merged; the restic item saved to
+  Bitwarden ("prague — restic backup (B2)", verified by hash against
+  SOPS); backups ran: snapshots 3310ccb5 (1.55 GiB, 709 MiB stored) and
+  31d62b32, restore verified, check clean.
+
+## Issue #162 (!183, merged 2026-12-28): bw-tui signs in with the stored credentials
 
 `bugfix/bw-tui-sign-in-with-the-stored-api-key-and-passwor` (from main
 after !178–!182 merged and deployed as generation 56, 2026-12-28: Funnel
