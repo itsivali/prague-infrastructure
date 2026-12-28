@@ -66,7 +66,39 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #156): the app's laptop controls
+## In progress — this branch (issue #157): public read-only status
+
+`feature/public-read-only-status-endpoint-over-tailscale-fu`
+
+Operator request 2026-12-28: a descriptive project page for the portfolio
+(https://ivali.netlify.app), with the control plane as a private remote
+control. Choices: "Public read-only status, private control"; project page
+on GitHub Pages (the public mirror itsivali/nixos-infrastructure); backups
+to Backblaze B2 (waits on the operator's bucket and bucket-scoped key).
+
+- internal/api/public.go: PublicHandler, a separate handler on its own
+  socket (IVALI_API_PUBLIC_SOCKET): only GET/HEAD /status → {status,
+  healthy, generation, commit (7), uptime_seconds, checked_at, checks
+  [{name, healthy}]}. No component messages (addresses, paths), no
+  identity header, no actions; error → 503 {"status":"unknown"} without
+  detail; cached 30 s (one health check per 30 s whatever the visitors);
+  CORS * without credentials. Tests RED first (5).
+- services/web-ui: `publicStatus.enable` (default false) adds the socket
+  and a Funnel mapping on 10000 (443 is the app, 8443 ntfy; Funnel allows
+  only 443/8443/10000).
+- networking/tailscale-serve.nix: `funnel = true` ran `tailscale serve
+  --funnel`, a flag tailscale 1.104 does not have; it now runs `tailscale
+  funnel` (same flags). Check `public-status` (RED first: option missing).
+- **Not on prague yet:** the node has no `funnel` attribute in the tailnet
+  policy (`tailscale status --json` CapMap). A failing Funnel unit would
+  fail the deploy's health gate and roll it back, so prague enables
+  publicStatus only after the operator adds `nodeAttrs: [{target:
+  ["autogroup:member"], attr: ["funnel"]}]` (or the tag) in the admin
+  console. Then the URL is https://prague.codlet-trench.ts.net:10000/status.
+- Next: the GitHub Pages project site (site/, Pages workflow on the
+  mirror), reading that URL and showing "offline" when it does not answer.
+
+## Issue #156 (!177, merged and deployed 2026-12-28, generation 55): the app's laptop controls
 
 `feature/web-app-laptop-controls-lock-screenshot-reboot-pow`
 
