@@ -66,9 +66,27 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #148): CI runner lost git (regression from #146)
+## In progress — this branch (issue #147): the tailnet policy
 
-`bugfix/ci-runner-has-no-git-since-the-app-catalog-jobs-fa`
+`security/tailscale-policy-in-the-repo-is-not-the-live-one-o`
+
+- 2026-12-28: the phone's ntfy app timed out. tailscaled on prague logged
+  `Drop: TCP{100.120.252.65 > 100.73.12.80:8443} no rules matched` and
+  `flow TCP … > 100.120.252.65:22000 rejected due to acl`: the live policy
+  (admin console) let itsivali@outlook.com reach tag:personal, tag:infra
+  and the internet, but prague and the phone are untagged. This also
+  explains why tailnet Syncthing never connected (#136/#137).
+- Operator saved a rule: src itsivali@outlook.com → dst
+  itsivali@outlook.com:443,8443,22000, plus a policy test (accept prague
+  100.73.12.80 on 443/8443/22000, deny 22/8080). Verified: no drops after
+  10:38:58Z; the phone subscribed and received a test push.
+- security/tailscale-policy.hujson never matched the live policy (it used
+  an undefined group:admin, which Tailscale would reject) and nothing
+  applies it (enablePolicy off, no API key). It now mirrors the saved
+  policy. Check `tailscale-policy` (tests/tailscale-policy.py; RED: no
+  rule, no tests, undefined group; GREEN; hujsonfmt parses it).
+
+## Issue #148 (!168, merged 2026-12-28): CI runner lost git (regression from #146)
 
 - After !166 deployed, every CI job failed in get_sources: `bash: git:
   command not found` (the shell executor found git only in the system
@@ -83,8 +101,9 @@ operator's API token and signing key.
   app-catalog's new rule: git and fastfetch must be system-wide (RED: both
   Home Manager only). The #146 check verified "installed somewhere", not
   "reachable by the users that need it": that gap is what let this through.
-- Landing: CI runs on this runner, so this MR's own pipeline cannot pass
-  until prague has the fix. Needs the operator's decision (see session).
+- Landed (operator's choice): prague switched once to !168's build with
+  `sudo nixos-rebuild switch --flake .#prague` (generation 49; 48 is the
+  rollback), then !168's pipeline was retried, passed and merged normally.
 
 ## Issue #146 (!166, merged and deployed 2026-12-28): the app catalog
 

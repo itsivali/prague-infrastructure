@@ -1110,6 +1110,15 @@
               touch $out
             '';
 
+        # The repo's copy of the live Tailscale policy (issue #147): it parses,
+        # keeps the own-devices rule (443, 8443, 22000) and the policy tests
+        # that pin it, and references only groups it defines.
+        tailscale-policy =
+          pkgs.runCommand "tailscale-policy" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            python3 ${./tests/tailscale-policy.py} ${./security/tailscale-policy.hujson}
+            touch $out
+          '';
+
         # The app catalog (issue #146): which GUI and terminal apps are
         # installed is decided in packages/ only, each app is installed in
         # one place, and the restructuring lost and added nothing.
