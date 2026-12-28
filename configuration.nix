@@ -27,7 +27,7 @@
 #   lib       — Nix helper functions, not modules
 #   (packages/ is the app catalog, imported below: issue #146)
 #   theme     — imported by the desktop and home modules that use it
-#   opencode, scripts, secrets, shared, tests — not NixOS modules
+#   scripts, secrets, shared, tests — not NixOS modules
 #
 { ... }:
 {

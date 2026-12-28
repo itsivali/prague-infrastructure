@@ -17,7 +17,7 @@ import (
 )
 
 func CmdDocs(a *app.App) *cobra.Command {
-	var generateCodex bool
+	var generateHandbook bool
 	var analyze bool
 
 	cmd := &cobra.Command{
@@ -27,7 +27,7 @@ func CmdDocs(a *app.App) *cobra.Command {
 With a module argument, show docs for that specific module.
 Without arguments, generate a full project DOCS.md file.
 
-Use --codex to also generate opencode/modules.md catalog.
+Use --handbook to also generate the docs/handbook/modules.md catalog.
 Use --analyze for AI-powered documentation quality analysis.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -72,15 +72,15 @@ Use --analyze for AI-powered documentation quality analysis.`,
 				return err
 			}
 
-			if generateCodex {
-				return writeCodexModules(t, r)
+			if generateHandbook {
+				return writeHandbookModules(t, r)
 			}
 
 			return nil
 		},
 	}
 
-	cmd.Flags().BoolVar(&generateCodex, "codex", false, "Also generate opencode/modules.md catalog")
+	cmd.Flags().BoolVar(&generateHandbook, "handbook", false, "Also generate the docs/handbook/modules.md catalog")
 	cmd.Flags().BoolVar(&analyze, "analyze", false, "Run AI-powered documentation quality analysis")
 	return cmd
 }
@@ -187,7 +187,7 @@ func runDocAnalysis(t *terminal.Terminal, r *repository.Repository) error {
 	return nil
 }
 
-func writeCodexModules(t *terminal.Terminal, r *repository.Repository) error {
+func writeHandbookModules(t *terminal.Terminal, r *repository.Repository) error {
 	// Group modules by domain
 	domains := make(map[string][]scanner.Module)
 	for _, m := range r.Result.AllModules {
@@ -249,9 +249,12 @@ func writeCodexModules(t *terminal.Terminal, r *repository.Repository) error {
 		}
 	}
 
-	docPath := filepath.Join(r.Root, "opencode", "modules.md")
+	docPath := filepath.Join(r.Root, "docs", "handbook", "modules.md")
+	if err := os.MkdirAll(filepath.Dir(docPath), 0o755); err != nil {
+		return fmt.Errorf("write handbook modules: %w", err)
+	}
 	if err := os.WriteFile(docPath, []byte(b.String()), 0644); err != nil {
-		return fmt.Errorf("write codex modules: %w", err)
+		return fmt.Errorf("write handbook modules: %w", err)
 	}
 
 	fmt.Printf("  %s %s\n", t.Good("✓"), t.Dim("Generated "+docPath))

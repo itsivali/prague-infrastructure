@@ -75,7 +75,7 @@ GIT_COMMITTER_NAME="Willis Ivali" GIT_COMMITTER_EMAIL="itsivali@outlook.com" \
 git commit -m "type(scope): description"
 ```
 
-**Commit Authorship (MANDATORY):** All commits must be authored as `Willis Ivali <itsivali@outlook.com>`. AI agents must NOT add branding or co-author tags.
+**Commit Authorship (MANDATORY):** All commits must be authored as `Willis Ivali <itsivali@outlook.com>`. Contributors must NOT add branding or co-author tags.
 
 Commit format: `type(scope): description`
 - Types: feat, fix, module, security, arch, docs, test, chore

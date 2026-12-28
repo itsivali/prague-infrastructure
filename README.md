@@ -70,7 +70,7 @@ A laptop run like production. What is built and running on `prague` today:
 * [Recovery and Self-Healing](#recovery-and-self-healing)
 * [Secrets](#secrets)
 * [Home Manager](#home-manager)
-* [AI Engineering](#ai-engineering)
+* [Engineering Governance](#engineering-governance)
 * [Development Workflow](#development-workflow)
 * [Installation](#installation)
 * [Daily Operations](#daily-operations)
@@ -347,7 +347,6 @@ The fundamental invariant is:
 | Storage             | BTRFS / Nix store / zRAM                        |
 | Containerization    | Docker where required                           |
 | Automation          | systemd + NixOS modules + Go + shell            |
-| AI engineering      | OpenCode + repository-specific AI context       |
 
 ---
 
@@ -379,7 +378,7 @@ holds the installed set to `tests/app-catalog-baseline.txt`.
 ├── developer/             # Developer configuration (databases, aliases, login shell)
 ├── packages/              # The app catalog: every GUI and terminal app
 │   ├── gui/               #   browsers, communication, productivity, media, files, system
-│   └── cli/               #   core, shell, monitoring, git, encryption, cloud, ai/, developer/
+│   └── cli/               #   core, shell, monitoring, git, encryption, cloud, developer/
 │
 ├── services/              # Reusable infrastructure services
 ├── observability/         # Metrics, logs, traces and alerting
@@ -397,10 +396,10 @@ holds the installed set to `tests/app-catalog-baseline.txt`.
 │
 ├── architecture/          # Machine-readable architecture rules
 ├── docs/                  # Human-facing documentation
-├── opencode/              # AI engineering context
+├── docs/handbook/         # Operator handbook (architecture, deployment, troubleshooting)
 ├── secrets/               # SOPS-encrypted secrets
 │
-├── AGENTS.md
+├── ENGINEERING_CONTRACT.md
 ├── ENGINEERING.md
 ├── CONTRIBUTING.md
 ├── IVALi_FLOW.md
@@ -738,13 +737,13 @@ HEALTH CHECK
 OBSERVE
 ```
 
-The AI engineering rules are intentionally strict.
+The engineering rules are intentionally strict.
 
-AI agents must:
+Contributors must:
 
 * inspect the repository before changing it
 * read applicable architecture documentation
-* follow `AGENTS.md`
+* follow `ENGINEERING_CONTRACT.md`
 * follow `IVALi_FLOW.md`
 * write tests before implementation for new behavior
 * reproduce bugs before fixing them
@@ -1107,22 +1106,20 @@ Home Manager
 
 ---
 
-# AI Engineering
+# Engineering Governance
 
-This repository is designed to be operated with AI-assisted engineering.
+Every change is held to the standard of a **senior infrastructure engineer**.
 
-AI agents are expected to function as **senior infrastructure engineers**, not code generators.
-
-The repository therefore provides dedicated AI context under:
+The operator handbook lives under:
 
 ```text
-opencode/
+docs/handbook/
 ```
 
 and repository-level governance through:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 IVALi_FLOW.md
 ENGINEERING.md
 ARCHITECTURE.md
@@ -1130,7 +1127,7 @@ ARCHITECTURE_AUDIT.md
 ARCHITECTURE_PROGRESS.md
 ```
 
-AI agents must understand four major engineering domains:
+Working on the repository means understanding four engineering domains:
 
 ### NixOS
 
@@ -1184,7 +1181,7 @@ AI agents must understand four major engineering domains:
 * rollback
 * operational automation
 
-AI work must preserve the repository's architecture and operational invariants.
+Every change must preserve the repository's architecture and operational invariants.
 
 ---
 
@@ -1406,7 +1403,7 @@ The repository intentionally separates architectural truth from operational docu
 | Document                   | Purpose                                   |
 | -------------------------- | ----------------------------------------- |
 | `README.md`                | Repository entry point                    |
-| `AGENTS.md`                | AI agent operating rules                  |
+| `ENGINEERING_CONTRACT.md`                | Engineering operating rules               |
 | `IVALi_FLOW.md`            | Mandatory engineering/deployment workflow |
 | `ENGINEERING.md`           | Engineering standards                     |
 | `CONTRIBUTING.md`          | Contribution rules                        |
@@ -1414,7 +1411,7 @@ The repository intentionally separates architectural truth from operational docu
 | `ARCHITECTURE_AUDIT.md`    | Current-state architecture conformance    |
 | `ARCHITECTURE_PROGRESS.md` | Migration and implementation progress     |
 | `docs/INFRASTRUCTURE.md`   | Detailed infrastructure reference         |
-| `opencode/`                | AI-specific repository context            |
+| `docs/handbook/`                | Operator handbook                         |
 | `docs/`                    | Operational and subsystem documentation   |
 
 ### Documentation authority
@@ -1571,7 +1568,6 @@ The goal is to build a **small, disciplined infrastructure platform** that demon
 * automated recovery
 * controlled deployment
 * explicit ownership
-* AI-assisted engineering
 * operational simplicity
 
 The system should remain understandable even as it grows.

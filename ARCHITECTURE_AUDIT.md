@@ -93,11 +93,11 @@ audit:
   flake_lock_revision:
 ```
 
-Where the audit is performed by an AI agent, record:
+Where the audit is performed by an automated tool, record:
 
 ```yaml
 auditor:
-  type: ai
+  type: automated
   model:
   execution_environment:
 ```
@@ -1549,7 +1549,7 @@ Is it documented?
 Is it machine-readable?
 Is it tested?
 Does CI enforce it?
-Can an AI agent accidentally violate it?
+Can a contributor accidentally violate it?
 ```
 
 ---
@@ -1758,7 +1758,7 @@ At minimum evaluate:
 | Supply chain             | verify  | attributable         | verify |          |
 | Recovery                 | verify  | tested               | verify |          |
 | Architecture enforcement | verify  | CI-gated             | verify |          |
-| AI safety                | verify  | machine constrained  | verify |          |
+| Change safety                | verify  | machine constrained  | verify |          |
 
 Do not invent Current values.
 
@@ -2255,11 +2255,11 @@ The following rules govern every future audit.
 
 15. Recovery is not considered proven until it has been exercised.
 
-16. AI agents must not manufacture evidence.
+16. Contributors must not manufacture evidence.
 
-17. AI agents must not silently change architectural policy.
+17. Contributors must not silently change architectural policy.
 
-18. AI-generated recommendations are not evidence.
+18. Generated recommendations are not evidence.
 
 19. Findings should identify root causes rather than multiply symptoms.
 
@@ -2318,4 +2318,4 @@ architecture rules become increasingly automated
 **`ARCHITECTURE_PROGRESS.md` explains how remaining gaps are being closed.**
 
 That separation is the foundation of an architecture that can safely evolve under
-human and AI-assisted engineering.
+human and automated engineering.

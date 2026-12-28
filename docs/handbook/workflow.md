@@ -1,6 +1,6 @@
 # Ivali Flow — Workflow Reference
 
-> **ALL AI agents MUST use ivali flow for every change. No exceptions.**
+> **ALL Contributors MUST use ivali flow for every change. No exceptions.**
 
 ## The Pipeline
 
@@ -22,7 +22,7 @@ UNDERSTAND → CLASSIFY → PLAN → CREATE ISSUE → BRANCH → IMPLEMENT → T
 | `ivali flow pipeline --watch` | Poll CI until terminal | — |
 | `ivali flow merge` | Merge when CI passes | CI must pass |
 | `ivali flow quick "desc"` | Commit → push → MR (fast) | 3 Go gates only |
-| `ivali flow run [type] "desc"` | Full AI pipeline | 4 gates |
+| `ivali flow run [type] "desc"` | Full non-interactive pipeline | 4 gates |
 
 ## Commit Convention
 
@@ -48,7 +48,7 @@ GIT_COMMITTER_NAME="Willis Ivali" GIT_COMMITTER_EMAIL="itsivali@outlook.com" \
 git commit -m "..."
 ```
 
-No AI branding in commit messages.
+No tool branding in commit messages.
 
 ## Verification Sequence (MANDATORY before push)
 
@@ -81,7 +81,7 @@ ivali doctor
 - **ALWAYS** use `ivali flow` commands
 - **ALWAYS** run verification gates before committing
 - **ALWAYS** use Willis Ivali as commit author
-- **NEVER** add AI branding to commits
+- **NEVER** add tool branding to commits
 
 ## Definition of Done
 

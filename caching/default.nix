@@ -131,7 +131,7 @@ in
     packages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = [ ];
-      example = "with pkgs; [ kilocode-fhs antigravity-fhs ]";
+      example = "with pkgs; [ ripgrep jq ]";
       description = ''
         FHS environment derivations to cache. These are typically built
         with buildFHSEnv and are expensive to build from scratch.

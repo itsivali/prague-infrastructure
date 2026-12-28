@@ -48,9 +48,9 @@
 33. [Performance Engineering](#33-performance-engineering)
 34. [Documentation Engineering](#34-documentation-engineering)
 35. [Git and Change Management](#35-git-and-change-management)
-36. [AI/LLM Engineering Contract](#36-aillm-engineering-contract)
-37. [AI Session Workflow](#37-ai-session-workflow)
-38. [AI Change Restrictions](#38-ai-change-restrictions)
+36. [Contributor Engineering Contract](#36-contributor-engineering-contract)
+37. [Session Workflow](#37-session-workflow)
+38. [Change Restrictions](#38-change-restrictions)
 39. [Emergency Changes](#39-emergency-changes)
 40. [Refactoring Standards](#40-refactoring-standards)
 41. [Dead Code and Deprecation](#41-dead-code-and-deprecation)
@@ -89,7 +89,7 @@ It governs:
 * dependency management;
 * documentation;
 * Git workflow;
-* AI/LLM-assisted engineering.
+* automated tooling.
 
 The objective is not merely to make the repository compile.
 
@@ -152,7 +152,7 @@ When these documents appear to conflict:
 4. `IVALi_FLOW.md` governs repository delivery workflow.
 5. Audit and progress documents describe current state and migration.
 
-No AI agent may resolve such a conflict by silently choosing whichever document
+No contributor may resolve such a conflict by silently choosing whichever document
 is more convenient.
 
 ---
@@ -271,7 +271,7 @@ Where practical, important requirements should become:
 
 ## 4.7 Never fabricate evidence
 
-An engineer or AI agent MUST NOT claim that something was:
+An engineer MUST NOT claim that something was:
 
 * built;
 * tested;
@@ -312,7 +312,7 @@ Changes should be:
 
 ## 4.10 Design for continuity
 
-Another engineer or AI agent must be able to continue from the repository
+Another engineer must be able to continue from the repository
 without relying on hidden conversational context.
 
 ---
@@ -1695,13 +1695,13 @@ without necessity.
 
 ---
 
-# 36. AI/LLM Engineering Contract
+# 36. Contributor Engineering Contract
 
-AI agents are engineering contributors.
+Every change follows this contract.
 
 They are not architectural authorities.
 
-AI agents MUST:
+Contributors MUST:
 
 * inspect before changing;
 * follow repository rules;
@@ -1715,9 +1715,9 @@ AI agents MUST:
 
 ---
 
-## 36.1 AI agents MUST NOT
+## 36.1 Contributors MUST NOT
 
-AI agents MUST NOT:
+Contributors MUST NOT:
 
 * fabricate verification;
 * fabricate runtime results;
@@ -1736,9 +1736,9 @@ AI agents MUST NOT:
 
 ---
 
-# 37. AI Session Workflow
+# 37. Session Workflow
 
-Every significant AI session should follow:
+Every significant working session should follow:
 
 ```text
 BOOTSTRAP
@@ -1771,7 +1771,7 @@ HANDOFF
 At bootstrap, read the relevant governing files, especially:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 ARCHITECTURE.md
 ARCHITECTURE_AUDIT.md
@@ -1784,9 +1784,9 @@ CONTEXT_HANDOFF.md
 
 ---
 
-# 38. AI Change Restrictions
+# 38. Change Restrictions
 
-An AI agent must not silently expand:
+A contributor must not silently expand:
 
 ```text
 requested feature
@@ -1845,9 +1845,9 @@ available.
 
 ---
 
-## 38.3 AI verification truthfulness
+## 38.3 Verification truthfulness
 
-AI output must explicitly distinguish:
+Tool output must explicitly distinguish:
 
 ```text
 EXECUTED
@@ -1865,7 +1865,7 @@ and:
 UNVERIFIED
 ```
 
-An AI agent must never infer runtime success from a static build.
+A contributor must never infer runtime success from a static build.
 
 ---
 
@@ -2136,10 +2136,10 @@ Did this make the repository simpler or more complex?
 Is the complexity justified?
 ```
 
-## AI safety
+## Change safety
 
 ```text
-Did the agent change only what was necessary?
+Did the contributor change only what was necessary?
 Were existing tests preserved?
 Was verification truthful?
 ```
@@ -2148,7 +2148,7 @@ Was verification truthful?
 
 # 46. Final Engineering Contract
 
-Every contributor and every AI agent working on this repository operates under
+Every contributor working on this repository operates under
 the following contract:
 
 > **Understand before changing.**
@@ -2183,7 +2183,7 @@ the following contract:
 
 > **Never fabricate evidence.**
 
-> **Leave the repository understandable to the next engineer or AI agent.**
+> **Leave the repository understandable to the next engineer.**
 
 The fundamental engineering loop is:
 

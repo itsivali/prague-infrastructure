@@ -63,7 +63,7 @@
 36. [Adding a New Domain](#36-adding-a-new-domain)
 37. [Adding a New Capability](#37-adding-a-new-capability)
 38. [Adding a New Service](#38-adding-a-new-service)
-39. [AI Agent Architecture Contract](#39-ai-agent-architecture-contract)
+39. [Contributor Architecture Contract](#39-contributor-architecture-contract)
 40. [Architecture Review Checklist](#40-architecture-review-checklist)
 41. [Definition of Architectural Done](#41-definition-of-architectural-done)
 42. [Final Target Architecture](#42-final-target-architecture)
@@ -140,7 +140,7 @@ collection of:
 * security controls;
 * network rules;
 * automation;
-* AI-generated modifications;
+* automated modifications;
 
 that happen to work together without explicit ownership.
 
@@ -159,7 +159,7 @@ The architecture MUST provide:
 * operational clarity;
 * reliability;
 * recoverability;
-* safe AI-assisted engineering.
+* safe automated engineering.
 
 The architecture is not documentation-only.
 
@@ -2361,7 +2361,7 @@ Breaking architectural schema changes MUST:
 A schema migration SHOULD have a clearly defined transition period where
 practical.
 
-Agents MUST NOT silently change schema semantics.
+Contributors MUST NOT silently change schema semantics.
 
 ---
 
@@ -2512,12 +2512,12 @@ implementation.
 
 ---
 
-# 39. AI Agent Architecture Contract
+# 39. Contributor Architecture Contract
 
-AI agents are first-class engineering contributors but NOT architectural
+Contributors are first-class engineers but NOT architectural
 authority.
 
-Before modifying architecture, an AI agent MUST:
+Before modifying architecture, a contributor MUST:
 
 1. inspect repository state;
 2. inspect relevant domain manifests;
@@ -2536,9 +2536,9 @@ Before modifying architecture, an AI agent MUST:
 
 ---
 
-## 39.1 AI agents MUST NOT
+## 39.1 Contributors MUST NOT
 
-AI agents MUST NOT:
+Contributors MUST NOT:
 
 * invent architectural authority;
 * create a new domain without justification;
@@ -2557,7 +2557,7 @@ AI agents MUST NOT:
 
 ---
 
-## 39.2 AI decision flow
+## 39.2 Decision flow
 
 Before adding an implementation:
 
@@ -2988,7 +2988,7 @@ The following invariants are foundational.
 
 24. Supply-chain provenance should connect source to deployment.
 
-25. AI agents are contributors, not architectural authorities.
+25. Contributors are not architectural authorities.
 
 26. Current repository state describes reality; architectural policy determines
     whether that reality is acceptable.

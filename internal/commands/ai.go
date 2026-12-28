@@ -1069,16 +1069,11 @@ func aiStatus(a *app.App) *cobra.Command {
 			}
 			fmt.Println()
 
-			fmt.Println(t.Section("OpenCode"))
-			if _, err := os.Stat(".opencode"); err == nil {
-				fmt.Println(t.Good("  ✓ OpenCode configured"))
+			fmt.Println(t.Section("Handbook"))
+			if _, err := os.Stat("docs/handbook/README.md"); err == nil {
+				fmt.Println(t.Good("  ✓ docs/handbook available"))
 			} else {
-				fmt.Println(t.Dim("  ✗ OpenCode not configured"))
-			}
-			if _, err := os.Stat("opencode/README.md"); err == nil {
-				fmt.Println(t.Good("  ✓ Knowledge base available"))
-			} else {
-				fmt.Println(t.Dim("  ✗ Knowledge base not found"))
+				fmt.Println(t.Dim("  ✗ docs/handbook not found"))
 			}
 			fmt.Println()
 

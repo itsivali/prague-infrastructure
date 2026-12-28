@@ -67,7 +67,7 @@ ci/                             @willisivali
 
 # ── Architecture governance ──────────────────────────────────────────────
 architecture/                   @willisivali
-AGENTS.md                       @willisivali
+ENGINEERING_CONTRACT.md                       @willisivali
 
 # ── Secrets (sensitive — require explicit approval) ───────────────────────
 secrets/                        @willisivali
