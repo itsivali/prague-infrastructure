@@ -102,7 +102,7 @@ func TestHealthCheck_OmitsUnitsThisHostDoesNotHave(t *testing.T) {
 		"systemctl show -p LoadState --value nginx.service":             {out: "loaded"},
 		"systemctl show -p LoadState --value prometheus.service":        {out: "loaded"},
 		"systemctl show -p LoadState --value operations-web-ui.service": {out: "not-found"},
-		"systemctl show -p LoadState --value grafana-server.service":    {out: "not-found"},
+		"systemctl show -p LoadState --value grafana.service":           {out: "not-found"},
 		"systemctl is-active sshd.service":                              {out: "active"},
 		"systemctl is-active NetworkManager.service":                    {out: "active"},
 		"systemctl is-active tailscaled.service":                        {out: "active"},
@@ -113,7 +113,7 @@ func TestHealthCheck_OmitsUnitsThisHostDoesNotHave(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, absent := range []string{"operations-web-ui", "grafana-server"} {
+	for _, absent := range []string{"operations-web-ui", "grafana"} {
 		if _, ok := health.Components[absent]; ok {
 			t.Errorf("%s is not configured on this host but was reported", absent)
 		}

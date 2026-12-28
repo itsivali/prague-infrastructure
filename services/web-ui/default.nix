@@ -78,7 +78,7 @@
       default = [
         "nginx.service"
         "prometheus.service"
-        "grafana-server.service"
+        "grafana.service"
         "loki.service"
         "alertmanager.service"
         "deployment-health.timer"

@@ -34,7 +34,7 @@ var criticalServices = []string{
 	"nginx.service",
 	"operations-web-ui.service",
 	"prometheus.service",
-	"grafana-server.service",
+	"grafana.service", // NixOS's name for Grafana's unit (#155)
 }
 
 // CriticalServices returns the units health and drift check, for views

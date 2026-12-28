@@ -1036,6 +1036,10 @@
               ++ lib.optional (!(builtins.elem "ivali-api" (lib.toList (svc.serviceConfig.StateDirectory or [ ]))))
                 "no ivali-api state directory for job records"
               ++ lib.optional (lib.hasInfix "sudo" (svc.serviceConfig.ExecStart or "")) "the API is started through sudo"
+              ++ lib.optional (on.services.grafana.enable && !(builtins.elem "grafana.service" units))
+                "Grafana is enabled but grafana.service is not restartable (NixOS's unit name, #155)"
+              ++ lib.optional (builtins.elem "grafana-server.service" units)
+                "grafana-server.service is not a NixOS unit (it is grafana.service, #155)"
               ++ lib.optional (!(lib.hasSuffix "/bin/grim" (svc.environment.IVALI_API_GRIM or "")))
                 "the API has no screenshot tool (IVALI_API_GRIM, #154)";
             ruleFile = pkgs.writeText "ivali-api-polkit.js" rules;

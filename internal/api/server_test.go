@@ -520,7 +520,7 @@ func TestValidateServiceName_Valid(t *testing.T) {
 		{"nginx.service"},
 		{"sshd.service"},
 		{"operations-web-ui.service"},
-		{"grafana-server.service"},
+		{"grafana.service"},
 		{"restic-backup.timer"},
 	}
 
