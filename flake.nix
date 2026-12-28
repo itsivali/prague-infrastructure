@@ -764,6 +764,17 @@
               touch $out
             '';
 
+        # One dropped ping or DNS lookup right after a switch no longer fails
+        # the strict gate (and rolls back); a network that stays down does
+        # (#153).
+        deployment-health-network =
+          pkgs.runCommand "deployment-health-network"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.gnugrep pkgs.gnused ]; }
+            ''
+              bash ${./tests/deployment-health-network.sh} ${./scripts/deployment-health.sh}
+              touch $out
+            '';
+
         # The root observer probes the repo over anonymous HTTPS, never the
         # reconciler's SSH remote it has no key for (#149).
         deployment-health-gitops =

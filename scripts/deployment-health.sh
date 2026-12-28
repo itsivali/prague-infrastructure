@@ -141,9 +141,28 @@ check_system() {
 # 2. DNS + Internet
 ################################################################################
 
+# Right after a switch the network can drop a packet: one lost ping failed
+# the strict post-deploy gate and started a rollback (#153). Each probe gets
+# NETWORK_ATTEMPTS tries, NETWORK_RETRY_DELAY seconds apart.
+NETWORK_ATTEMPTS="${NETWORK_ATTEMPTS:-3}"
+NETWORK_RETRY_DELAY="${NETWORK_RETRY_DELAY:-2}"
+
+# retry_probe <cmd...>: print the first non-empty output of a successful try.
+retry_probe() {
+  local i out
+  for (( i = 1; i <= NETWORK_ATTEMPTS; i++ )); do
+    if out="$("$@" 2>/dev/null)" && [[ -n "$out" ]]; then
+      printf '%s\n' "$out"
+      return 0
+    fi
+    (( i < NETWORK_ATTEMPTS )) && sleep "$NETWORK_RETRY_DELAY"
+  done
+  return 1
+}
+
 check_network() {
   local ping_out
-  if ping_out="$(ping -c 1 -W 2 1.1.1.1 2>/dev/null)"; then
+  if ping_out="$(retry_probe ping -c 1 -W 2 1.1.1.1)"; then
     local rtt
     rtt="$(sed -n 's/.*time=\([0-9.]*\).*/\1/p' <<< "$ping_out" | head -1)"
     record_check "ping" "pass" "1.1.1.1 reachable${rtt:+, ${rtt}ms}"
@@ -153,9 +172,8 @@ check_network() {
 
   if command -v dig >/dev/null; then
     local resolved
-    resolved="$(dig +time=2 +tries=1 gitlab.com +short 2>/dev/null | head -1)"
-    if [[ -n "$resolved" ]]; then
-      record_check "dns" "pass" "gitlab.com -> ${resolved}"
+    if resolved="$(retry_probe dig +time=2 +tries=1 gitlab.com +short)"; then
+      record_check "dns" "pass" "gitlab.com -> ${resolved%%$'\n'*}"
     else
       gate "dns" "DNS failure for gitlab.com"
     fi

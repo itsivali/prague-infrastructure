@@ -66,7 +66,19 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #152): automatic rollback always runs
+## In progress — this branch (issue #153): one dropped ping failed the gate
+
+`bugfix/health-one-dropped-ping-fails-the-post-deploy-gate`, stacked on
+#152 (merge !173 first).
+
+- check_network's ping and dig now try NETWORK_ATTEMPTS (3) times,
+  NETWORK_RETRY_DELAY (2 s) apart, via retry_probe. Also fixes a latent
+  abort: a failing dig ended the script under set -e instead of recording
+  the dns check. tests/deployment-health-network.sh (check
+  deployment-health-network): RED (one dropped ping failed; dns aborted),
+  GREEN (8). Live: ping passes on prague.
+
+## Issue #152 (!173): automatic rollback always runs
 
 `bugfix/rollback-the-reconcilers-automatic-rollback-cannot`
 
@@ -91,7 +103,7 @@ back automatically; there must never be a manual rollback.
 - A failed commit is retried on the next reconcile (deployed_sha only
   counts complete/staged), so a persistently bad commit deploys and rolls
   back every cycle until a new commit; a transient failure heals itself.
-- Next: issue for the strict gate's single ping (retry before failing).
+- The strict gate's single ping: #153.
 
 ## Issue #151 (!172, merged and deployed 2026-12-28): the app's own origin refused
 
