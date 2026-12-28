@@ -8,6 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![NixOS 26.11](https://img.shields.io/badge/NixOS-26.11-blue.svg)](https://nixos.org)
 [![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)
+[![Project page](https://img.shields.io/badge/project%20page-itsivali.github.io-c9a96e.svg)](https://itsivali.github.io/nixos-infrastructure/)
+[![prague](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fprague.codlet-trench.ts.net%3A10000%2Fstatus&query=%24.status&label=prague&color=8fb58a)](https://itsivali.github.io/nixos-infrastructure/#status)
 
 **Declarative NixOS infrastructure for the Ivali platform.**
 
@@ -20,11 +22,37 @@ Reproducible. Secure. Observable. Testable. Recoverable. Operable.
 **Architecture:** `x86_64-linux`
 **Control plane:** Go
 **Infrastructure model:** Declarative NixOS + Home Manager + GitOps + SRE principles
+**Project page:** <https://itsivali.github.io/nixos-infrastructure/> (with prague's live status)
+**Source of truth:** GitLab (`willisivali/nixos-infrastructure`); GitHub (`itsivali/nixos-infrastructure`) is the public mirror
+
+**Keywords:** NixOS · Nix flakes · Home Manager · GitOps · infrastructure as code ·
+self-healing · automatic rollback · SRE · Tailscale · Tailscale Serve · Tailscale Funnel ·
+sops-nix · Prometheus · Grafana · Loki · Go · React · Hyprland · Wayland · homelab
+
+---
+
+# Highlights
+
+A laptop run like production. What is built and running on `prague` today:
+
+| Capability | How it works |
+| --- | --- |
+| **Everything declared** | One Nix flake describes the bootloader, kernel, services, desktop, user environment and secrets. 233 Nix modules, 69 flake checks. |
+| **GitOps deploys** | Changes reach `main` only through `ivali flow` (issue → branch → tests first → MR → CI → merge). On prague, `gitops-reconciler` (unprivileged) builds the new commit and asks `gitops-activate` (root, one request file) to switch. |
+| **Health gate** | After every switch, `deployment-health` checks critical units, network (retried, so one dropped ping is not a failure), DNS, disk, Tailscale, the GitOps remote and flake evaluation. |
+| **Automatic rollback** | A failed gate switches back to the exact generation that ran before the deploy: no manual step. A lock, a cooldown and generation checks keep it from looping. |
+| **Control plane** | `ivali`, a Go CLI and REST API (OpenAPI v1): health, drift, generations, deployments, services, jobs with live logs over Server-Sent Events, audit. Named operators with roles (viewer, operator, admin); each operator signs mutations with their own key. |
+| **Phone remote** | A React web app served by the API over **Tailscale Serve** at `https://prague.codlet-trench.ts.net/`. Tailscale vouches for the user; every action also needs a PIN (bcrypt in SOPS, locks after 5 wrong tries). Deploy, roll back, restart a fixed list of services, lock the screen, take a screenshot, reboot, power off. |
+| **Public status** | A separate read-only socket published through **Tailscale Funnel** on `:10000/status`: overall state, generation, commit, uptime, each check's pass/fail. No addresses, no identity, no actions; cached 30 s. Feeds the project page. |
+| **Alerts** | Deploys, failures and rollbacks are pushed to the phone through a self-hosted ntfy on the tailnet; Alertmanager emails what needs attention. |
+| **Observability** | Prometheus, Grafana, Loki, Alertmanager; exporters for deploys, NixOS generations and the Tailscale link. |
+| **Security** | SOPS + age secrets, sandboxed systemd units, one polkit rule for the API (no sudo), auditd, fail2ban, AppArmor, nftables, security scanning, gosec/shellcheck in CI. No inbound ports: everything private is on the tailnet. |
 
 ---
 
 ## Table of Contents
 
+* [Highlights](#highlights)
 * [What This Repository Is](#what-this-repository-is)
 * [Engineering Principles](#engineering-principles)
 * [Architecture at a Glance](#architecture-at-a-glance)
@@ -295,20 +323,22 @@ The fundamental invariant is:
 | User configuration  | Home Manager                                    |
 | Desktop             | Hyprland + UWSM + Caelestia (Quickshell)    |
 | Display             | Wayland                                         |
-| Login               | GDM                                             |
-| Window system       | Mutter                                          |
+| Login               | greetd + tuigreet (UWSM session)                |
 | Audio               | PipeWire / WirePlumber                          |
 | Networking          | NetworkManager                                  |
-| DNS                 | systemd-resolved / configured DNS filtering     |
-| Overlay network     | Tailscale                                       |
+| DNS                 | Blocky (filtering) + systemd-resolved           |
+| Overlay network     | Tailscale (Serve for the tailnet, Funnel for the public status) |
 | Firewall            | nftables                                        |
 | SSH                 | OpenSSH / Tailscale                             |
 | Security            | AppArmor, fail2ban, kernel hardening, SOPS      |
 | Secrets             | SOPS + age                                      |
-| Control plane       | Go                                              |
+| Control plane       | Go (Cobra CLI, REST API v1 with OpenAPI, SSE)   |
+| Phone remote        | React 19 + Vite + Tailwind 4 + Radix/shadcn     |
+| Project page        | Static HTML/CSS/JS on GitHub Pages (`site/`)    |
+| Push alerts         | ntfy (self-hosted, tailnet)                     |
 | CLI                 | `ivali`                                         |
-| Observability       | Prometheus, Grafana, Loki, Alloy, OpenTelemetry |
-| Security monitoring | Falco / security scanning                       |
+| Observability       | Prometheus, Grafana, Loki, Alertmanager         |
+| Security monitoring | auditd, fail2ban, security scanning             |
 | Deployment          | GitOps                                          |
 | CI                  | GitLab + mirrored GitHub validation             |
 | Shell               | Zsh                                             |
@@ -581,6 +611,28 @@ Infrastructure implementations should not leak directly into unrelated domains.
 
 Service contracts provide the abstraction boundary.
 
+## Operations API and the phone remote
+
+`ivali api` (`services/web-ui`, unit `operations-web-ui`, user `ivali`,
+`NoNewPrivileges`) serves three listeners:
+
+| Listener | Reached from | Who | What |
+| --- | --- | --- | --- |
+| `127.0.0.1:8080` | the laptop only | bearer token per operator | the full v1 API; mutations signed with the operator's own key |
+| `/run/operations-web-ui/tailnet.sock` | the tailnet, through Tailscale Serve on 443 | the Tailscale login (`Tailscale-User-Login`) mapped to an operator | the phone web app and the same API; mutations need the PIN |
+| `/run/operations-web-ui/public.sock` | the internet, through Tailscale Funnel on 10000 | anyone | `GET /status` only |
+
+Roles: **viewer** reads state, jobs and events; **operator** also restarts
+the allowlisted units, locks the screen and takes screenshots; **admin**
+also deploys, rolls back, reboots and powers off. Mutations run as durable
+background jobs with live logs; every one is audited. The API has no sudo:
+a polkit rule allows exactly starting the reconciler, restarting the
+allowlisted units and rebooting or powering off (never past an inhibitor),
+and rollback goes through the `gitops-activate` request boundary. Reboot
+and power off are refused while a deploy holds the deploy lock.
+
+The API contract is `docs/api/openapi.yaml`; the app is `services/web-ui/app`.
+
 ---
 
 # GitOps and Deployment
@@ -626,6 +678,19 @@ Rollback if unhealthy
 ```
 
 Deployment is considered successful only when the **running system** passes its post-deployment health checks.
+
+On prague this is concrete:
+
+1. `gitops-reconciler.timer` runs the reconciler as `ivali`. It fetches
+   `main`, skips commits already deployed, and builds the system.
+2. It writes `request.json` into `/var/lib/gitops-activate`; the root
+   `gitops-activate` service switches to exactly that store path and
+   answers in `result.json`. Nothing else on the host is privileged.
+3. `deployment-health` runs the post-deploy gate and records the result.
+4. On failure `scripts/rollback.sh` asks `gitops-activate` to switch back
+   to the generation that ran before. It always runs for a failed deploy;
+   the cooldown only limits implicit rollbacks, so nothing loops.
+5. The result, deploy or rollback, is pushed to the phone (ntfy).
 
 A successful build alone is not a successful deployment.
 
@@ -812,6 +877,21 @@ Security must not depend on undocumented manual state.
 # Networking and Tailscale
 
 Tailscale is the primary trusted network overlay for private administration and service access.
+
+What is exposed, and to whom (the tailnet policy is mirrored in
+`security/tailscale-policy.hujson` and checked by the `tailscale-policy`
+flake check):
+
+| Port | Mechanism | Audience | Service |
+| --- | --- | --- | --- |
+| 443 | Tailscale Serve | the owner's devices | phone remote + API (tailnet socket) |
+| 8443 | Tailscale Serve | the owner's devices | ntfy push alerts |
+| 22000 | tailnet | the owner's devices | Syncthing |
+| 10000 | **Tailscale Funnel** | the internet | read-only `GET /status` |
+
+Funnel is granted in the policy (`nodeAttrs`) to the owner's devices only,
+and the `public-status` check fails if the control plane on 443 is ever put
+on Funnel. No port is opened in the host firewall for any of these.
 
 The intended model is:
 
@@ -1522,7 +1602,7 @@ Major areas of ongoing development include:
 ### Desktop
 
 * polished Hyprland + Caelestia environment
-* Catppuccin Mocha Mauve visual system
+* Mokka visual system (one token set for the shell, greeter, GRUB and apps)
 * Wayland-first configuration
 * PipeWire/WirePlumber reliability
 * display and suspend reliability
@@ -1541,13 +1621,15 @@ Major areas of ongoing development include:
 
 ### Control Plane
 
+Done: operational API (v1, OpenAPI), deployment history, live job logs,
+the phone web app over Tailscale with roles, PIN and audit, laptop
+actions, push alerts, automatic rollback, the public status page.
+
+Next:
+
 * richer `ivali` diagnostics
 * architecture-aware operations
-* deployment history
-* health and recovery visualization
-* operational API
-* control-plane web UI
-* mobile-friendly administration over Tailscale
+* health and recovery visualization over time
 
 ### Infrastructure
 
@@ -1556,7 +1638,7 @@ Major areas of ongoing development include:
 * remote monitoring
 * backup and recovery services
 * emergency access
-* encrypted backup
+* encrypted off-site backup (restic to Backblaze B2; waiting on the bucket)
 * resilient external watchdog capability
 
 ---

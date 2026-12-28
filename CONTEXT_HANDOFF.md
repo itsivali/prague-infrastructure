@@ -66,7 +66,30 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #158): the project page
+## In progress — this branch (issue #160): README as it is today
+
+`docs/readme-describe-the-whole-platform-as-it-is-today`, stacked on #159
+→ #158 → #157 (merge !178, !179, !180 first).
+
+- README: Highlights table, keywords, project page and live-status badges
+  (shields.io dynamic JSON on :10000/status), the API's three listeners
+  and roles, the GitOps mechanics (reconciler → gitops-activate → health
+  gate → automatic rollback), the tailnet exposure table (443/8443/22000
+  Serve, 10000 Funnel). Corrected against prague's config: login greetd
+  (not GDM), no Mutter, DNS Blocky, no Alloy/OpenTelemetry/Falco;
+  Mokka, not Catppuccin; the roadmap's done control-plane items moved to
+  "Done"; backups to B2 still waiting.
+- 2026-12-28 operator requests done outside git: tailnet policy saved
+  with nodeAttrs funnel for itsivali@outlook.com (via the admin console);
+  GitHub Pages source set to GitHub Actions (operator); GitHub/GitLab
+  description, homepage (the Pages URL) and 20 topics set; stale
+  branches deleted on GitLab, GitHub and locally (merged, or closed with
+  their commits in main; !21, !22, !80 closed as stale). Every deleted
+  branch is archived in
+  ~/.local/share/nixos-infrastructure/stale-branches-2026-12-28.bundle
+  (`git fetch <bundle> 'refs/remotes/origin/<branch>:refs/heads/<branch>'`).
+
+## Issue #158 (!179): the project page
 
 `feature/project-site-on-github-pages-with-the-live-public-`, stacked on
 #157 (merge !178 first).
