@@ -70,6 +70,12 @@ type Server struct {
 	// deploy holding the deploy lock; reboot and power off wait for it.
 	laptop     operations.Laptop
 	deployBusy func() bool
+
+	// The public read-only status (public.go, issue #157): its socket,
+	// cache and the uptime source. Empty socket: none.
+	publicSocket string
+	public       publicCache
+	uptime       func() (time.Duration, error)
 }
 
 // Config holds the API server configuration.
@@ -105,6 +111,9 @@ type Config struct {
 	// Grim is the screenshot tool's path (issue #154). Empty: no
 	// screenshots.
 	Grim string
+	// PublicSocket is the Unix socket Tailscale Funnel publishes: only
+	// GET /status, read-only and anonymous (issue #157). Empty: none.
+	PublicSocket string
 }
 
 // rateLimiter provides token-bucket rate limiting per IP
@@ -205,6 +214,8 @@ func NewServer(cfg Config) *Server {
 		pinHash:        cfg.PINHash,
 		webDir:         cfg.WebDir,
 		tailnetSocket:  cfg.TailnetSocket,
+		publicSocket:   cfg.PublicSocket,
+		uptime:         systemUptime,
 		addr:           cfg.Addr,
 		repoDir:        cfg.RepoDir,
 		deployment:     deploy,
@@ -275,6 +286,25 @@ func (s *Server) Start() error {
 			}
 		}()
 		log.Printf("Operations API (Tailscale Serve) listening on unix:%s", s.tailnetSocket)
+	}
+
+	if s.publicSocket != "" {
+		l, err := listenTailnet(s.publicSocket)
+		if err != nil {
+			return fmt.Errorf("public socket %s: %w", s.publicSocket, err)
+		}
+		psrv := &http.Server{
+			Handler:      s.PublicHandler(),
+			ReadTimeout:  10 * time.Second,
+			WriteTimeout: 30 * time.Second,
+			IdleTimeout:  srv.IdleTimeout,
+		}
+		go func() {
+			if err := psrv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Printf("public socket: %v", err)
+			}
+		}()
+		log.Printf("Public status (Tailscale Funnel) listening on unix:%s", s.publicSocket)
 	}
 
 	log.Printf("Operations API listening on %s", s.addr)

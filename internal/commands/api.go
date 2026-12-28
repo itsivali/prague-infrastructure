@@ -70,6 +70,11 @@ screenshot}. Lock locks the user's graphical session through logind;
 reboot and power off go through systemd (polkit allows the API's user) and
 wait for a running deploy; IVALI_API_GRIM is the screenshot tool.
 
+Public status (issue #157): IVALI_API_PUBLIC_SOCKET is the Unix socket
+Tailscale Funnel publishes to the internet. It answers only GET /status:
+overall state, generation, short commit, uptime and each check's name and
+pass/fail, cached for 30 seconds; no identity, no messages, no actions.
+
 Use --insecure to disable authentication (development only); every caller
 is then "insecure" with the admin role.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -108,6 +113,8 @@ is then "insecure" with the admin role.`,
 				AllowedOrigins: parseUnitList(os.Getenv("IVALI_API_ALLOWED_ORIGINS")),
 				// Laptop actions (issue #154): the screenshot tool.
 				Grim: os.Getenv("IVALI_API_GRIM"),
+				// The public read-only status socket (issue #157).
+				PublicSocket: os.Getenv("IVALI_API_PUBLIC_SOCKET"),
 			}
 			if f := os.Getenv("IVALI_API_PIN_HASH_FILE"); f != "" {
 				hash, err := readSecretFile(f)

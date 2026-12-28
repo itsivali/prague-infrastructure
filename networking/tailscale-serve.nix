@@ -40,13 +40,14 @@ let
   mkTailscaleServeService = name: serviceCfg:
     let
       # Build the tailscale serve command arguments
+      # Funnel is its own command (issue #157): tailscale serve has no
+      # --funnel flag, and `tailscale funnel` takes the same arguments.
+      verb = if serviceCfg.funnel then "funnel" else "serve";
       serveArgs = lib.concatStringsSep " " ([
         "--bg"
         "--https=${toString serviceCfg.port}"
       ] ++ lib.optionals serviceCfg.http [
         "--http=${toString serviceCfg.httpPort}"
-      ] ++ lib.optionals serviceCfg.funnel [
-        "--funnel"
       ]);
 
       # Build the full URL for the target
@@ -124,18 +125,18 @@ let
         script = ''
           # Remove existing serve config for this path (idempotent)
           echo "[tailscale-serve-${name}] Removing existing serve config for ${serviceCfg.path}..."
-          tailscale serve --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
+          tailscale ${verb} --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
 
           # Configure Tailscale Serve
-          echo "[tailscale-serve-${name}] Configuring serve: ${serviceCfg.path} -> ${targetUrl}"
-          tailscale serve ${serveArgs} --set-path=${serviceCfg.path} ${targetUrl}
+          echo "[tailscale-serve-${name}] Configuring ${verb}: ${serviceCfg.path} -> ${targetUrl}"
+          tailscale ${verb} ${serveArgs} --set-path=${serviceCfg.path} ${targetUrl}
 
           echo "[tailscale-serve-${name}] Tailscale Serve configured successfully"
         '';
 
         preStop = ''
           echo "[tailscale-serve-${name}] Removing serve config for ${serviceCfg.path}..."
-          tailscale serve --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
+          tailscale ${verb} --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
           echo "[tailscale-serve-${name}] Serve config removed"
         '';
       };

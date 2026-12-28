@@ -167,6 +167,20 @@
       '';
     };
 
+    publicStatus.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Publish a read-only status to the internet through Tailscale Funnel
+        (issue #157), for the project page: https://{hostname}.{tailnet}:10000/status.
+        The API answers it on a separate socket with one route, GET /status
+        (overall state, generation, short commit, uptime, each check's name
+        and pass/fail; cached 30 s), no identity and no actions. The control
+        plane on 443 stays tailnet only. Needs the tailnet policy to grant
+        this node the funnel attribute, or the Funnel unit fails.
+      '';
+    };
+
     openFirewall = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -182,6 +196,8 @@
       cfg = config.ivali.services.webUI;
       tokenSecrets = lib.unique (lib.mapAttrsToList (_: o: o.tokenSecret) cfg.operators);
       tailnetSocket = "/run/operations-web-ui/tailnet.sock";
+      publicSocket = "/run/operations-web-ui/public.sock";
+      publicOn = cfg.tailscaleServe && cfg.publicStatus.enable;
       signingSecrets = lib.unique (lib.filter (x: x != null) (lib.mapAttrsToList (_: o: o.signingKeySecret) cfg.operators));
       # Names, roles and token paths only; the tokens stay in SOPS.
       operatorManifest = pkgs.writeText "ivali-api-operators.json" (builtins.toJSON
@@ -350,6 +366,8 @@
           IVALI_API_WEB_DIR = lib.mkIf (cfg.webApp != null) "${cfg.webApp}";
           # Screenshots of the desktop session (laptop actions, #154).
           IVALI_API_GRIM = "${pkgs.grim}/bin/grim";
+          # The public read-only status socket (issue #157).
+          IVALI_API_PUBLIC_SOCKET = lib.mkIf publicOn publicSocket;
           # The app's origin on the tailnet (issue #151): browsers send it on
           # the app's module script, stylesheet and every POST.
           IVALI_API_ALLOWED_ORIGINS = lib.mkIf (cfg.tailscaleServe && config.ivali.tailscale.tailnetDomain != null)
@@ -443,6 +461,17 @@
             target = "unix:${tailnetSocket}";
             port = 443;
             healthCheck = "/api/v1/health";
+            after = [ "operations-web-ui.service" ];
+          };
+        } // lib.optionalAttrs publicOn {
+          # Issue #157: only the public socket is on the internet, on the
+          # Funnel port free beside the app (443) and ntfy (8443).
+          "public-status" = {
+            path = "/";
+            target = "unix:${publicSocket}";
+            port = 10000;
+            funnel = true;
+            healthCheck = "/status";
             after = [ "operations-web-ui.service" ];
           };
         };

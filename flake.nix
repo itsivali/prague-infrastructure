@@ -1095,6 +1095,42 @@
               touch $out
             '';
 
+        # Public read-only status (issue #157): with publicStatus on, the API
+        # listens on a second socket that only answers GET /status, and
+        # Tailscale Funnel (`tailscale funnel`; `tailscale serve` has no
+        # --funnel flag in 1.104) publishes it on 10000, the Funnel port
+        # free beside the app (443) and ntfy (8443). The control plane on
+        # 443 stays tailnet only.
+        public-status =
+          let
+            on = (nixosConfigurations.prague.extendModules {
+              modules = [{ ivali.services.webUI.publicStatus.enable = true; }];
+            }).config;
+            env = on.systemd.services.operations-web-ui.environment;
+            sock = "/run/operations-web-ui/public.sock";
+            pub = on.ivali.tailscale.serve.services."public-status" or null;
+            app = on.ivali.tailscale.serve.services."web-ui" or null;
+            unit = on.systemd.services.tailscale-serve-public-status or { };
+            appUnit = on.systemd.services.tailscale-serve-web-ui or { };
+            failures =
+              lib.optional ((env.IVALI_API_PUBLIC_SOCKET or "") != sock) "the API does not listen on ${sock}"
+              ++ lib.optional (pub == null) "no public-status Funnel mapping"
+              ++ lib.optional (pub != null && !(pub.funnel && pub.port == 10000 && pub.target == "unix:${sock}"))
+                "public-status is not Funnel on 10000 to ${sock}"
+              ++ lib.optional (app == null || app.funnel) "the control plane is on Funnel"
+              ++ lib.optional (!(lib.hasInfix "tailscale funnel --bg --https=10000 --set-path=/ unix:${sock}" (unit.script or "")))
+                "the Funnel unit does not run `tailscale funnel --bg --https=10000 --set-path=/ <socket>`"
+              ++ lib.optional (lib.hasInfix "--funnel" (unit.script or "")) "the Funnel unit passes --funnel, which tailscale serve rejects"
+              ++ lib.optional (!(lib.hasInfix "tailscale funnel --https=10000 --set-path=/ off" (unit.preStop or "")))
+                "the Funnel unit does not turn its mapping off when stopped"
+              ++ lib.optional (!(lib.hasInfix "curl -sf --unix-socket ${sock} http://localhost/status" (unit.preStart or "")))
+                "the Funnel unit's health check does not probe the public socket"
+              ++ lib.optional (lib.hasInfix "funnel" (appUnit.script or "")) "the app's Serve unit uses funnel";
+          in
+          if failures != [ ] then
+            throw "public-status: ${builtins.concatStringsSep "; " failures}"
+          else pkgs.runCommand "public-status" { } "touch $out";
+
         # Operator identity (issue #123): the API reads a manifest of named
         # operators (name, role, token file); the manifest holds no secrets,
         # each token is its own SOPS secret readable only by the service
