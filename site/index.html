@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; script-src 'self'; connect-src https://prague.codlet-trench.ts.net:10000">
+  <meta name="referrer" content="no-referrer">
+  <title>Prague — NixOS Infrastructure</title>
+  <meta name="description" content="A laptop run like production: declarative NixOS, GitOps deploys with health gates and automatic rollback, a Go control plane and a private phone remote, observed with Prometheus, Grafana and Loki.">
+  <meta property="og:title" content="Prague — NixOS Infrastructure">
+  <meta property="og:description" content="A laptop run like production: declarative NixOS, GitOps with automatic rollback, a Go control plane and a private phone remote.">
+  <meta name="theme-color" content="#0e0d0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="status.js"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top">Prague<span>.</span></a>
+    <nav aria-label="Sections">
+      <a href="#status">Status</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#gitops">GitOps</a>
+      <a href="#control">Remote</a>
+      <a href="#stack">Stack</a>
+    </nav>
+    <a class="pill pill-ghost" href="https://github.com/itsivali/nixos-infrastructure">Source</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">NixOS · GitOps · Self-healing</p>
+      <h1>A laptop, run like <em>production</em>.</h1>
+      <p class="lede">
+        Prague is my daily machine and an engineered platform. Every part of it, from the bootloader
+        to the desktop, is declared in one Nix flake. A change reaches it only through a merge request,
+        tests and CI. Then it deploys itself, checks its own health, and rolls back on its own when something breaks.
+      </p>
+      <div class="actions">
+        <a class="pill" href="#status">Live status</a>
+        <a class="pill pill-ghost" href="https://github.com/itsivali/nixos-infrastructure">Read the code</a>
+      </div>
+      <dl class="figures">
+        <div><dt>Nix modules</dt><dd>233</dd></div>
+        <div><dt>Flake checks</dt><dd>69</dd></div>
+        <div><dt>Go tests</dt><dd>500+</dd></div>
+        <div><dt>Merge requests</dt><dd>178+</dd></div>
+      </dl>
+    </section>
+
+    <section id="status" class="section">
+      <p class="eyebrow"><span>01</span> Live status</p>
+      <h2>Is prague <em>healthy</em> right now?</h2>
+      <article id="status-card" class="status" data-state="loading" aria-live="polite">
+        <div class="status-head">
+          <span class="dot" aria-hidden="true"></span>
+          <p id="status-label" class="status-label">Asking prague…</p>
+          <p id="status-checked" class="status-checked"></p>
+        </div>
+        <dl class="status-grid">
+          <div><dt>Generation</dt><dd id="status-generation">—</dd></div>
+          <div><dt>Commit</dt><dd><a id="status-commit">—</a></dd></div>
+          <div><dt>Uptime</dt><dd id="status-uptime">—</dd></div>
+          <div><dt>Checks passing</dt><dd id="status-checks">—</dd></div>
+        </dl>
+        <ul id="status-list" class="checks" aria-label="Health checks"></ul>
+      </article>
+      <p class="note">
+        This card is fed by a read-only endpoint that prague publishes through Tailscale Funnel.
+        It answers one question and shows only pass/fail. There are no addresses, no logs and no controls,
+        and the answer is cached for 30 seconds. Prague is a laptop: when it is asleep or away, this card says so.
+      </p>
+    </section>
+
+    <section id="architecture" class="section">
+      <p class="eyebrow"><span>02</span> Architecture</p>
+      <h2>Hosts compose. <em>Domains own.</em></h2>
+      <p class="body">
+        The repository is organised by domain: networking, security, observability, recovery, desktop,
+        services. Each capability has exactly one owner. A host only picks capabilities and turns them on.
+        A Go architecture checker runs in CI and enforces the boundaries: declared dependencies, no
+        cross-domain state, and no second owner for a firewall rule or a secret.
+      </p>
+      <ol class="layers" aria-label="Platform layers">
+        <li><b>Control</b><span><code>ivali</code> CLI · operations API · phone remote · ntfy alerts</span></li>
+        <li><b>Services</b><span>Prometheus · Grafana · Loki · Alertmanager · Syncthing · Blocky DNS · GitLab runner</span></li>
+        <li><b>Desktop</b><span>greetd → UWSM → Hyprland → Quickshell / Caelestia, themed from one token set</span></li>
+        <li><b>User</b><span>Home Manager: shell, editors, toolchains, dotfiles, declared</span></li>
+        <li><b>System</b><span>NixOS 26.11 flake · systemd · sops-nix secrets · polkit · AppArmor · auditd</span></li>
+        <li><b>Boot</b><span>GRUB with generations: every deploy is a bootable fallback</span></li>
+      </ol>
+    </section>
+
+    <section id="gitops" class="section">
+      <p class="eyebrow"><span>03</span> GitOps</p>
+      <h2>Nothing is changed <em>by hand</em>.</h2>
+      <p class="body">
+        Work goes through <code>ivali flow</code>, a Go command that drives the whole lifecycle: issue,
+        branch, tests written first, commit, merge request, CI pipeline, merge. On prague, a reconciler
+        notices the new commit on <code>main</code>, builds it and asks a small root service to switch to it.
+        Nothing else on the machine is privileged.
+      </p>
+      <ol class="flow">
+        <li><span>Issue</span><small>every change has one</small></li>
+        <li><span>Test first</span><small>red, then green</small></li>
+        <li><span>Merge request</span><small>GitLab CI · flake checks · lint · security scan</small></li>
+        <li><span>Reconcile</span><small>pull, build, switch</small></li>
+        <li><span>Health gate</span><small>units, network, DNS, disk, Tailscale, flake</small></li>
+        <li><span>Keep or roll back</span><small>automatically</small></li>
+      </ol>
+    </section>
+
+    <section id="recovery" class="section">
+      <p class="eyebrow"><span>04</span> Recovery</p>
+      <h2>If it breaks, it <em>undoes itself</em>.</h2>
+      <div class="cards">
+        <article><h3>Health gate</h3><p>After every switch, prague checks its critical units, connectivity, DNS, disk, Tailscale and that the flake still evaluates. A single dropped ping is retried, not treated as a failure.</p></article>
+        <article><h3>Automatic rollback</h3><p>A failed gate switches back to the exact generation that ran before the deploy. No one has to step in, and no one has to type a password.</p></article>
+        <article><h3>Bounded</h3><p>A lock, a cooldown and generation checks keep recovery from looping. Every action is recorded, and my phone gets a push notification.</p></article>
+      </div>
+    </section>
+
+    <section id="control" class="section">
+      <p class="eyebrow"><span>05</span> Remote control</p>
+      <h2>A remote in my pocket, <em>private by design</em>.</h2>
+      <p class="body">
+        The control plane is a Go API with a React web app, made for the phone. It is reachable only
+        inside my tailnet, and never from the public internet. Tailscale vouches for who I am. Every action also asks
+        for a PIN, which is stored only as a bcrypt hash and locks out after five wrong tries.
+        Roles separate viewing, operating and administering, and every action is audited.
+      </p>
+      <div class="cards">
+        <article><h3>See</h3><p>Health, drift against <code>main</code>, generations, deploy history, services and a live job log.</p></article>
+        <article><h3>Act</h3><p>Deploy, roll back, restart a fixed list of services, lock the screen, take a screenshot, reboot, power off.</p></article>
+        <article><h3>Hear</h3><p>Deploys, failures and rollbacks arrive as push notifications through a self-hosted ntfy.</p></article>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <p class="eyebrow"><span>06</span> Security</p>
+      <h2>Least privilege, <em>everywhere</em>.</h2>
+      <ul class="ticks">
+        <li>Secrets live in SOPS, encrypted with age, and decrypt only on the host, readable only by their owner.</li>
+        <li>No inbound ports: the remote is reached through Tailscale Serve, and only this status card through Funnel.</li>
+        <li>Services run sandboxed under systemd. The API has no sudo: one polkit rule allows exactly what it may do.</li>
+        <li>API callers sign their mutations with their own key; on the phone, the PIN takes the key's place.</li>
+        <li>auditd, fail2ban and a security scan run on the host. CI runs gosec, shellcheck and lint.</li>
+      </ul>
+    </section>
+
+    <section id="observability" class="section">
+      <p class="eyebrow"><span>07</span> Observability</p>
+      <h2>Measured, not <em>guessed</em>.</h2>
+      <p class="body">
+        Prometheus scrapes the host, the deploys and the Tailscale link. Loki keeps the journal. Grafana
+        shows both, Alertmanager emails what needs attention, and deploy and health events reach my phone
+        through ntfy. A health timer records every result, so the remote, the terminal dashboard and this
+        page all report the same facts.
+      </p>
+    </section>
+
+    <section id="stack" class="section">
+      <p class="eyebrow"><span>08</span> Stack</p>
+      <h2>What it is <em>made of</em>.</h2>
+      <dl class="stack">
+        <div><dt>System</dt><dd>NixOS 26.11 · flakes · Home Manager · sops-nix · systemd</dd></div>
+        <div><dt>Desktop</dt><dd>Hyprland · UWSM · greetd · Quickshell · Caelestia</dd></div>
+        <div><dt>Control plane</dt><dd>Go 1.26 · Cobra CLI · REST API with OpenAPI · Server-Sent Events</dd></div>
+        <div><dt>Web app</dt><dd>React 19 · Vite · Tailwind 4 · Radix / shadcn · Vitest</dd></div>
+        <div><dt>Network</dt><dd>Tailscale Serve and Funnel · Blocky DNS · NetworkManager</dd></div>
+        <div><dt>Delivery</dt><dd>GitLab CI · GitHub mirror · GitOps reconciler · GRUB generations</dd></div>
+        <div><dt>Observability</dt><dd>Prometheus · Grafana · Loki · Alertmanager · ntfy</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built and run by <a href="https://ivali.netlify.app">Willis Ivali</a>.</p>
+    <p><a href="https://github.com/itsivali/nixos-infrastructure">github.com/itsivali/nixos-infrastructure</a></p>
+  </footer>
+</body>
+</html>
