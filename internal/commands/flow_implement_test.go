@@ -1,6 +1,8 @@
 package commands
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -9,7 +11,7 @@ import (
 )
 
 // ivali flow is called non-interactively by AI agents and CI. It must never
-// spawn another AI agent (opencode, then kilo, then agy) on their behalf
+// spawn opencode on their behalf
 // unless --implement was given explicitly: on 2026-12-22 `ivali flow start`
 // from a non-TTY started opencode, which tried to edit the working tree and
 // asked the operator for a device code.
@@ -72,5 +74,28 @@ func TestRootHasNoRemoteDesktopCommand(t *testing.T) {
 		if c.Name() == "remote" {
 			t.Fatal("ivali remote (GNOME Remote Desktop) is still registered")
 		}
+	}
+}
+
+// Issue #165: the former fallback tools were uninstalled in #146;
+// --implement must not run a leftover binary of either.
+func TestRunAITool_NoKiloOrAgyFallback(t *testing.T) {
+	bin := t.TempDir()
+	marker := filepath.Join(t.TempDir(), "ran")
+	for _, name := range []string{"kilo", "agy"} {
+		script := "#!/bin/sh\necho " + name + " >> " + marker + "\n"
+		if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", bin)
+	if _, err := runAITool(t.TempDir(), "prompt"); err == nil {
+		t.Error("succeeded without opencode")
+	}
+	if b, _ := os.ReadFile(marker); len(b) > 0 {
+		t.Errorf("ran a removed tool: %s", b)
+	}
+	if got := routeTask("fix a typo"); got != "opencode" {
+		t.Errorf("routeTask() = %q with only kilo/agy on PATH, want opencode", got)
 	}
 }
