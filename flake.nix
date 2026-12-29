@@ -1134,6 +1134,25 @@
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
           else pkgs.runCommand "public-status" { } "touch $out";
 
+        # The time zone has one owner (issue #163): time.timeZone, through
+        # /etc/localtime. The session's TZ=Africa/Nairobi without TZDIR made
+        # glibc read "Africa" as a zone abbreviation with no offset, so every
+        # shell started outside the systemd user manager showed UTC
+        # ("Africa, +0000").
+        timezone =
+          let
+            c = nixosConfigurations.prague.config;
+            hmVars = c.home-manager.users.ivali.home.sessionVariables;
+            sysVars = c.environment.variables // c.environment.sessionVariables;
+            failures =
+              lib.optional (c.time.timeZone != "Africa/Nairobi") "time.timeZone is ${toString c.time.timeZone}, not Africa/Nairobi"
+              ++ lib.optional (hmVars ? TZ) "the session sets TZ=${toString hmVars.TZ} (glibc needs TZDIR for a bare zone name; /etc/localtime already has it)"
+              ++ lib.optional (sysVars ? TZ) "the system environment sets TZ";
+          in
+          if failures != [ ] then
+            throw "timezone: ${builtins.concatStringsSep "; " failures}"
+          else pkgs.runCommand "timezone" { } "touch $out";
+
         # Off-site backups (issue #161): scripts/restic-backup.sh with a real
         # restic and a local repository: init once, snapshot, prove the
         # restore, never "skip", never re-init on a wrong password.
