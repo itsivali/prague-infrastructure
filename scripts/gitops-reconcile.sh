@@ -277,6 +277,35 @@ gitops_switch_failed() {
   fi
 }
 
+# gitops_changes <old-sha> <new-sha> — what a deploy brings, one line per
+# change on main, newest first (new-repo #9): a GitLab merge commit is named
+# by its merge request's title and number (its body: the title, then "See
+# merge request <project>!N"), any other commit by its subject. Run inside
+# the checkout.
+gitops_changes() {
+  local old="$1" new="$2" sha subject body title mr
+  while IFS= read -r sha; do
+    subject="$(git log -1 --format=%s "$sha")"
+    body="$(git log -1 --format=%b "$sha")"
+    mr="$(grep -oE 'See merge request [^ ]*![0-9]+' <<< "$body" | grep -oE '![0-9]+$' || true)"
+    if [[ -n "$mr" ]]; then
+      title="$(grep -vE '^\s*$|^See merge request ' <<< "$body" | head -n 1)"
+      printf '• %s (%s)\n' "${title:-$subject}" "$mr"
+    else
+      printf '• %s\n' "$subject"
+    fi
+  done < <(git log --first-parent --format=%H "${old}..${new}")
+}
+
+# gitops_success_headline <host> <from-gen> <to-gen> <short-sha> <changes>
+# The alert's first line, the one a phone shows: what deployed, from main,
+# and the newest change.
+gitops_success_headline() {
+  local first="${5%%$'\n'*}"
+  first="${first#• }"
+  printf '✅ %s gen %s → %s · main %s%s' "$1" "$2" "$3" "$4" "${first:+ — $first}"
+}
+
 ###########################################################################
 # Sourcing guard — when this file is sourced (by the gitops-deploy-decision
 # test) the helper functions above are defined but the reconciler body below
@@ -465,7 +494,7 @@ fi
 step_ok
 
 SHORT_SHA="$(git rev-parse --short HEAD)"
-CHANGELOG="$(git log --oneline "${OLD_SHA}..HEAD")"
+CHANGELOG="$(gitops_changes "${OLD_SHA}" HEAD)"
 CHANGED_FILES="$(git diff --name-only "${OLD_SHA}..HEAD")"
 
 notify_desktop "GitOps deploy started" "${HOST} → ${SHORT_SHA}" normal system-update
@@ -650,7 +679,7 @@ TOTAL_ELAPSED=$(( SECONDS - GLOBAL_START ))
 
 notify_desktop "GitOps deploy complete" "${HOST}: generation ${CURRENT_GEN} → ${NEW_GEN} (${SHORT_SHA})" normal system-update
 
-notify "✅ ${HOST} updated successfully
+notify "$(gitops_success_headline "${HOST}" "${CURRENT_GEN}" "${NEW_GEN}" "${SHORT_SHA}" "${CHANGELOG}")
 
 Generation    : ${CURRENT_GEN} → ${NEW_GEN}
 Commit        : ${SHORT_SHA}

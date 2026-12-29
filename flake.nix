@@ -359,6 +359,17 @@
               touch $out
             '';
 
+        # Deploy alerts name the merge request, not the merge commit's
+        # branch (new-repo #9).
+        gitops-changes =
+          pkgs.runCommand "gitops-changes"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.git pkgs.gnugrep ]; }
+            ''
+              export HOME=$TMPDIR
+              bash ${./tests/gitops-changes.sh} ${./scripts}/gitops-reconcile.sh
+              touch $out
+            '';
+
         # A failed switch always ends in a rollback when it changed the
         # running system (new-repo issue #2; generation 63, 2026-12-29).
         gitops-switch-failed =
