@@ -66,7 +66,32 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #164): AI tool configuration and wording removed
+## In progress — this branch (issue #166): ivali flow enhancements
+
+`feature/flow-sync-source-of-truth-pulls-more-types-no-doub`, stacked on
+!188 (#165, which superseded !186 after a rebase).
+
+Operator request 2026-12-29 ("enhance the ivali flow cli"), from what broke
+while merging #164/#165:
+- `ivali flow sync` (flow_sync.go): rebase the feature branch onto the
+  source of truth's main and push again with --force-with-lease on the
+  commit last pushed; a conflict aborts the rebase, leaves the branch
+  unchanged and names the files; refuses main and a dirty tree. Before
+  this, a rebased branch could not be pushed (flow push has no force) and
+  each conflicting MR had to be replaced by a new one (!185 → !187,
+  !186 → !188).
+- Pulls (merge, deploy, run) come from sourceRemote: the `gitlab` remote
+  when configured, else origin, fast-forward only. origin fetches from the
+  lagging GitHub mirror.
+- Types: one table (flowTypes) for start, run, the menu and the commit type;
+  refactor, chore, test and ci added; an invalid type lists the valid ones.
+- commitMessage: a description already starting with a known commit type is
+  not prefixed again (no more "docs: docs: …").
+- flow push: a non-fast-forward rejection points to `ivali flow sync`.
+- Tests RED first (flow_sync_test.go, real git with a lagging mirror and a
+  GitLab bare repo; 7 tests). IVALI_FLOW.md documents sync and the types.
+
+## Issue #164 (!187, merged 2026-12-29; !185 superseded): AI tool configuration and wording removed
 
 `docs/remove-ai-tool-configuration-and-wording-opencode-`
 

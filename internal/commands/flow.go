@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -638,6 +639,7 @@ Routes:
 		flowRollback(a),
 		flowQuick(a),
 		flowStatus(a),
+		flowSync(a),
 	)
 
 	return cmd
@@ -683,53 +685,26 @@ Examples:
 			} else {
 				fmt.Println("  What type of change is this?")
 				fmt.Println()
-				fmt.Println("    1) feature       New feature or enhancement")
-				fmt.Println("    2) bugfix        Bug fix")
-				fmt.Println("    3) module        New NixOS/Home Manager module")
-				fmt.Println("    4) security      Security hardening")
-				fmt.Println("    5) architecture  Architecture changes")
-				fmt.Println("    6) docs          Documentation")
+				for n, t := range flowTypes {
+					fmt.Printf("    %2d) %-13s %s\n", n+1, t.Name, t.Label)
+				}
 				fmt.Println()
 				reader := bufio.NewReader(os.Stdin)
-				fmt.Printf("  Select (1-6): ")
+				fmt.Printf("  Select (1-%d): ", len(flowTypes))
 				choice, _ := reader.ReadString('\n')
-				choice = strings.TrimSpace(choice)
-				switch choice {
-				case "1":
-					changeType = "feature"
-				case "2":
-					changeType = "bugfix"
-				case "3":
-					changeType = "module"
-				case "4":
-					changeType = "security"
-				case "5":
-					changeType = "architecture"
-				case "6":
-					changeType = "docs"
-				default:
-					return fmt.Errorf("invalid selection: %s", choice)
+				n, err := strconv.Atoi(strings.TrimSpace(choice))
+				if err != nil || n < 1 || n > len(flowTypes) {
+					return fmt.Errorf("invalid selection: %s", strings.TrimSpace(choice))
 				}
+				changeType = flowTypes[n-1].Name
 			}
 
-			validTypes := map[string]bool{
-				"feature": true, "bugfix": true, "module": true,
-				"security": true, "architecture": true, "docs": true,
-			}
-			if !validTypes[changeType] {
-				return fmt.Errorf("invalid type: %s", changeType)
+			ft, ok := lookupFlowType(changeType)
+			if !ok {
+				return fmt.Errorf("invalid type: %s (one of: %s)", changeType, flowTypeNames())
 			}
 
-			// Map type to label for display
-			typeLabels := map[string]string{
-				"feature":      "New feature or enhancement",
-				"bugfix":       "Bug fix",
-				"module":       "New NixOS/Home Manager module",
-				"security":     "Security hardening",
-				"architecture": "Architecture changes",
-				"docs":         "Documentation",
-			}
-			typeLabel := typeLabels[changeType]
+			typeLabel := ft.Label
 
 			// ── Step 2: Description ──────────────────────────────────────
 			description := ""
@@ -1081,20 +1056,8 @@ In AI mode, description must be provided as argument.`,
 				return fmt.Errorf("cannot commit to main branch directly — start a workflow first: ivali flow start")
 			}
 
-			// Auto-detect type from branch name
-			commitType := "feat"
-			switch {
-			case strings.HasPrefix(branch, "bugfix/"):
-				commitType = "fix"
-			case strings.HasPrefix(branch, "module/"):
-				commitType = "module"
-			case strings.HasPrefix(branch, "security/"):
-				commitType = "security"
-			case strings.HasPrefix(branch, "architecture/"):
-				commitType = "arch"
-			case strings.HasPrefix(branch, "docs/"):
-				commitType = "docs"
-			}
+			// Commit type from the branch prefix (flow_sync.go, #166)
+			commitType := commitTypeForBranch(branch)
 
 			// Get description
 			description := ""
@@ -1108,7 +1071,7 @@ In AI mode, description must be provided as argument.`,
 				}
 			}
 
-			commitMsg := fmt.Sprintf("%s: %s", commitType, description)
+			commitMsg := commitMessage(commitType, description)
 
 			// Show changes
 			f.stepStart("Changes to commit")
@@ -1245,6 +1208,9 @@ Verifies working tree is clean and commits exist before pushing.`,
 			f.stepStart("Pushing to GitLab")
 			if out, err := gitRun(f.repoDir, "git", "push", "origin", branch); err != nil {
 				f.stepFail(fmt.Sprintf("Failed: %s", out))
+				if strings.Contains(out, "non-fast-forward") || strings.Contains(out, "fetch first") {
+					f.stepInfo("The branch was rebased or main moved: run ivali flow sync")
+				}
 				f.stepFailed()
 				return fmt.Errorf("failed to push: %s", out)
 			}
@@ -1707,7 +1673,8 @@ In AI mode, automatically polls CI until it passes before merging.`,
 
 			// Pull
 			f.stepStart("Pulling latest changes")
-			if out, err := gitRun(f.repoDir, "git", "pull", "origin", "main"); err != nil {
+			if err := pullMain(f.repoDir); err != nil {
+				out := err.Error()
 				f.stepFail(fmt.Sprintf("Failed: %s", out))
 				f.stepFailed()
 				return fmt.Errorf("failed to pull: %s", out)
@@ -1789,7 +1756,8 @@ Flags:
 
 			// Step 3: Pull
 			f.stepStart("Step 3: Pulling latest changes")
-			if out, err := gitRun(f.repoDir, "git", "pull", "origin", "main"); err != nil {
+			if err := pullMain(f.repoDir); err != nil {
+				out := err.Error()
 				f.stepFail(fmt.Sprintf("Failed: %s", out))
 				f.stepFailed()
 				return fmt.Errorf("failed to pull: %s", out)
@@ -2142,21 +2110,9 @@ Examples:
 			// ── Step 2: Commit ──────────────────────────────────────────
 			f.stepStart("Step 2/5: Committing changes")
 
-			// Auto-detect commit type from branch
-			commitType := "feat"
-			switch {
-			case strings.HasPrefix(branch, "bugfix/"):
-				commitType = "fix"
-			case strings.HasPrefix(branch, "module/"):
-				commitType = "module"
-			case strings.HasPrefix(branch, "security/"):
-				commitType = "security"
-			case strings.HasPrefix(branch, "architecture/"):
-				commitType = "arch"
-			case strings.HasPrefix(branch, "docs/"):
-				commitType = "docs"
-			}
-			commitMsg := fmt.Sprintf("%s: %s", commitType, description)
+			// Commit type from the branch prefix (flow_sync.go, #166)
+			commitType := commitTypeForBranch(branch)
+			commitMsg := commitMessage(commitType, description)
 
 			// Stage
 			if out, err := gitRun(f.repoDir, "git", "add", "-A"); err != nil {
@@ -2188,6 +2144,9 @@ Examples:
 			f.stepStart("Step 3/5: Pushing to GitLab")
 			if out, err := gitRun(f.repoDir, "git", "push", "origin", branch); err != nil {
 				f.stepFail(fmt.Sprintf("Failed: %s", out))
+				if strings.Contains(out, "non-fast-forward") || strings.Contains(out, "fetch first") {
+					f.stepInfo("The branch was rebased or main moved: run ivali flow sync")
+				}
 				f.stepFailed()
 				return fmt.Errorf("failed to push: %s", out)
 			}
@@ -2350,12 +2309,9 @@ Examples:
 				}
 			}
 
-			validTypes := map[string]bool{
-				"feature": true, "bugfix": true, "module": true,
-				"security": true, "architecture": true, "docs": true,
-			}
-			if !validTypes[changeType] {
-				return fmt.Errorf("invalid type: %s", changeType)
+			_, ok := lookupFlowType(changeType)
+			if !ok {
+				return fmt.Errorf("invalid type: %s (one of: %s)", changeType, flowTypeNames())
 			}
 
 			description := ""
@@ -2529,21 +2485,9 @@ Examples:
 			// ═══════════════════════════════════════════════════════════════
 			f.stepStart("Step 5: Committing changes")
 
-			// Auto-detect commit type from branch
-			commitType := "feat"
-			switch {
-			case strings.HasPrefix(branchName, "bugfix/"):
-				commitType = "fix"
-			case strings.HasPrefix(branchName, "module/"):
-				commitType = "module"
-			case strings.HasPrefix(branchName, "security/"):
-				commitType = "security"
-			case strings.HasPrefix(branchName, "architecture/"):
-				commitType = "arch"
-			case strings.HasPrefix(branchName, "docs/"):
-				commitType = "docs"
-			}
-			commitMsg := fmt.Sprintf("%s: %s", commitType, description)
+			// Commit type from the branch prefix (flow_sync.go, #166)
+			commitType := commitTypeForBranch(branchName)
+			commitMsg := commitMessage(commitType, description)
 
 			if out, err := gitRun(f.repoDir, "git", "add", "-A"); err != nil {
 				f.stepFail(fmt.Sprintf("Failed to stage: %s", out))
@@ -2674,7 +2618,8 @@ Examples:
 						f.stepDone()
 
 						f.stepStart("Pulling latest changes")
-						if out, err := gitRun(f.repoDir, "git", "pull", "origin", "main"); err != nil {
+						if err := pullMain(f.repoDir); err != nil {
+							out := err.Error()
 							f.stepFail(fmt.Sprintf("Failed: %s", out))
 						} else {
 							f.stepOK("Latest changes pulled")
