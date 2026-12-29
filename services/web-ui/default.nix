@@ -178,6 +178,29 @@
         and pass/fail; cached 30 s), no identity and no actions. The control
         plane on 443 stays tailnet only. Needs the tailnet policy to grant
         this node the funnel attribute, or the Funnel unit fails.
+
+        New-repo #8: Funnel runs on a separate tailnet node (publicStatus.
+        nodeName, its own tailscaled in userspace networking, tagged
+        tag:public-status), so this host's own name never gets public DNS
+        and stays tailnet-only on every device: the URL is
+        https://{nodeName}.{tailnet}:10000/status.
+      '';
+    };
+
+    publicStatus.nodeName = lib.mkOption {
+      type = lib.types.strMatching "[a-z0-9-]+";
+      default = "${config.networking.hostName}-status";
+      defaultText = lib.literalExpression ''"''${networking.hostName}-status"'';
+      description = "Tailnet name of the Funnel-only node that publishes the public status.";
+    };
+
+    publicStatus.authKeySecret = lib.mkOption {
+      type = lib.types.str;
+      default = "tailscale_status_authkey";
+      description = ''
+        Key in secrets/tailscale.yaml: a one-time auth key tagged
+        tag:public-status, used only on the node's first join (its state
+        persists in /var/lib/tailscale-status).
       '';
     };
 
@@ -198,6 +221,9 @@
       tailnetSocket = "/run/operations-web-ui/tailnet.sock";
       publicSocket = "/run/operations-web-ui/public.sock";
       publicOn = cfg.tailscaleServe && cfg.publicStatus.enable;
+      # The Funnel-only node's tailscaled (new-repo #8).
+      statusSocket = "/run/tailscale-status/tailscaled.sock";
+      tsStatus = "${pkgs.tailscale}/bin/tailscale --socket=${statusSocket}";
       signingSecrets = lib.unique (lib.filter (x: x != null) (lib.mapAttrsToList (_: o: o.signingKeySecret) cfg.operators));
       # Names, roles and token paths only; the tokens stay in SOPS.
       operatorManifest = pkgs.writeText "ivali-api-operators.json" (builtins.toJSON
@@ -306,6 +332,14 @@
         ${cfg.pinHashSecret} = {
           sopsFile = ../../secrets/web-ui-pin.yaml;
           owner = "ivali";
+          mode = "0400";
+        };
+      }
+      # The Funnel-only node's one-time auth key (new-repo #8).
+      // lib.optionalAttrs publicOn {
+        ${cfg.publicStatus.authKeySecret} = {
+          sopsFile = ../../secrets/tailscale.yaml;
+          owner = "root";
           mode = "0400";
         };
       };
@@ -464,17 +498,63 @@
             after = [ "operations-web-ui.service" ];
           };
         } // lib.optionalAttrs publicOn {
-          # Issue #157: only the public socket is on the internet, on the
-          # Funnel port free beside the app (443) and ntfy (8443).
-          "public-status" = {
+          # Issue #157: only the public socket is on the internet. New-repo
+          # #8: published by the separate prague-status node, not by this
+          # host's own identity.
+          "public-status-node" = {
             path = "/";
             target = "unix:${publicSocket}";
             port = 10000;
             funnel = true;
+            socket = statusSocket;
             healthCheck = "/status";
-            after = [ "operations-web-ui.service" ];
+            after = [ "operations-web-ui.service" "tailscale-status-up.service" ];
           };
         };
+      };
+
+      # The Funnel-only node (new-repo #8): a second tailscaled with its own
+      # state and socket, in userspace networking (no TUN, no routes), joined
+      # once with a tag:public-status auth key. The tag has no ACL rules: it
+      # reaches nothing on the tailnet; it only serves Funnel.
+      systemd.services.tailscaled-status = lib.mkIf publicOn {
+        description = "Tailscale for ${cfg.publicStatus.nodeName} (public status Funnel node)";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          ExecStart = "${pkgs.tailscale}/bin/tailscaled --statedir=/var/lib/tailscale-status --socket=${statusSocket} --tun=userspace-networking --port=0";
+          StateDirectory = "tailscale-status";
+          StateDirectoryMode = "0700";
+          RuntimeDirectory = "tailscale-status";
+          RuntimeDirectoryMode = "0755";
+          Restart = "on-failure";
+          RestartSec = "5s";
+        };
+      };
+
+      systemd.services.tailscale-status-up = lib.mkIf publicOn {
+        description = "Join ${cfg.publicStatus.nodeName} to the tailnet (once)";
+        after = [ "tailscaled-status.service" ];
+        requires = [ "tailscaled-status.service" ];
+        wantedBy = [ "multi-user.target" ];
+        path = [ pkgs.jq pkgs.coreutils ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          for i in $(seq 1 30); do
+            ${tsStatus} status --json >/dev/null 2>&1 && break
+            sleep 1
+          done
+          state="$(${tsStatus} status --json 2>/dev/null | jq -r '.BackendState // ""')"
+          if [ "$state" = "Running" ]; then
+            echo "${cfg.publicStatus.nodeName} already joined"
+            exit 0
+          fi
+          ${tsStatus} up --auth-key=file:${config.sops.secrets.${cfg.publicStatus.authKeySecret}.path} --hostname=${cfg.publicStatus.nodeName} --advertise-tags=tag:public-status --accept-dns=false --accept-routes=false
+        '';
       };
 
       # Open firewall port if requested

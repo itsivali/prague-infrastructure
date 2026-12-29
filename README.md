@@ -7,7 +7,7 @@
 [![NixOS 26.11](https://img.shields.io/badge/NixOS-26.11-blue.svg)](https://nixos.org)
 [![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)
 [![Project page](https://img.shields.io/badge/project%20page-itsivali.github.io-c9a96e.svg)](https://itsivali.github.io/prague-infrastructure/)
-[![prague](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fprague.codlet-trench.ts.net%3A10000%2Fstatus&query=%24.status&label=prague&color=8fb58a)](https://itsivali.github.io/prague-infrastructure/#status)
+[![prague](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fprague-status.codlet-trench.ts.net%3A10000%2Fstatus&query=%24.status&label=prague&color=8fb58a)](https://itsivali.github.io/prague-infrastructure/#status)
 
 **Declarative NixOS infrastructure for the Ivali platform.**
 
@@ -41,7 +41,7 @@ A laptop run like production. What is built and running on `prague` today:
 | **Automatic rollback** | A failed gate switches back to the exact generation that ran before the deploy: no manual step. A lock, a cooldown and generation checks keep it from looping. |
 | **Control plane** | `ivali`, a Go CLI and REST API (OpenAPI v1): health, drift, generations, deployments, services, jobs with live logs over Server-Sent Events, audit. Named operators with roles (viewer, operator, admin); each operator signs mutations with their own key. |
 | **Phone remote** | A React web app served by the API over **Tailscale Serve** at `https://prague.codlet-trench.ts.net/`. Tailscale vouches for the user; every action also needs a PIN (bcrypt in SOPS, locks after 5 wrong tries). Deploy, roll back, restart a fixed list of services, lock the screen, take a screenshot, reboot, power off. |
-| **Public status** | A separate read-only socket published through **Tailscale Funnel** on `:10000/status`: overall state, generation, commit, uptime, each check's pass/fail. No addresses, no identity, no actions; cached 30 s. Feeds the project page. |
+| **Public status** | A separate read-only socket published through **Tailscale Funnel** by a separate tailnet node, `prague-status` (`https://prague-status.codlet-trench.ts.net:10000/status`): overall state, generation, commit, uptime, each check's pass/fail. No addresses, no identity, no actions; cached 30 s. Feeds the project page. |
 | **Alerts** | Deploys, failures and rollbacks are pushed to the phone through a self-hosted ntfy on the tailnet; Alertmanager emails what needs attention. |
 | **Observability** | Prometheus, Grafana, Loki, Alertmanager; exporters for deploys, NixOS generations and the Tailscale link. |
 | **Security** | SOPS + age secrets, sandboxed systemd units, one polkit rule for the API (no sudo), auditd, fail2ban, AppArmor, nftables, security scanning, gosec/shellcheck in CI. No inbound ports: everything private is on the tailnet. |
@@ -884,11 +884,15 @@ flake check):
 | 443 | Tailscale Serve | the owner's devices | phone remote + API (tailnet socket) |
 | 8443 | Tailscale Serve | the owner's devices | ntfy push alerts |
 | 22000 | tailnet | the owner's devices | Syncthing |
-| 10000 | **Tailscale Funnel** | the internet | read-only `GET /status` |
+| 10000 | **Tailscale Funnel**, from the separate node `prague-status` | the internet | read-only `GET /status` |
 
-Funnel is granted in the policy (`nodeAttrs`) to the owner's devices only,
-and the `public-status` check fails if the control plane on 443 is ever put
-on Funnel. No port is opened in the host firewall for any of these.
+Funnel is granted in the policy (`nodeAttrs`) to `tag:public-status`, the
+tag of `prague-status`: a second tailscaled on prague (its own state, socket
+and userspace networking) whose only job is to publish `GET /status`. No ACL
+rule names the tag, so it reaches nothing. prague's own name therefore has no
+public DNS records and stays tailnet-only on every device, whatever its DNS
+settings. The `public-status` check fails if anything is put on Funnel through
+prague's own identity. No port is opened in the host firewall for any of these.
 
 The intended model is:
 
