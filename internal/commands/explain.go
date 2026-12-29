@@ -9,10 +9,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/nixutil"
-	"github.com/itsivali/nixos-infrastructure/internal/parser"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/nixutil"
+	"github.com/itsivali/prague-infrastructure/internal/parser"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
 )
 
 func CmdExplain(a *app.App) *cobra.Command {

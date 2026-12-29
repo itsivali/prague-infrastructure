@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // API v1 (issue #113). Contract, documented in docs/api/openapi.yaml:

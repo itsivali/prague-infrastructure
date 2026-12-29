@@ -6,7 +6,7 @@ This directory contains shell scripts for infrastructure automation, GitOps reco
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `REPO_DIR` | `/home/ivali/nixos-infrastructure` | Path to the NixOS infrastructure repository |
+| `REPO_DIR` | `/home/ivali/prague-infrastructure` | Path to the NixOS infrastructure repository |
 | `HOST_NAME` | `$(hostname)` | Target host for deployment operations |
 | `DEFAULT_USER` | `ivali` | Default user for desktop command execution |
 

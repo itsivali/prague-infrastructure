@@ -14,7 +14,7 @@
 #
 # Environment:
 #   HOST       — NixOS host name (default: prague)
-#   REPO_DIR   — path to the nixos-infrastructure repo (default: auto-detect)
+#   REPO_DIR   — path to the prague-infrastructure repo (default: auto-detect)
 
 set -euo pipefail
 

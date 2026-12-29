@@ -73,7 +73,7 @@
             hostSpec = hostSpec;
             defaultUsername = hostSpec.userName;
             username = hostSpec.userName;
-            gitlabUrl = "https://gitlab.com/willisivali/nixos-infrastructure";
+            gitlabUrl = "https://gitlab.com/willisivali/prague-infrastructure";
           };
 
           modules = [
@@ -1133,6 +1133,29 @@
           if failures != [ ] then
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
           else pkgs.runCommand "public-status" { } "touch $out";
+
+        # The repository is prague-infrastructure (issue #167): the Go module,
+        # GitOps's remote, the local checkout, and no tracked file (but the
+        # dated handoff log) still naming the old repository.
+        repo-identity =
+          let
+            c = nixosConfigurations.prague.config;
+            module = builtins.head (builtins.match "module ([^\n]+)\n.*" (builtins.readFile ./go.mod));
+            failures =
+              lib.optional (module != "github.com/itsivali/prague-infrastructure") "go.mod module is ${module}"
+              ++ lib.optional (c.ivali.services.webUI.repoPath != "/home/ivali/prague-infrastructure") "the API's repoPath is ${c.ivali.services.webUI.repoPath}"
+              ++ lib.optional (!(lib.hasInfix "willisivali/prague-infrastructure.git" (builtins.readFile ./automation/common.nix))) "GitOps does not pull willisivali/prague-infrastructure";
+          in
+          if failures != [ ] then
+            throw "repo-identity: ${builtins.concatStringsSep "; " failures}"
+          else
+            pkgs.runCommand "repo-identity" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
+              old="nixos"
+              if grep -rIl "$old-infrastructure" ${./.} --exclude=CONTEXT_HANDOFF.md --exclude=flake.lock; then
+                echo "FAIL - files above still name the old repository"; exit 1
+              fi
+              touch $out
+            '';
 
         # The time zone has one owner (issue #163): time.timeZone, through
         # /etc/localtime. The session's TZ=Africa/Nairobi without TZDIR made

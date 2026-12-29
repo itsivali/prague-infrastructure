@@ -3,7 +3,7 @@ package commands
 import (
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 // runtimeHealthChecks must never fail the doctor gate: on a headless or test

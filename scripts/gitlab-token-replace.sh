@@ -25,7 +25,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/gitlab-token.sh"
 
 API_BASE="${GITLAB_API_BASE:-https://gitlab.com/api/v4}"
-PROJECT="${GITLAB_PROJECT:-willisivali/nixos-infrastructure}"
+PROJECT="${GITLAB_PROJECT:-willisivali/prague-infrastructure}"
 EXPECT_USER="${GITLAB_EXPECT_USER:-willisivali}"
 SOPS_FILE="${SCRIPT_DIR}/../secrets/gitlab.yaml"
 OPEN_BROWSER=1

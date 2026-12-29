@@ -56,7 +56,7 @@
 
     repoPath = lib.mkOption {
       type = lib.types.str;
-      default = "/home/ivali/nixos-infrastructure";
+      default = "/home/ivali/prague-infrastructure";
       description = ''
         Path to the NixOS infrastructure repository.
         Used by the API server for Git operations and deployment.

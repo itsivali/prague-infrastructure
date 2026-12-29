@@ -15,9 +15,9 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 // gosecExclusions mirrors the rules excluded in .gitlab-ci.yml. Running gosec

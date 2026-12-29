@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 const GitOpsPluginName = "gitops"
@@ -99,7 +99,7 @@ func GitOpsPluginFromEnv() *GitOpsPlugin {
 		}
 		if repo == "" {
 			if home, err := os.UserHomeDir(); err == nil {
-				repo = filepath.Join(home, "nixos-infrastructure")
+				repo = filepath.Join(home, "prague-infrastructure")
 			} else {
 				repo = "/var/lib/ivali"
 			}

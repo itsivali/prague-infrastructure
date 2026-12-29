@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/events"
 )
 
 func Root(a *app.App) *cobra.Command {

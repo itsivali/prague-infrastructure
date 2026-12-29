@@ -1,9 +1,9 @@
 package app
 
 import (
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/plugin"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/plugin"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 func (a *App) InitPlugins() {

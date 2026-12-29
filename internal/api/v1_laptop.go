@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // Laptop actions (issue #154): lock the desktop session, reboot, power off

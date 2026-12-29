@@ -50,7 +50,7 @@
 
 let
   cfg = config.ivali.security.apparmor;
-  repoPath = config.ivali.ssh.repoPath or "/home/ivali/nixos-infrastructure";
+  repoPath = config.ivali.ssh.repoPath or "/home/ivali/prague-infrastructure";
   userName = config.users.users.ivali.name or "ivali";
 
   # Create profile derivations to avoid builtins.readFile Git tracking issues

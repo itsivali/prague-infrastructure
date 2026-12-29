@@ -11,7 +11,7 @@
 {
   fleet = {
     gitops = {
-      repo = "git@gitlab.com:willisivali/nixos-infrastructure.git";
+      repo = "git@gitlab.com:willisivali/prague-infrastructure.git";
       branch = "main";
     };
 

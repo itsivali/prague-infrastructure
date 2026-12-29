@@ -3,8 +3,8 @@ package commands
 import (
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/parser"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/parser"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
 )
 
 // ── splitCommandLine ─────────────────────────────────────────────────

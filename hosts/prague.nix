@@ -14,7 +14,7 @@
 {
   hostName = "prague";
   userName = "ivali";
-  repoPath = "/home/ivali/nixos-infrastructure";
+  repoPath = "/home/ivali/prague-infrastructure";
 
   # Tailnet identity and authorization.
   # tag:personal and tag:exit-node are supplied by the laptop template.
@@ -201,7 +201,7 @@
           };
 
           nixos-config = {
-            path = "/home/ivali/nixos-infrastructure";
+            path = "/home/ivali/prague-infrastructure";
             type = "sendreceive";
             rescanIntervalS = 3600;
             fsWatcherEnabled = true;

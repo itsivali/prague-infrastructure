@@ -87,7 +87,7 @@ in
 
     restoreProbe = lib.mkOption {
       type = lib.types.str;
-      default = "/home/ivali/nixos-infrastructure/flake.nix";
+      default = "/home/ivali/prague-infrastructure/flake.nix";
       description = ''
         A file under paths that every run restores from the new snapshot
         and compares byte for byte, proving the backup restores.

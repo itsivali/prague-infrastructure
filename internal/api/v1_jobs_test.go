@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/jobs"
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/jobs"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // API MR 2 (issue #121): deploy, rollback and service restart run as

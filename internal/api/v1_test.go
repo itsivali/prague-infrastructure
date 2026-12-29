@@ -14,7 +14,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // API v1 contract (issue #113): versioned read routes, one JSON envelope,

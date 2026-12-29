@@ -9,11 +9,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/docs"
-	"github.com/itsivali/nixos-infrastructure/internal/repository"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/docs"
+	"github.com/itsivali/prague-infrastructure/internal/repository"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 func CmdDocs(a *app.App) *cobra.Command {

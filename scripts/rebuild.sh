@@ -6,7 +6,7 @@
 
 set -Eeuo pipefail
 
-REPO_DIR="${REPO_DIR:-/home/ivali/nixos-infrastructure}"
+REPO_DIR="${REPO_DIR:-/home/ivali/prague-infrastructure}"
 HOST="${HOST_NAME:-$(hostname)}"
 
 # The GitOps reconciler holds this lock for a whole deploy. A manual rebuild

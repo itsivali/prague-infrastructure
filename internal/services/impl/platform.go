@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/services"
+	"github.com/itsivali/prague-infrastructure/internal/services"
 )
 
 // NixOSPlatform implements services.PlatformService by invoking nixos-rebuild,

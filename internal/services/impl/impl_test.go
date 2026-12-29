@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/services"
-	"github.com/itsivali/nixos-infrastructure/internal/services/impl"
+	"github.com/itsivali/prague-infrastructure/internal/services"
+	"github.com/itsivali/prague-infrastructure/internal/services/impl"
 )
 
 // --- NotificationService ---

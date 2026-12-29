@@ -11,10 +11,10 @@ import (
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/security"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/security"
+	"github.com/itsivali/prague-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 func CmdDoctor(a *app.App) *cobra.Command {

@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/app"
 )
 
 func CmdTailscale(a *app.App) *cobra.Command {

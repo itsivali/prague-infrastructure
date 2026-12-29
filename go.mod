@@ -1,4 +1,4 @@
-module github.com/itsivali/nixos-infrastructure
+module github.com/itsivali/prague-infrastructure
 
 go 1.26.4
 

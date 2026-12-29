@@ -25,7 +25,7 @@
 
 let
   cfg = config.fleet.channels.bump;
-  repo = "/home/ivali/nixos-infrastructure";
+  repo = "/home/ivali/prague-infrastructure";
 
   bumpScript = pkgs.writeShellScript "channel-bump" ''
     #!/bin/sh
@@ -53,7 +53,7 @@ let
     git push -u origin "$BR"
 
     TOKEN="$(cat /run/secrets/gitlab_token)"
-    PROJ="willisivali%2Fnixos-infrastructure"
+    PROJ="willisivali%2Fprague-infrastructure"
     curl -fsS -X POST \
       "https://gitlab.com/api/v4/projects/$PROJ/merge_requests" \
       --header "PRIVATE-TOKEN: $TOKEN" \

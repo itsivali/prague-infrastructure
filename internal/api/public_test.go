@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // Issue #157: a public, read-only status for the project page. Tailscale

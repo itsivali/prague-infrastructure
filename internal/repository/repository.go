@@ -13,9 +13,9 @@ import (
 
 	"github.com/adrg/xdg"
 
-	"github.com/itsivali/nixos-infrastructure/internal/nixutil"
-	"github.com/itsivali/nixos-infrastructure/internal/parser"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/nixutil"
+	"github.com/itsivali/prague-infrastructure/internal/parser"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
 )
 
 type Repository struct {

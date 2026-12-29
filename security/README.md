@@ -1,6 +1,6 @@
 # Security Architecture
 
-This directory contains all NixOS security modules for the nixos-infrastructure repository.
+This directory contains all NixOS security modules for the prague-infrastructure repository.
 
 ## Module Overview
 

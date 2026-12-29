@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 type mockAction struct {

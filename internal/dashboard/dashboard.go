@@ -12,10 +12,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/itsivali/nixos-infrastructure/internal/observability"
-	"github.com/itsivali/nixos-infrastructure/internal/repository"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/observability"
+	"github.com/itsivali/prague-infrastructure/internal/repository"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 type sortField int

@@ -10,9 +10,9 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
-	"github.com/itsivali/nixos-infrastructure/internal/overview"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/overview"
 )
 
 var errNoTerminal = errors.New("not a terminal")

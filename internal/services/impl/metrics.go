@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/services"
+	"github.com/itsivali/prague-infrastructure/internal/services"
 )
 
 // PrometheusMetrics implements services.MetricsProvider by querying a local

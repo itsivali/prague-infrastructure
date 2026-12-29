@@ -7,7 +7,7 @@
 // textContent only.
 
 export const STATUS_URL = "https://prague.codlet-trench.ts.net:10000/status";
-const REPO = "https://github.com/itsivali/nixos-infrastructure";
+const REPO = "https://github.com/itsivali/prague-infrastructure";
 const REFRESH_MS = 60_000;
 const TIMEOUT_MS = 8_000;
 

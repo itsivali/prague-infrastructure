@@ -10,7 +10,7 @@
 # Usage: sudo ./scripts/sops-breakglass.sh
 set -eu
 
-REPO=/home/ivali/nixos-infrastructure
+REPO=/home/ivali/prague-infrastructure
 cd "$REPO"
 
 KEY="$REPO/secrets/breakglass.agekey"

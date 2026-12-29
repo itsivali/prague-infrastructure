@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/services"
+	"github.com/itsivali/prague-infrastructure/internal/services"
 )
 
 // SystemHealthChecker implements services.HealthChecker by probing systemd,
@@ -162,7 +162,7 @@ func (h *SystemHealthChecker) CheckDisk(ctx context.Context, mounts []string) (m
 
 // CheckDeploymentHealth runs deployment-health.sh --json and parses the results.
 func (h *SystemHealthChecker) CheckDeploymentHealth(ctx context.Context) (*services.DeploymentHealth, error) {
-	scriptPath := "/home/ivali/nixos-infrastructure/scripts/deployment-health.sh"
+	scriptPath := "/home/ivali/prague-infrastructure/scripts/deployment-health.sh"
 	out, err := exec.CommandContext(ctx, scriptPath, "--json").CombinedOutput()
 	if err != nil {
 		return nil, fmt.Errorf("deployment-health failed: %w\n%s", err, string(out))

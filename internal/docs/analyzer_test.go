@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/parser"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/parser"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
 )
 
 func TestAnalyzeModule(t *testing.T) {

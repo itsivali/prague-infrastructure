@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/itsivali/nixos-infrastructure/internal/architecture"
+	"github.com/itsivali/prague-infrastructure/internal/architecture"
 )
 
 func main() {

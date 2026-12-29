@@ -1,6 +1,6 @@
 # Ivali NixOS Infrastructure — Complete System Summary
 
-**Repository:** `willisivali/nixos-infrastructure`
+**Repository:** `willisivali/prague-infrastructure`
 **Owner:** Willis Ivali (`ivali`)
 **Primary Host:** `prague`
 **Operating System:** NixOS
@@ -291,7 +291,7 @@ Duplicate ownership is architectural debt and should be detected rather than tol
 The repository is organized around capability domains rather than arbitrary collections of files.
 
 ```text
-nixos-infrastructure/
+prague-infrastructure/
 │
 ├── flake.nix
 ├── configuration.nix

@@ -4,16 +4,16 @@ import (
 	"os"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/config"
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/logger"
-	"github.com/itsivali/nixos-infrastructure/internal/metrics"
-	"github.com/itsivali/nixos-infrastructure/internal/monitor"
-	"github.com/itsivali/nixos-infrastructure/internal/plugin"
-	"github.com/itsivali/nixos-infrastructure/internal/remediation"
-	"github.com/itsivali/nixos-infrastructure/internal/repository"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/config"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/logger"
+	"github.com/itsivali/prague-infrastructure/internal/metrics"
+	"github.com/itsivali/prague-infrastructure/internal/monitor"
+	"github.com/itsivali/prague-infrastructure/internal/plugin"
+	"github.com/itsivali/prague-infrastructure/internal/remediation"
+	"github.com/itsivali/prague-infrastructure/internal/repository"
+	"github.com/itsivali/prague-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 type InitLevel int

@@ -23,7 +23,7 @@ IVALI="$(command -v ivali 2>/dev/null || echo "${REPO_DIR}/result/bin/ivali")"
 
 HOST="${HOST_NAME:-$(hostname)}"
 BRANCH="${GITOPS_BRANCH:-main}"
-GIT_REMOTE="${GITOPS_REPO:-git@gitlab.com:willisivali/nixos-infrastructure.git}"
+GIT_REMOTE="${GITOPS_REPO:-git@gitlab.com:willisivali/prague-infrastructure.git}"
 LOCK_FILE="/run/deploy.lock"
 LOCK_MAX_AGE=1800  # 30 min — if lock is older, assume crash and remove
 

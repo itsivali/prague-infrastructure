@@ -116,7 +116,7 @@ func DefaultPaths() Paths {
 		CurrentSystem: "/run/current-system",
 		SystemProfile: "/nix/var/nix/profiles/system",
 		DeployState:   "/var/lib/deployment/last-deploy.json",
-		Remote:        "git@gitlab.com:willisivali/nixos-infrastructure.git",
+		Remote:        "git@gitlab.com:willisivali/prague-infrastructure.git",
 		Branch:        "main",
 	}
 }

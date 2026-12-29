@@ -18,7 +18,7 @@ set -uo pipefail
 METRICS_FILE="${EXPORTER_METRICS_FILE:-/var/lib/nixos-exporter/metrics.prom}"
 CACHE_FILE="${EXPORTER_CACHE_FILE:-/var/cache/nixos-exporter/metrics}"
 PROFILE_DIR="${EXPORTER_PROFILE_DIR:-/nix/var/nix/profiles}"
-REPO_DIR="${EXPORTER_REPO_DIR:-/home/ivali/nixos-infrastructure}"
+REPO_DIR="${EXPORTER_REPO_DIR:-/home/ivali/prague-infrastructure}"
 HEALTH_RESULTS="${EXPORTER_HEALTH_RESULTS:-/var/lib/deployment-health/last-results.json}"
 PROC_UPTIME="${EXPORTER_PROC_UPTIME:-/proc/uptime}"
 

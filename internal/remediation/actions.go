@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 type ServiceRestartAction struct{}
@@ -86,7 +86,7 @@ func (a *NixOSRebuildAction) Fix(comp *state.ComponentStatus) (*Result, error) {
 	start := time.Now()
 
 	host, _ := os.Hostname()
-	cmd := exec.Command("sudo", "nixos-rebuild", "switch", "--flake", "/home/ivali/nixos-infrastructure#"+host)
+	cmd := exec.Command("sudo", "nixos-rebuild", "switch", "--flake", "/home/ivali/prague-infrastructure#"+host)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		return &Result{

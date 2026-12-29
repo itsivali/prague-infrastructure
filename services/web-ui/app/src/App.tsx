@@ -368,7 +368,7 @@ export default function App() {
         </div>
 
         <footer className="mt-20 border-t border-line pt-8 text-center">
-          <p className="font-display text-lg italic text-muted">ivali · nixos-infrastructure</p>
+          <p className="font-display text-lg italic text-muted">ivali · prague-infrastructure</p>
         </footer>
       </div>
 

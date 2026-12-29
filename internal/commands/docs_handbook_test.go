@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/repository"
-	"github.com/itsivali/nixos-infrastructure/internal/scanner"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/repository"
+	"github.com/itsivali/prague-infrastructure/internal/scanner"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 // Issue #164: the module catalog lives in docs/handbook/ (formerly
