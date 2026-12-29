@@ -1559,6 +1559,7 @@ Lock → HW UUID → NixOS rebuild switch
 | `ivali flow pipeline` | Check CI status | — |
 | `ivali flow pipeline --watch` | Poll CI until terminal | — |
 | `ivali flow merge` | Merge when CI passes | CI must pass |
+| `ivali flow sync` | Rebase the branch onto the source of truth's main; push it again with a lease so its MR follows | Feature branch, clean tree |
 | `ivali flow deploy` | Run rebuild.sh | Full rebuild gates |
 | `ivali flow rollback` | Roll back generation | Confirmation |
 | `ivali flow quick "desc"` | Commit → push → MR (fast) | 7 gates (all but host eval) |
@@ -1566,6 +1567,22 @@ Lock → HW UUID → NixOS rebuild switch
 | `ivali flow status` | Show workflow state | — |
 | `ivali verify` | Full verification | Formatting, flake, arch, security |
 | `ivali doctor` | System health check | Everything + system health |
+
+
+### Types, commit messages and the source of truth (issue #166)
+
+* Types: `feature`, `bugfix`, `module`, `security`, `architecture`, `docs`,
+  `refactor`, `chore`, `test`, `ci`. The branch prefix gives the commit type
+  (`feature` → `feat`, `bugfix` → `fix`, `architecture` → `arch`, the others
+  their own name).
+* A description that already starts with a known commit type (`docs: …`,
+  `feat(api): …`) is used as is; otherwise the type is prefixed.
+* Pulls and `sync` use the source of truth: the `gitlab` remote when it is
+  configured (here `origin` fetches from the GitHub mirror, which lags), and
+  pull fast-forward only.
+* When main moved under an open MR (a conflict, or a rejected push), run
+  `ivali flow sync`: it rebases, and on a conflict aborts, leaves the branch
+  unchanged and names the files.
 
 ## Commit Convention
 
