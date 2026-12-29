@@ -413,6 +413,14 @@ func (m *tuiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.connectFailed(msg.err)
 		return m, nil
 
+	case loggedOutMsg:
+		m.env.Session, m.client.Session = "", ""
+		_ = os.Remove(m.sessionFile)
+		_ = os.Remove(m.cacheFile)
+		m.initUnlockModel()
+		m.showToast("Logged out — sign in again")
+		return m, nil
+
 	case spinnerTickMsg:
 		return m, spinnerTick()
 
