@@ -121,6 +121,18 @@ To do:
   configs run flake check with allow-import-from-derivation false. Two
   service tests called the real systemctl at NixOS's path; they use a fake
   systemctl now (reproduced RED with /run hidden in bubblewrap).
+- Cleanup 2026-12-30 (operator: "full control"): old restic key 60312460
+  removed (only c5eb24ab; 2 snapshots readable); old runner 54002854
+  deleted (its leaked token revoked; 62390297 is the only runner); the
+  leaked identity removed from ~/.config/sops/age/keys.txt (every secrets
+  file decrypts with the new one alone) and its backup deleted; GitLab PAT
+  prague-key self-rotated (expires 2027-12-29; old token 401) into SOPS
+  (new-repo #5); old repositories archived (private, read-only; old mirror
+  disabled); old local checkout deleted. Left for the operator: delete the
+  B2 key prague-restic (Backblaze signed out); save the new age key and the
+  new restic password/B2 key to Bitwarden; revoke Jules and the Telegram
+  bot; the bundles in ~/.local/share/nixos-infrastructure/ still hold the
+  old history (leaked key) — delete them.
 - New Resend key (old one deleted by the operator) and new Bitwarden API key
   and master password in SOPS (entered by the operator).
 - Operator 2026-12-29: keeps the same PIN (exposed; risk accepted); new
