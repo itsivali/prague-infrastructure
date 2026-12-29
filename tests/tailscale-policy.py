@@ -46,18 +46,23 @@ if not pinned:
 # Issue #159: Funnel publishes prague's public status (:10000/status, #157).
 # Only the owner's own devices get the funnel attribute, never everyone.
 # New-repo #8: Funnel moves to the separate node prague-status
-# (tag:public-status), owned by the operator; the operator's own devices keep
-# it only until that node serves the status. The tag must reach nothing.
+# (tag:public-status), owned by the operator; nothing else may use Funnel
+# (prague's own name then has no public DNS). The tag reaches nothing: it
+# appears in ACLs only as a destination, port 10000, for the operator.
 funnel = [a for a in policy.get("nodeAttrs", []) if "funnel" in a.get("attr", [])]
-allowed = [["tag:public-status"], ["itsivali@outlook.com", "tag:public-status"]]
+allowed = [["tag:public-status"]]
 if not funnel:
     fail.append("no nodeAttrs entry granting funnel (prague's public status needs it)")
 elif any(a.get("target") not in allowed for a in funnel):
-    fail.append(f"funnel is granted beyond tag:public-status (and, for now, the owner's devices): {[a.get('target') for a in funnel]}")
+    fail.append(f"funnel is granted beyond tag:public-status: {[a.get('target') for a in funnel]}")
 if policy.get("tagOwners", {}).get("tag:public-status") != ["itsivali@outlook.com"]:
     fail.append("tag:public-status is not owned by itsivali@outlook.com")
-if "tag:public-status" in json.dumps(policy.get("acls", [])):
-    fail.append("tag:public-status appears in an ACL rule; it must reach nothing")
+card = {"action": "accept", "src": ["itsivali@outlook.com"], "dst": ["tag:public-status:10000"]}
+for rule in policy.get("acls", []):
+    if "tag:public-status" in json.dumps(rule) and rule != card:
+        fail.append(f"tag:public-status in an ACL rule other than the status card's: {rule}")
+if card not in policy.get("acls", []):
+    fail.append("no rule letting the operator's devices load the status card (tag:public-status:10000)")
 
 defined = set(policy.get("groups", {}))
 used = set(re.findall(r'"(group:[A-Za-z0-9_-]+)"', json.dumps(policy)))
