@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"os"
 	"os/exec"
 	"slices"
 	"strconv"
@@ -22,6 +23,8 @@ type healthService struct {
 	// resolves a name. Both are replaced in tests.
 	run        func(ctx context.Context, name string, args ...string) ([]byte, error)
 	lookupHost func(ctx context.Context, host string) ([]string, error)
+	// uptime reads the kernel's uptime (/proc/uptime); tests replace it.
+	uptime func() (time.Duration, error)
 }
 
 // criticalServices are the units health reports and drift checks (#142).
@@ -50,6 +53,7 @@ func NewHealthService() *healthService {
 			return exec.CommandContext(ctx, name, args...).CombinedOutput()
 		},
 		lookupHost: net.DefaultResolver.LookupHost,
+		uptime:     procUptime,
 	}
 }
 
@@ -88,6 +92,13 @@ func (h *healthService) Check(ctx context.Context) (*OverallHealth, error) {
 
 	// Check git commit
 	health.GitCommit = h.getCurrentCommit(ctx)
+
+	// Uptime, for the phone app's tile (new-repo #12; it was never set).
+	if h.uptime != nil {
+		if up, err := h.uptime(); err == nil {
+			health.Uptime = formatUptime(up)
+		}
+	}
 
 	// Determine overall status
 	for _, comp := range health.Components {
@@ -259,4 +270,35 @@ func (h *healthService) serviceComponent(ctx context.Context, unit string) (Comp
 func unitDefined(ctx context.Context, run func(context.Context, string, ...string) ([]byte, error), unit string) bool {
 	out, err := run(ctx, "systemctl", "show", "-p", "LoadState", "--value", unit)
 	return err != nil || strings.TrimSpace(string(out)) != "not-found"
+}
+
+// procUptime reads the kernel's uptime.
+func procUptime() (time.Duration, error) {
+	b, err := os.ReadFile("/proc/uptime")
+	if err != nil {
+		return 0, err
+	}
+	f := strings.Fields(string(b))
+	if len(f) == 0 {
+		return 0, fmt.Errorf("empty /proc/uptime")
+	}
+	secs, err := strconv.ParseFloat(f[0], 64)
+	if err != nil {
+		return 0, err
+	}
+	return time.Duration(secs * float64(time.Second)), nil
+}
+
+// formatUptime is the two largest units: "3d 2h", "1h 30m", "4m".
+func formatUptime(d time.Duration) string {
+	m := int(d.Minutes())
+	days, hours, mins := m/(24*60), (m/60)%24, m%60
+	switch {
+	case days > 0:
+		return fmt.Sprintf("%dd %dh", days, hours)
+	case hours > 0:
+		return fmt.Sprintf("%dh %dm", hours, mins)
+	default:
+		return fmt.Sprintf("%dm", mins)
+	}
 }

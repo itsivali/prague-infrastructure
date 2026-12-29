@@ -148,6 +148,12 @@ To do:
   relays) and over the tailnet; prague's own public DNS records should lapse.
   Status URL https://prague-status.codlet-trench.ts.net:10000/status (site,
   CSP, README badge; GitLab project badge to update).
+- New-repo #12: deploy alerts are titled "prague · deployed" (notify.sh
+  severity deployed; ✅ alone stays RECOVERED for recoveries); the health
+  check sets uptime ("3d 2h") for the phone app's tile, which showed "—".
+- Phone note: ntfy and the remote need the iPhone's Tailscale app to use
+  Tailscale DNS; Tailscale still publishes public A records for prague's
+  name (relays), and a phone resolving publicly is refused there.
 - LocalSend (new-repo #11): always running — Restart=always (quitting from
   the tray brings it back in 3 s, no start limit), and ExecStartPre sets its
   flutter.ls_minimize_to_tray preference (closing the window keeps it in the
