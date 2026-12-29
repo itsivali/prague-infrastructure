@@ -88,6 +88,18 @@ in
 
     };
 
+    tokenGeneration = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 2;
+      description = ''
+        Bump with every new runner token. The runner module re-registers
+        only when a runner's name or settings change, not when the token
+        file's content does; the runner is named prague-g<generation>, so a
+        new generation registers with the current token and unregisters the
+        old runner. 2: the token rotated on 2026-12-29 (leaked age key).
+      '';
+    };
+
     tokenFile = lib.mkOption {
 
       type = lib.types.path;
@@ -208,7 +220,8 @@ in
 
       settings.concurrent = cfg.concurrent;
 
-      services.default = {
+      # Named by token generation (see tokenGeneration).
+      services."prague-g${toString cfg.tokenGeneration}" = {
 
         executor = cfg.executor;
 

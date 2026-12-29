@@ -1134,6 +1134,23 @@
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
           else pkgs.runCommand "public-status" { } "touch $out";
 
+        # Runner token rotation (new-repo issue #1). The NixOS runner module
+        # re-registers only when a runner's name or settings change, never
+        # when its token file's content does: after the 2026-12-29 rotation
+        # the runner kept the old registration. The runner is named by
+        # fleet.gitlabRunner.tokenGeneration; bump it with every new token.
+        runner-token-generation =
+          let
+            c = nixosConfigurations.prague.config;
+            gen = c.fleet.gitlabRunner.tokenGeneration;
+            names = builtins.attrNames c.services.gitlab-runner.services;
+          in
+          if names != [ "prague-g${toString gen}" ] then
+            throw "runner-token-generation: runners ${toString names}, want prague-g${toString gen}"
+          else if gen < 2 then
+            throw "runner-token-generation: tokenGeneration ${toString gen}; the 2026-12-29 token is generation 2"
+          else pkgs.runCommand "runner-token-generation" { } "touch $out";
+
         # SOPS recipients (issue #168). The age key whose public half is
         # below was committed in plain text on 2026-06-28 (e94b0d5) and was
         # public until 2026-12-29: no secret may be encrypted to it again,
