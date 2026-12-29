@@ -95,6 +95,8 @@ Done:
   deploy). rdp.yaml removed (unused).
 
 To do:
+- Operator 2026-12-29: keeps the Resend key and the same PIN (both were
+  exposed; risk accepted); new ntfy phone password (new-repo issue #1).
 - Operator: bitwarden_clientid/clientsecret/password into SOPS (command in
   the session); new PIN (store only the hash in api_pin_hash); new ntfy
   phone password (ntfy_ivali_hash, and the phone app); Resend API key
