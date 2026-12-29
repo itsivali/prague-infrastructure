@@ -295,47 +295,21 @@ func implementWanted(flagChanged, flagValue, aiMode bool) bool {
 	return flagValue
 }
 
-// runAITool tries opencode first, then falls back to kilocode, then antigravity.
-// All tools receive the same prompt and run in repoDir.
+// runAITool runs opencode in repoDir with the prompt. The former
+// fallbacks, uninstalled in #146, were removed (#165).
 // Returns the tool name used and any error.
 func runAITool(repoDir, prompt string) (string, error) {
-	// Try opencode first
-	if _, err := exec.LookPath("opencode"); err == nil {
-		cmd := exec.Command("opencode", "run", prompt)
-		cmd.Dir = repoDir
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err == nil {
-			return "opencode", nil
-		}
-		// opencode failed — fall through to kilocode
+	if _, err := exec.LookPath("opencode"); err != nil {
+		return "", fmt.Errorf("opencode is not installed")
 	}
-
-	// Fall back to kilocode
-	if _, err := exec.LookPath("kilo"); err == nil {
-		cmd := exec.Command("kilo", "run", prompt)
-		cmd.Dir = repoDir
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err == nil {
-			return "kilocode", nil
-		}
-		// kilocode failed — fall through to antigravity
+	cmd := exec.Command("opencode", "run", prompt)
+	cmd.Dir = repoDir
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		return "opencode", fmt.Errorf("opencode failed: %w", err)
 	}
-
-	// Fall back to antigravity
-	if _, err := exec.LookPath("agy"); err == nil {
-		cmd := exec.Command("agy", prompt)
-		cmd.Dir = repoDir
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err == nil {
-			return "antigravity", nil
-		}
-		return "antigravity", fmt.Errorf("antigravity failed")
-	}
-
-	return "", fmt.Errorf("no AI tool available (install opencode, kilocode, or antigravity)")
+	return "opencode", nil
 }
 
 // buildImplementPrompt constructs a rich prompt for the AI based on change type.
@@ -679,7 +653,7 @@ func flowStart(a *app.App) *cobra.Command {
 		Short: "Start a new workflow (creates issue + branch + optional AI implementation)",
 		Long: `Guided workflow starter with AI code generation.
 
-Creates a GitLab issue and feature branch. With --implement, the AI (opencode, kilocode, or antigravity)
+Creates a GitLab issue and feature branch. With --implement, opencode
 is called to write the actual code based on the change type and description.
 
 The AI understands the repository architecture and writes:
@@ -931,7 +905,7 @@ Examples:
 
 	var implement bool
 
-	cmd.Flags().BoolVar(&implement, "implement", false, "Call AI (opencode, kilocode, or antigravity) to write the code for this change")
+	cmd.Flags().BoolVar(&implement, "implement", false, "Call opencode to write the code for this change")
 	return cmd
 }
 
@@ -2318,7 +2292,7 @@ func flowRun(a *app.App) *cobra.Command {
 
 Chains every step from issue creation to merge:
   1. Create GitLab issue + feature branch
-  2. AI implementation (opencode, kilocode, or antigravity)
+  2. Implementation by opencode
   3. Validate all gates (nix fmt, go build, go test, etc.)
   4. Stage and commit
   5. Push to GitLab
@@ -2745,7 +2719,7 @@ Examples:
 		},
 	}
 
-	cmd.Flags().BoolVar(&implement, "implement", true, "Call AI (opencode, kilocode, or antigravity) to write the code for this change (default true, use --implement=false to skip)")
+	cmd.Flags().BoolVar(&implement, "implement", true, "Call opencode to write the code for this change (default true, use --implement=false to skip)")
 	return cmd
 }
 

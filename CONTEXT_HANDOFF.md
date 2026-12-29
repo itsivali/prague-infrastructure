@@ -92,7 +92,7 @@ from old commit messages.
   (claude-code, opencode, the `ai` wrapper), developer/openhands.nix,
   `ivali ai`, `ivali flow --ai/--implement` and their aliases. This log's
   dated entries are left as written.
-- Next: MR 2 drops the dead kilo/agy fallbacks in flow.go and ai.go
+- MR 2 (#165, stacked): the dead fallbacks in flow.go (runAITool) and ai.go (routeTask) removed; TestRunAITool_NoKiloOrAgyFallback RED first.
   (test first). Then Phase B, the history move: filter the 11 Codebuff
   commits' "Generated with Codebuff" and "Co-Authored-By: Codebuff" lines
   (git filter-repo, message callback only), push to new GitLab and GitHub
