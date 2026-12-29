@@ -6,7 +6,7 @@
 // answer is shown as offline, never as a stale "healthy". Rendering uses
 // textContent only.
 
-export const STATUS_URL = "https://prague.codlet-trench.ts.net:10000/status";
+export const STATUS_URL = "https://prague-status.codlet-trench.ts.net:10000/status";
 const REPO = "https://github.com/itsivali/prague-infrastructure";
 const REFRESH_MS = 60_000;
 const TIMEOUT_MS = 8_000;

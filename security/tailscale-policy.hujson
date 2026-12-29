@@ -24,6 +24,11 @@
         ],
         "tag:quarantine": [
             "autogroup:admin"
+        ],
+        // prague-status: the Funnel-only node for the public status page
+        // (new-repo #8). No ACL rule names it: it reaches nothing.
+        "tag:public-status": [
+            "itsivali@outlook.com"
         ]
     },
 
@@ -105,7 +110,8 @@
     // may publish; prague serves only GET /status on :10000 (#157).
     "nodeAttrs": [
         {
-            "target": ["itsivali@outlook.com"],
+            // The owner's devices only until prague-status serves the status.
+            "target": ["itsivali@outlook.com", "tag:public-status"],
             "attr": ["funnel"]
         }
     ],

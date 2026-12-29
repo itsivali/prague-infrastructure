@@ -1117,32 +1117,41 @@
         # 443 stays tailnet only.
         public-status =
           let
-            on = (nixosConfigurations.prague.extendModules {
-              modules = [{ ivali.services.webUI.publicStatus.enable = true; }];
-            }).config;
-            env = on.systemd.services.operations-web-ui.environment;
+            c = nixosConfigurations.prague.config;
+            env = c.systemd.services.operations-web-ui.environment;
             sock = "/run/operations-web-ui/public.sock";
-            pub = on.ivali.tailscale.serve.services."public-status" or null;
-            app = on.ivali.tailscale.serve.services."web-ui" or null;
-            unit = on.systemd.services.tailscale-serve-public-status or { };
-            appUnit = on.systemd.services.tailscale-serve-web-ui or { };
+            # New-repo #8: Funnel runs on a separate tailnet node,
+            # prague-status (its own tailscaled), so prague's own name gets
+            # no public DNS and stays tailnet-only on every device.
+            tsSock = "/run/tailscale-status/tailscaled.sock";
+            serves = c.ivali.tailscale.serve.services;
+            pub = serves."public-status-node" or null;
+            app = serves."web-ui" or null;
+            unit = c.systemd.services.tailscale-serve-public-status-node or { };
+            daemon = c.systemd.services.tailscaled-status or { };
+            up = c.systemd.services.tailscale-status-up or { };
+            key = c.sops.secrets.tailscale_status_authkey or null;
+            funnelOnMain = lib.filter (n: serves.${n}.funnel && (serves.${n}.socket or null) != tsSock) (lib.attrNames serves);
             failures =
-              lib.optional ((env.IVALI_API_PUBLIC_SOCKET or "") != sock) "the API does not listen on ${sock}"
-              ++ lib.optional (pub == null) "no public-status Funnel mapping"
-              ++ lib.optional (pub != null && !(pub.funnel && pub.port == 10000 && pub.target == "unix:${sock}"))
-                "public-status is not Funnel on 10000 to ${sock}"
-              ++ lib.optional (app == null || app.funnel) "the control plane is on Funnel"
-              ++ lib.optional (!(lib.hasInfix "tailscale funnel --bg --https=10000 --set-path=/ unix:${sock}" (unit.script or "")))
-                "the Funnel unit does not run `tailscale funnel --bg --https=10000 --set-path=/ <socket>`"
-              ++ lib.optional (lib.hasInfix "--funnel" (unit.script or "")) "the Funnel unit passes --funnel, which tailscale serve rejects"
-              ++ lib.optional (!(lib.hasInfix "tailscale funnel --https=10000 --set-path=/ off" (unit.preStop or "")))
+              lib.optional (!c.ivali.services.webUI.publicStatus.enable) "prague does not publish its public status (publicStatus.enable)"
+              ++ lib.optional ((env.IVALI_API_PUBLIC_SOCKET or "") != sock) "the API does not listen on ${sock}"
+              ++ lib.optional (funnelOnMain != [ ]) "Funnel on prague's own identity: ${toString funnelOnMain}"
+              ++ lib.optional (serves ? "public-status") "the old public-status mapping (prague's own Funnel) is still declared"
+              ++ lib.optional (pub == null) "no public-status-node Funnel mapping"
+              ++ lib.optional (pub != null && !(pub.funnel && pub.port == 10000 && pub.target == "unix:${sock}" && pub.socket == tsSock))
+                "public-status-node is not Funnel on 10000 to ${sock} through ${tsSock}"
+              ++ lib.optional (app == null || app.funnel || (app.socket or null) != null) "the control plane is not on prague's own tailnet identity only"
+              ++ lib.optional (!(lib.hasInfix "tailscale --socket=${tsSock} funnel --bg --https=10000 --set-path=/ unix:${sock}" (unit.script or "")))
+                "the Funnel unit does not run `tailscale --socket=${tsSock} funnel --bg --https=10000 --set-path=/ <socket>`"
+              ++ lib.optional (!(lib.hasInfix "tailscale --socket=${tsSock} funnel --https=10000 --set-path=/ off" (unit.preStop or "")))
                 "the Funnel unit does not turn its mapping off when stopped"
               ++ lib.optional (!(lib.hasInfix "curl -sf --unix-socket ${sock} http://localhost/status" (unit.preStart or "")))
                 "the Funnel unit's health check does not probe the public socket"
-              ++ lib.optional (lib.hasInfix "funnel" (appUnit.script or "")) "the app's Serve unit uses funnel"
-              # Issue #159: the tailnet grants Funnel, so prague publishes it.
-              ++ lib.optional (!(nixosConfigurations.prague.config.ivali.services.webUI.publicStatus.enable))
-                "prague does not publish its public status (publicStatus.enable)";
+              ++ lib.optional (!(lib.hasInfix "--statedir=/var/lib/tailscale-status" (daemon.serviceConfig.ExecStart or "") && lib.hasInfix "--socket=${tsSock}" (daemon.serviceConfig.ExecStart or "") && lib.hasInfix "--tun=userspace-networking" (daemon.serviceConfig.ExecStart or "")))
+                "tailscaled-status does not run its own state, socket and userspace networking"
+              ++ lib.optional (!(lib.hasInfix "--hostname=prague-status" (up.script or "") && lib.hasInfix "--advertise-tags=tag:public-status" (up.script or "") && lib.hasInfix "--auth-key=file:/run/secrets/tailscale_status_authkey" (up.script or "")))
+                "tailscale-status-up does not join as prague-status with tag:public-status and the SOPS auth key"
+              ++ lib.optional (key == null || key.owner != "root" || key.mode != "0400") "tailscale_status_authkey is not a root 0400 secret";
           in
           if failures != [ ] then
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
@@ -1319,7 +1328,8 @@
         project-site =
           let
             c = nixosConfigurations.prague.config;
-            statusURL = "https://${c.networking.hostName}.${c.ivali.tailscale.tailnetDomain}:10000/status";
+            # The Funnel-only node publishes it (new-repo #8).
+            statusURL = "https://${c.ivali.services.webUI.publicStatus.nodeName}.${c.ivali.tailscale.tailnetDomain}:10000/status";
           in
           pkgs.runCommand "project-site" { nativeBuildInputs = [ pkgs.nodejs pkgs.yq-go ]; } ''
             node ${./tests/project-site.mjs} ${./site} ${statusURL}

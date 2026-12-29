@@ -133,6 +133,22 @@ To do:
   new restic password/B2 key to Bitwarden; revoke Jules and the Telegram
   bot; the bundles in ~/.local/share/nixos-infrastructure/ still hold the
   old history (leaked key) — delete them.
+- prague-status (new-repo #8, 2026-12-30): Funnel had given prague's own
+  name public DNS, so devices that resolved it publicly (the iPhone) reached
+  the Funnel relays and were refused on 443/8443 ("handleIngress ...
+  unconfigured"). Now a second tailscaled (tailscaled-status: own state,
+  socket /run/tailscale-status/tailscaled.sock, userspace networking) joins
+  once as prague-status with a one-time tag:public-status auth key
+  (tailscale_status_authkey) and Funnels only GET /status; prague's own
+  identity has no Funnel (check public-status). Policy: tagOwners
+  tag:public-status (operator); funnel nodeAttr for the owner's devices AND
+  the tag during the transition — next: drop the owner from the target once
+  prague-status serves (tests/tailscale-policy.py then allows only the tag).
+  Status URL https://prague-status.codlet-trench.ts.net:10000/status (site,
+  CSP, README badge; GitLab project badge to update).
+- ntfy (new-repo #7): ivali may use any topic (auth-access ivali:*:rw);
+  anonymous denied. The web app's "ivali not authorized" was a 403 for a
+  topic other than prague.
 - New Resend key (old one deleted by the operator) and new Bitwarden API key
   and master password in SOPS (entered by the operator).
 - Operator 2026-12-29: keeps the same PIN (exposed; risk accepted); new

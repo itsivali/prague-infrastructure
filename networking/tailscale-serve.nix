@@ -43,6 +43,9 @@ let
       # Funnel is its own command (issue #157): tailscale serve has no
       # --funnel flag, and `tailscale funnel` takes the same arguments.
       verb = if serviceCfg.funnel then "funnel" else "serve";
+      # Which tailscaled: this host's own (default) or another identity's
+      # socket, e.g. the Funnel-only prague-status node (new-repo #8).
+      ts = "tailscale" + lib.optionalString (serviceCfg.socket != null) " --socket=${serviceCfg.socket}";
       serveArgs = lib.concatStringsSep " " ([
         "--bg"
         "--https=${toString serviceCfg.port}"
@@ -92,7 +95,7 @@ let
           # Wait for tailscaled to be ready (max 30s)
           echo "[tailscale-serve-${name}] Waiting for tailscaled..."
           for i in $(seq 1 30); do
-            if tailscale status >/dev/null 2>&1; then
+            if ${ts} status >/dev/null 2>&1; then
               echo "[tailscale-serve-${name}] tailscaled is ready"
               break
             fi
@@ -125,18 +128,18 @@ let
         script = ''
           # Remove existing serve config for this path (idempotent)
           echo "[tailscale-serve-${name}] Removing existing serve config for ${serviceCfg.path}..."
-          tailscale ${verb} --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
+          ${ts} ${verb} --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
 
           # Configure Tailscale Serve
           echo "[tailscale-serve-${name}] Configuring ${verb}: ${serviceCfg.path} -> ${targetUrl}"
-          tailscale ${verb} ${serveArgs} --set-path=${serviceCfg.path} ${targetUrl}
+          ${ts} ${verb} ${serveArgs} --set-path=${serviceCfg.path} ${targetUrl}
 
           echo "[tailscale-serve-${name}] Tailscale Serve configured successfully"
         '';
 
         preStop = ''
           echo "[tailscale-serve-${name}] Removing serve config for ${serviceCfg.path}..."
-          tailscale ${verb} --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
+          ${ts} ${verb} --https=${toString serviceCfg.port} --set-path=${serviceCfg.path} off 2>/dev/null || true
           echo "[tailscale-serve-${name}] Serve config removed"
         '';
       };
@@ -220,6 +223,17 @@ in
             description = ''
               Additional systemd services to depend on.
               The tailscaled.service is always included.
+            '';
+          };
+
+          socket = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "/run/tailscale-status/tailscaled.sock";
+            description = ''
+              The tailscaled socket to configure: null for this host's own
+              identity, or another tailscaled's socket (a separate tailnet
+              node on this host, such as the Funnel-only prague-status).
             '';
           };
 
