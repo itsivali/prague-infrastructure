@@ -1,10 +1,8 @@
 # Ivali NixOS Infrastructure
 
-[![CI](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml)
-[![Go Lint](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-lint\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ago-lint)
-[![Go Tests](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-test\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ago-test)
-[![Shell Lint](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=shellcheck\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ashellcheck)
-[![Security Scan](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-security\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ago-security)
+[![GitLab pipeline](https://gitlab.com/willisivali/prague-infrastructure/badges/main/pipeline.svg)](https://gitlab.com/willisivali/prague-infrastructure/-/pipelines)
+[![GitHub CI](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml)
+[![Pages](https://github.com/itsivali/prague-infrastructure/actions/workflows/pages.yml/badge.svg)](https://github.com/itsivali/prague-infrastructure/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![NixOS 26.11](https://img.shields.io/badge/NixOS-26.11-blue.svg)](https://nixos.org)
 [![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)

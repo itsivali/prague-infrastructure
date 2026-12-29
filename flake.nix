@@ -1161,6 +1161,24 @@
             throw "runner-token-generation: tokenGeneration ${toString gen}; the 2026-12-29 token is generation 2"
           else pkgs.runCommand "runner-token-generation" { } "touch $out";
 
+        # README badges (new-repo issue #3): the source of truth's pipeline
+        # (GitLab), the GitHub mirror's CI and Pages; no per-job GitHub badges
+        # (`?job=` is not supported: they showed the whole workflow).
+        readme-badges =
+          let
+            readme = builtins.readFile ./README.md;
+            want = [
+              "https://gitlab.com/willisivali/prague-infrastructure/badges/main/pipeline.svg"
+              "https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg"
+              "https://github.com/itsivali/prague-infrastructure/actions/workflows/pages.yml/badge.svg"
+            ];
+            failures = lib.concatMap (u: lib.optional (!(lib.hasInfix u readme)) "README lacks the badge ${u}") want
+              ++ lib.optional (lib.hasInfix "badge.svg?job=" readme) "README has per-job GitHub badges (unsupported)";
+          in
+          if failures != [ ] then
+            throw "readme-badges: ${builtins.concatStringsSep "; " failures}"
+          else pkgs.runCommand "readme-badges" { } "touch $out";
+
         # SOPS recipients (issue #168). The age key whose public half is
         # below was committed in plain text on 2026-06-28 (e94b0d5) and was
         # public until 2026-12-29: no secret may be encrypted to it again,
