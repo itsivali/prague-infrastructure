@@ -255,6 +255,28 @@ gitops_ensure_remote() { # gitops_ensure_remote <repo-dir> <url>
   log "origin set to ${url} (was a different URL)"
 }
 
+# gitops_switch_failed <previous-toplevel> <running-toplevel> <commit>
+# A failed switch always ends in a rollback (new-repo issue #2):
+# switch-to-configuration can switch the running system and then fail (a
+# unit did not start, exit 4). When the running system changed, return to
+# the exact previous one through rollback.sh, the single rollback authority;
+# when it did not, there is nothing to undo. Either way the deploy failed.
+gitops_switch_failed() {
+  local previous="$1" running="$2" commit="$3" short="${3:0:7}"
+  write_deploy_state "failed" "$commit" "switch activation failed"
+  if [[ "$running" == "$previous" ]]; then
+    notify "❌ Activation failed on ${HOST} (${short}); the running system is unchanged"
+    return 0
+  fi
+  notify "🚨 Activation failed on ${HOST} (${short}) after switching — rolling back"
+  notify_desktop "GitOps deploy failed" "${HOST} → ${short}: activation failed, rolling back" critical dialog-error
+  if ! ROLLBACK_TARGET="$previous" ROLLBACK_COMMIT="$commit" \
+    "${GITOPS_ROLLBACK_SCRIPT:-$(dirname "${BASH_SOURCE[0]}")/rollback.sh}"; then
+    notify "🚨 Rollback FAILED on ${HOST} after a failed activation — manual recovery needed (docs/DESKTOP.md Recovery)"
+    return 1
+  fi
+}
+
 ###########################################################################
 # Sourcing guard — when this file is sourced (by the gitops-deploy-decision
 # test) the helper functions above are defined but the reconciler body below
@@ -561,8 +583,7 @@ PREVIOUS_TOPLEVEL="$(readlink -f /run/current-system)"
 
 step "Activate (gitops-activate switch)"
 if ! gitops_request_activation "$NEW_TOPLEVEL" switch "$REMOTE"; then
-  notify "❌ Activation failed on ${HOST} (${SHORT_SHA})"
-  write_deploy_state "failed" "$REMOTE" "switch activation failed"
+  gitops_switch_failed "$PREVIOUS_TOPLEVEL" "$(readlink -f /run/current-system)" "$REMOTE" || true
   step_fail
   exit 1
 fi
