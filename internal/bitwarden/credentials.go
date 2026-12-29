@@ -153,6 +153,8 @@ func hintFor(err error) string {
 	switch {
 	case strings.Contains(m, "invalid_client") || strings.Contains(m, "api key sign-in") || strings.Contains(m, "client_id"):
 		return "The stored API key was refused. Create a new one (web vault → Settings → Security → Keys → API key) and update secrets/bitwarden.yaml."
+	case strings.Contains(m, "decryption operation failed"):
+		return "The vault on this machine is still sealed with an older master password (it was changed elsewhere). Press [L] to log out, then [S] to sign in with the stored credentials."
 	case strings.Contains(m, "incorrect") || strings.Contains(m, "invalid master password"):
 		return "The master password was refused. If you changed it, update bitwarden_password in secrets/bitwarden.yaml."
 	case strings.Contains(m, "timeout") || strings.Contains(m, "network") || strings.Contains(m, "fetch failed"):

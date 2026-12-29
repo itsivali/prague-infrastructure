@@ -30,6 +30,7 @@ const (
 	actionStored connectAction = iota
 	actionEmail
 	actionType
+	actionLogout
 	actionQuit
 )
 
@@ -60,6 +61,9 @@ type unlockModel struct {
 
 type spinnerTickMsg struct{}
 
+// loggedOutMsg: the CLI logged out; the screen offers signing in again.
+type loggedOutMsg struct{}
+
 var spinnerFrames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
 
 func spinnerTick() tea.Cmd {
@@ -87,6 +91,7 @@ func (m *tuiModel) initUnlockModel() {
 			u.options = append(u.options, connectOption{actionStored, "S", "Unlock with stored password", "the master password from SOPS"})
 		}
 		u.options = append(u.options, connectOption{actionType, "P", "Type master password", ""})
+		u.options = append(u.options, connectOption{actionLogout, "L", "Log out", "then sign in again, e.g. after the master password changed"})
 	}
 	u.options = append(u.options, connectOption{actionQuit, "Q", "Quit", ""})
 	m.unlock = u
@@ -155,6 +160,14 @@ func (m *tuiModel) choose(a connectAction) (tea.Model, tea.Cmd) {
 				return unlockErrMsg{err: err}
 			}
 			return unlockSuccessMsg{session: s}
+		}
+	case actionLogout:
+		u.phase, u.working = phaseWorking, "Logging out…"
+		return m, func() tea.Msg {
+			if err := m.client.Logout(); err != nil {
+				return unlockErrMsg{err: err}
+			}
+			return loggedOutMsg{}
 		}
 	case actionEmail, actionType:
 		u.phase = phaseForm

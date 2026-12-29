@@ -37,6 +37,7 @@ case "$1" in
     exit ` + string(rune('0'+loginExit)) + ` ;;
   unlock) printf 'SESSION-TOKEN' ;;
   list) printf '[]' ;;
+  logout) printf 'You have logged out.' ;;
 esac
 `
 	bw = filepath.Join(dir, "bw")
@@ -240,5 +241,35 @@ func TestConnect_ErrorsComeWithAHint(t *testing.T) {
 	}
 	if v := m.View(); !strings.Contains(v, "incorrect") {
 		t.Errorf("error not shown:\n%s", v)
+	}
+}
+
+// New-repo issue #6: after the master password changed on another device,
+// the CLI's local vault key was still sealed with the old password, so
+// every unlock failed with "The decryption operation failed" and no hint.
+// The fix is to log out and sign in again; the screen says so and offers it.
+func TestHint_StaleVaultAfterPasswordChange(t *testing.T) {
+	err := errors.New("unlock: ERROR bitwarden_crypto::keys::master_key: error=The decryption operation failed")
+	h := hintFor(err)
+	if !strings.Contains(h, "master password") || !strings.Contains(h, "[L]") {
+		t.Errorf("hint %q does not explain the changed password or offer [L]", h)
+	}
+}
+
+func TestConnect_LockedOffersLogOut(t *testing.T) {
+	m, log := connectModel(t, "locked")
+	if !strings.Contains(m.View(), "Log out") {
+		t.Fatalf("locked screen offers no log out:\n%s", m.View())
+	}
+	_, cmd := m.Update(key("L"))
+	if cmd == nil || m.unlock.phase != phaseWorking {
+		t.Fatalf("L did not start a log out; phase %v", m.unlock.phase)
+	}
+	msg := cmd()
+	if _, ok := msg.(loggedOutMsg); !ok {
+		t.Fatalf("got %#v, want loggedOutMsg", msg)
+	}
+	if !strings.Contains(strings.Join(calls(t, log), "\n"), "logout") {
+		t.Error("bw logout was not run")
 	}
 }
