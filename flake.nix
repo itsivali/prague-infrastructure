@@ -359,6 +359,16 @@
               touch $out
             '';
 
+        # A failed switch always ends in a rollback when it changed the
+        # running system (new-repo issue #2; generation 63, 2026-12-29).
+        gitops-switch-failed =
+          pkgs.runCommand "gitops-switch-failed"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.jq pkgs.gnugrep ]; }
+            ''
+              bash ${./tests/gitops-switch-failed.sh} ${./scripts}/gitops-reconcile.sh
+              touch $out
+            '';
+
         # Alert email goes through Resend SMTP (services/msmtp) to
         # fleet.notifications.email. Resend only accepts its verified sender
         # in From, so msmtp rewrites the header. The API key is a SOPS

@@ -99,7 +99,9 @@ To do:
   rotated values in use (api_token verified by fingerprint). Generation 63
   (a870125) had failed activation: the API's repoPath existed but was
   Syncthing's empty folder; the reconciler did not roll back an activation
-  failure (to fix). The runner kept its old registration: the NixOS module
+  failure (fixed in new-repo #2: gitops_switch_failed rolls back whenever
+  the running system changed; check gitops-switch-failed). The runner kept
+  its old registration: the NixOS module
   re-registers only on a name/settings change, so the runner is now named
   prague-g<tokenGeneration> (2; check runner-token-generation).
 - New Resend key (old one deleted by the operator) and new Bitwarden API key
