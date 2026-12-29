@@ -832,9 +832,9 @@ Observe
 Rollback if necessary
 ```
 
-AI agents must not bypass this workflow.
+Contributors must not bypass this workflow.
 
-No migration component may be accepted merely because an AI agent reports that it works.
+No migration component may be accepted merely because a contributor reports that it works.
 
 Evidence must come from actual repository checks, tests, evaluation, builds, runtime verification, or CI.
 

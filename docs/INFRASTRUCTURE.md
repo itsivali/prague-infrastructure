@@ -90,7 +90,7 @@ The system therefore aims to avoid:
 * untested changes
 * opaque deployment mechanisms
 * single points of failure where practical
-* AI-generated changes that bypass engineering controls
+* changes that bypass engineering controls
 
 ---
 
@@ -1116,7 +1116,7 @@ OBSERVE
 REPORT
 ```
 
-AI agents must operate inside this lifecycle.
+Contributors must operate inside this lifecycle.
 
 They must not bypass repository governance.
 
@@ -1990,9 +1990,9 @@ Every infrastructure change follows a controlled lifecycle.
 
 ---
 
-## 25.1 AI Engineering Rules
+## 25.1 Engineering Rules
 
-AI agents operating on this infrastructure must:
+Contributors operating on this infrastructure must:
 
 * read repository guidance first
 * understand architecture before editing
@@ -2009,7 +2009,7 @@ AI agents operating on this infrastructure must:
 * use the Ivali Flow for Git lifecycle
 * document meaningful architectural changes
 
-AI is treated as an engineering participant, not as an unrestricted code generator.
+Every contributor is treated as an engineering participant, not as an unrestricted code generator.
 
 ---
 

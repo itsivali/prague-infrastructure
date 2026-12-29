@@ -1,6 +1,6 @@
-# AGENTS.md
+# ENGINEERING_CONTRACT.md
 
-# The Complete AI Engineering Contract
+# The Complete Engineering Contract
 
 > **Repository:** `nixos-infrastructure`
 > **Owner:** Willis Ivali
@@ -10,34 +10,19 @@
 > **Engineering Model:** TDD + Domain-Oriented Architecture + NixOS + GitOps
 > **Git Workflow:** `ivali flow`
 > **Repository State:** Production infrastructure
-> **Authority:** Mandatory for every AI agent working in this repository
+> **Authority:** Mandatory for every contributor working in this repository
 
 ---
 
 # 1. Purpose
 
-This document is the **operating contract for every AI agent** working on this repository.
+This document is the **operating contract for every contributor** working on this repository, whether a person or an automated tool.
 
-It applies to all automated coding systems, including but not limited to:
-
-* OpenCode
-* KiloCode
-* Antigravity
-* Claude Code
-* OpenAI Codex
-* GitHub Copilot
-* Google Jules
-* Cursor
-* Windsurf
-* Aider
-* Continue
-* future autonomous coding agents
-
-The specific AI tool does not matter.
+Who or what makes the change does not matter.
 
 **The repository rules remain the same.**
 
-AI agents are expected to operate as senior software engineers, not code generators.
+Contributors are expected to operate as senior software engineers, not code generators.
 
 The objective is not merely to produce code that compiles.
 
@@ -80,7 +65,7 @@ Convenience never overrides security, correctness, architecture, or data integri
 
 # 3. Repository Authority
 
-AI agents must not rely on assumptions from previous conversations, model memory, stale prompts, or undocumented context.
+Contributors must not rely on assumptions from previous conversations, memory, stale prompts, or undocumented context.
 
 **The repository itself is authoritative.**
 
@@ -107,7 +92,7 @@ General repository documentation
         ↓
 CONTEXT_HANDOFF.md
         ↓
-Previous AI assumptions / conversation history
+Previous assumptions / conversation history
 ```
 
 If documentation and implementation disagree:
@@ -123,11 +108,11 @@ If documentation and implementation disagree:
 
 ---
 
-# 4. MANDATORY AI SESSION BOOTSTRAP
+# 4. MANDATORY SESSION BOOTSTRAP
 
-Every meaningful AI task begins with a repository bootstrap.
+Every meaningful task begins with a repository bootstrap.
 
-An agent must **read the repository before planning implementation**.
+A contributor must **read the repository before planning implementation**.
 
 The first meaningful phase is:
 
@@ -141,7 +126,7 @@ IMPLEMENT
 VERIFY
 ```
 
-An agent must not immediately edit files merely because the user supplied an implementation request.
+A contributor must not immediately edit files merely because the user supplied an implementation request.
 
 Before producing an implementation plan, determine:
 
@@ -163,13 +148,13 @@ Before producing an implementation plan, determine:
 
 ## 5.1 Every New Task Begins in Plan Mode
 
-For every non-trivial task, the AI agent must begin in **Plan Mode**.
+For every non-trivial task, the contributor must begin in **Plan Mode**.
 
 Plan Mode is a reasoning and repository-understanding phase.
 
 It is not implementation.
 
-The agent must first:
+The contributor must first:
 
 ```text
 Understand
@@ -201,9 +186,9 @@ No production implementation should begin before this planning phase is complete
 
 # 6. Mandatory Document Reference Protocol
 
-## 6.1 `AGENTS.md` Is Always Required
+## 6.1 `ENGINEERING_CONTRACT.md` Is Always Required
 
-**Every AI task must reference `AGENTS.md`.**
+**Every task must reference `ENGINEERING_CONTRACT.md`.**
 
 This is true even for:
 
@@ -219,13 +204,13 @@ This is true even for:
 * security changes
 * deployment changes
 
-The agent must treat this document as the primary AI operating contract.
+The contributor must treat this document as the primary operating contract.
 
 ---
 
-## 6.2 Agents Must Determine Which Other Documents Apply
+## 6.2 Contributors Must Determine Which Other Documents Apply
 
-After reading `AGENTS.md`, the agent must identify the additional repository documents relevant to the task.
+After reading `ENGINEERING_CONTRACT.md`, the contributor must identify the additional repository documents relevant to the task.
 
 At minimum, inspect the appropriate documents from:
 
@@ -255,7 +240,7 @@ and any other domain-specific documentation discovered in the repository.
 
 # 7. Document Selection Is Task-Driven
 
-Agents must not blindly read every document for every trivial change.
+Contributors must not blindly read every document for every trivial change.
 
 Instead, determine the **document dependency set** for the task.
 
@@ -264,7 +249,7 @@ Instead, determine the **document dependency set** for the task.
 Required context will normally include:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 ARCHITECTURE.md
 ARCHITECTURE_AUDIT.md
@@ -281,7 +266,7 @@ CONTEXT_HANDOFF.md
 Normally include:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 STABILIZATION.md
 STABILIZATION-MATRIX.md
@@ -295,7 +280,7 @@ CONTEXT_HANDOFF.md
 Normally include:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 ARCHITECTURE.md
 ARCHITECTURE_AUDIT.md
@@ -311,7 +296,7 @@ CONTEXT_HANDOFF.md
 Normally include:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 ARCHITECTURE.md
 MIGRATION-READINESS.md
@@ -328,7 +313,7 @@ plus the relevant desktop modules and tests.
 Normally include:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 ARCHITECTURE.md
 STABILIZATION.md
@@ -353,8 +338,8 @@ Example:
 DOCUMENT MAP
 
 Mandatory:
-- AGENTS.md
-  Purpose: AI operating contract and engineering rules.
+- ENGINEERING_CONTRACT.md
+  Purpose: operating contract and engineering rules.
 
 Applicable:
 - ARCHITECTURE.md
@@ -418,7 +403,7 @@ Where useful, reference concrete:
 
 # 10. Planning Must Resolve Documentation Conflicts
 
-If multiple documents appear to disagree, the agent must explicitly identify the conflict.
+If multiple documents appear to disagree, the contributor must explicitly identify the conflict.
 
 Example:
 
@@ -462,7 +447,7 @@ CI / Deployment
 
 If multiple sources of truth exist, treat this as a potential architecture or maintainability issue.
 
-The agent should determine whether the task requires:
+The contributor should determine whether the task requires:
 
 * implementation change
 * documentation correction
@@ -494,9 +479,9 @@ Never destroy existing user work.
 
 ## 13.1 `ivali flow` Is the Only Git Workflow
 
-**Every AI-driven change MUST use `ivali flow`.**
+**Every change MUST use `ivali flow`.**
 
-No AI agent may bypass it.
+No contributor may bypass it.
 
 This applies to:
 
@@ -542,7 +527,7 @@ GitOps Reconciliation
 
 # 14. Forbidden Direct Git Operations
 
-AI agents MUST NOT use direct Git lifecycle commands to bypass `ivali flow`.
+Contributors MUST NOT use direct Git lifecycle commands to bypass `ivali flow`.
 
 Do not directly perform:
 
@@ -618,21 +603,13 @@ All commits must use:
 Willis Ivali <itsivali@outlook.com>
 ```
 
-AI agents must not add AI branding such as:
-
-```text
-Co-authored-by: AI
-Generated by AI
-Created by ChatGPT
-Created by Claude
-Created by OpenCode
-```
+Commits must not carry tool branding, such as "generated with" lines or co-author trailers naming a tool.
 
 ---
 
 # 17. Golden Rule: Understand Before Changing
 
-An AI agent must understand the affected repository surface before modifying it.
+A contributor must understand the affected repository surface before modifying it.
 
 Determine:
 
@@ -751,7 +728,7 @@ Do not fix first and test afterward unless explicitly justified.
 
 # 21. Never Weaken Tests
 
-AI agents must never:
+Contributors must never:
 
 * remove assertions
 * weaken expected values
@@ -839,7 +816,7 @@ Do not claim a gate passed unless it was actually executed and observed.
 
 # 24. Definition of Evidence
 
-AI agents must distinguish:
+Contributors must distinguish:
 
 ```text
 PLANNED
@@ -1064,7 +1041,7 @@ Important services should provide appropriate:
 
 Observability must describe actual runtime behavior.
 
-For observability changes, agents must consult the repository's observability documentation and current architecture before changing collectors, exporters, dashboards, alerting, retention, or notification paths.
+For observability changes, contributors must consult the repository's observability documentation and current architecture before changing collectors, exporters, dashboards, alerting, retention, or notification paths.
 
 The observability stack is a consumer of service behavior, not an excuse to create duplicate service ownership.
 
@@ -1145,7 +1122,7 @@ Important repository documents include:
 
 ```text
 README.md
-AGENTS.md
+ENGINEERING_CONTRACT.md
 ENGINEERING.md
 CONTRIBUTING.md
 ARCHITECTURE.md
@@ -1161,7 +1138,7 @@ CONTEXT_HANDOFF.md
 
 Not every task requires modifying all of them.
 
-The agent must determine which documents are affected by the change.
+The contributor must determine which documents are affected by the change.
 
 ---
 
@@ -1214,9 +1191,9 @@ The objective is to prevent documentation drift.
 
 # 39. Context Handoff
 
-AI sessions are replaceable.
+Working sessions are replaceable.
 
-The repository must not depend on hidden model context.
+The repository must not depend on hidden context.
 
 Incomplete work must be recorded in:
 
@@ -1243,18 +1220,18 @@ Relevant documents
 
 The **Relevant Documents** section is important.
 
-It should identify the documents the next agent must read before continuing.
+It should identify the documents the next contributor must read before continuing.
 
 ---
 
 # 40. No Hidden Context
 
-A future AI agent must be able to continue using:
+A future contributor must be able to continue using:
 
 ```text
 Repository
 +
-AGENTS.md
+ENGINEERING_CONTRACT.md
 +
 Applicable engineering documentation
 +
@@ -1265,8 +1242,8 @@ CONTEXT_HANDOFF.md
 
 without depending on:
 
-* previous chat messages
-* hidden model memory
+* previous conversations
+* hidden memory
 * undocumented assumptions
 * private reasoning
 * unrecorded decisions
@@ -1327,7 +1304,7 @@ Do not perform a local patch when the task explicitly requires architectural cor
 
 # 42. Feature Completeness
 
-The agent owns the complete affected workflow.
+The contributor owns the complete affected workflow.
 
 For example:
 
@@ -1413,7 +1390,7 @@ A task is complete only when all applicable conditions are satisfied.
 
 ## Planning
 
-* [ ] `AGENTS.md` was consulted.
+* [ ] `ENGINEERING_CONTRACT.md` was consulted.
 * [ ] Applicable repository documents were identified.
 * [ ] A Document Map was created for meaningful work.
 * [ ] Repository state was inspected.
@@ -1492,22 +1469,22 @@ A task is complete only when all applicable conditions are satisfied.
 * [ ] Migration documentation updated if necessary.
 * [ ] Observability documentation updated if necessary.
 * [ ] `CONTEXT_HANDOFF.md` updated when required.
-* [ ] Next-agent relevant documents identified where work remains incomplete.
+* [ ] Next-contributor relevant documents identified where work remains incomplete.
 
 ## Git
 
 * [ ] Work went through `ivali flow`.
 * [ ] Commit uses correct authorship.
-* [ ] No AI branding exists in commit metadata.
+* [ ] No tool branding exists in commit metadata.
 * [ ] CI passed.
 * [ ] MR reconciled according to `ivali flow`.
 * [ ] No unreviewed production changes remain.
 
 ---
 
-# 45. What an AI Agent Must Never Do
+# 45. What a Contributor Must Never Do
 
-An AI agent must never:
+A contributor must never:
 
 ```text
 Implement before understanding the repository.
@@ -1518,7 +1495,7 @@ Implement before planning a non-trivial task.
 ```
 
 ```text
-Ignore AGENTS.md.
+Ignore ENGINEERING_CONTRACT.md.
 ```
 
 ```text
@@ -1526,7 +1503,7 @@ Ignore applicable repository documentation.
 ```
 
 ```text
-Assume previous AI conversation context is authoritative.
+Assume previous conversation context is authoritative.
 ```
 
 ```text
@@ -1603,16 +1580,16 @@ Declare a task complete merely because the original prompt appears satisfied.
 
 ---
 
-# 46. What an AI Agent Must Always Do
+# 46. What a Contributor Must Always Do
 
-An AI agent must:
+A contributor must:
 
 ```text
 Read before changing.
 ```
 
 ```text
-Reference AGENTS.md.
+Reference ENGINEERING_CONTRACT.md.
 ```
 
 ```text
@@ -1685,9 +1662,9 @@ Leave a clean handoff when work cannot be completed.
 
 ---
 
-# 47. Final AI Operating Contract
+# 47. Final Operating Contract
 
-Every AI agent working on this repository operates under the following contract:
+Every contributor working on this repository operates under the following contract:
 
 > **You are not here merely to generate code.**
 >
@@ -1695,7 +1672,7 @@ Every AI agent working on this repository operates under the following contract:
 >
 > **Read the repository before changing it.**
 >
-> **Read `AGENTS.md` before planning.**
+> **Read `ENGINEERING_CONTRACT.md` before planning.**
 >
 > **Identify and reference every repository document relevant to the task.**
 >
@@ -1737,12 +1714,12 @@ Every AI agent working on this repository operates under the following contract:
 >
 > Leave the repository in a better, more understandable, and more reproducible state than you found it.
 
-The canonical AI lifecycle is:
+The canonical lifecycle is:
 
 ```text
 ┌──────────────────────┐
 │      BOOTSTRAP       │
-│ Read AGENTS.md       │
+│ Read ENGINEERING_CONTRACT.md       │
 │ Inspect repository   │
 └──────────┬───────────┘
            ↓
@@ -1836,7 +1813,7 @@ The canonical AI lifecycle is:
 ## The Non-Negotiable Rule
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
    +
 Applicable Repository Documents
    +
@@ -1851,9 +1828,9 @@ CI Evidence
 Runtime Evidence
 ```
 
-form the AI agent's working context.
+form the contributor's working context.
 
-**No AI agent may treat the current chat, model memory, or a user-provided task description as a substitute for repository context.**
+**No contributor may treat the current conversation, memory, or a user-provided task description as a substitute for repository context.**
 
 **Every task starts with understanding. Every meaningful task starts in Plan Mode. Every plan references the documents that govern it. Every implementation is test-first. Every result is verified with evidence. Every change follows `ivali flow`.**
 

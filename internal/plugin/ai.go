@@ -38,8 +38,7 @@ func (p *AIPlugin) Status() *state.ComponentStatus {
 	}
 	meta["openhands_available"] = fmtBool(OpenHandsAvailable)
 
-	meta["opencode_dir"] = fmtBool(fileExists(".opencode"))
-	meta["opencode_knowledge"] = fmtBool(fileExists("opencode/README.md"))
+	meta["handbook"] = fmtBool(fileExists("docs/handbook/README.md"))
 
 	stateVal := state.StateHealthy
 	var messages []string
@@ -55,7 +54,7 @@ func (p *AIPlugin) Status() *state.ComponentStatus {
 		messages = append(messages, "OpenHands available")
 	}
 
-	if fileExists("opencode/README.md") {
+	if fileExists("docs/handbook/README.md") {
 		messages = append(messages, "Knowledge base available")
 	}
 
@@ -65,8 +64,7 @@ func (p *AIPlugin) Status() *state.ComponentStatus {
 		Message: strings.Join(messages, "; "),
 		Metadata: map[string]string{
 			"openhands_available": fmtBool(OpenHandsAvailable),
-			"opencode_configured": fmtBool(fileExists(".opencode")),
-			"knowledge_base":      fmtBool(fileExists("opencode/README.md")),
+			"knowledge_base":      fmtBool(fileExists("docs/handbook/README.md")),
 		},
 	}
 }

@@ -1048,7 +1048,7 @@ These documents intentionally have different responsibilities:
 
 | Document                         | Responsibility                            |
 | -------------------------------- | ----------------------------------------- |
-| `AGENTS.md`                      | AI operating contract                     |
+| `ENGINEERING_CONTRACT.md`                      | operating contract                     |
 | `ENGINEERING.md`                 | Engineering standards                     |
 | `ARCHITECTURE.md`                | **Target architecture**                   |
 | `ARCHITECTURE_AUDIT.md`          | **Current architectural conformance**     |

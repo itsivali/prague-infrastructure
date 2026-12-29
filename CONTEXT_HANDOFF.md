@@ -66,7 +66,40 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #163): shells showed UTC
+## In progress — this branch (issue #164): AI tool configuration and wording removed
+
+`docs/remove-ai-tool-configuration-and-wording-opencode-`
+
+Operator request 2026-12-29: remove the Codebuff contributor, rename the
+repository and move the history; remove AI mentions, the Kilo and OpenCode
+folders. Choices: new repository with cleaned history
+(`prague-infrastructure`, old one archived); scope "repo text and config
+only" (Claude Code stays installed); only attribution lines are stripped
+from old commit messages.
+
+- Removed: .opencode/ (plans, skills; untracked node_modules deleted),
+  .kilo/, kilo.jsonc, opencode.json, GEMINI.md, SKILLS.md, package.json
+  (@kilocode/cli only), home/environment/ai-cleanup.nix (agy cleanup, done).
+- opencode/ (8 operator docs) → docs/handbook/; `ivali docs --codex` →
+  `--handbook` writing docs/handbook/modules.md (creates the folder; test
+  TestWriteHandbookModules RED first); `ivali ai` and the ai plugin look
+  for docs/handbook/README.md, no longer .opencode.
+- AGENTS.md → ENGINEERING_CONTRACT.md, addressed to every contributor (no
+  tool list, no AI wording; the rules unchanged). AI wording neutralised in
+  ARCHITECTURE*.md, ENGINEERING.md, IVALI_FLOW.md, MODULES.md, SUMMARY.md,
+  README.md, CONTRIBUTING.md, docs/; DOCS.md regenerated.
+- Kept on purpose (installed tools the operator keeps): packages/cli/ai
+  (claude-code, opencode, the `ai` wrapper), developer/openhands.nix,
+  `ivali ai`, `ivali flow --ai/--implement` and their aliases. This log's
+  dated entries are left as written.
+- Next: MR 2 drops the dead kilo/agy fallbacks in flow.go and ai.go
+  (test first). Then Phase B, the history move: filter the 11 Codebuff
+  commits' "Generated with Codebuff" and "Co-Authored-By: Codebuff" lines
+  (git filter-repo, message callback only), push to new GitLab and GitHub
+  repositories `prague-infrastructure`, move GitOps (reconciler remote,
+  runner, project tokens, mirror, Pages, topics), archive the old ones.
+
+## Issue #163 (!184, merged 2026-12-29): shells showed UTC
 
 `bugfix/timezone-shells-show-utc-because-the-session-sets-`
 
@@ -85,7 +118,7 @@ operator's API token and signing key.
   SOPS); backups ran: snapshots 3310ccb5 (1.55 GiB, 709 MiB stored) and
   31d62b32, restore verified, check clean.
 
-## Issue #162 (!183, merged 2026-12-28): bw-tui signs in with the stored credentials
+## Issue #162 (!183, merged and deployed 2026-12-28, generation 57): bw-tui signs in with the stored credentials
 
 `bugfix/bw-tui-sign-in-with-the-stored-api-key-and-passwor` (from main
 after !178–!182 merged and deployed as generation 56, 2026-12-28: Funnel
@@ -1188,6 +1221,6 @@ gitlab/main.
 
 ## Relevant documents
 
-AGENTS.md, IVALI_FLOW.md, docs/DESKTOP.md, ARCHITECTURE.md,
+ENGINEERING_CONTRACT.md, IVALI_FLOW.md, docs/DESKTOP.md, ARCHITECTURE.md,
 ARCHITECTURE_PROGRESS.md (§25 and §26), README.md (Desktop Architecture), this
 file.

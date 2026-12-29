@@ -6,7 +6,7 @@ The goal is to make adding capabilities predictable:
 
 > **Add the module → place it in the correct domain → the architecture discovers it → tests validate it → CI enforces it.**
 
-A developer or AI agent should not need to modify `flake.nix` or `configuration.nix` every time a capability is added.
+A developer should not need to modify `flake.nix` or `configuration.nix` every time a capability is added.
 
 The module system is intentionally designed to support a large NixOS infrastructure repository without turning the top-level configuration into a constantly changing import registry.
 
@@ -1280,9 +1280,9 @@ Auto-importing a file does not make that file architecturally valid.
 
 ---
 
-# 30. AI Agent Rules
+# 30. Contributor Rules
 
-AI agents working in this repository must understand the distinction between:
+Contributors working in this repository must understand the distinction between:
 
 ```text
 Discovery
@@ -1292,7 +1292,7 @@ Verification
 Deployment
 ```
 
-An AI agent must not:
+A contributor must not:
 
 * create a new top-level domain casually;
 * bypass the auto-import architecture;
@@ -1305,10 +1305,10 @@ An AI agent must not:
 * bypass architecture tests;
 * claim a module works without verification.
 
-The AI should inspect:
+Contributors should inspect:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 IVALi_FLOW.md
 ARCHITECTURE.md
 ARCHITECTURE_AUDIT.md
@@ -1321,7 +1321,7 @@ before making architectural changes.
 
 ---
 
-# 31. What the AI Should Do When Adding a Module
+# 31. What to Do When Adding a Module
 
 The preferred workflow is:
 
@@ -1775,7 +1775,7 @@ MODULES.md
 ARCHITECTURE.md
 ARCHITECTURE_AUDIT.md
 ARCHITECTURE_PROGRESS.md
-AGENTS.md
+ENGINEERING_CONTRACT.md
 IVALi_FLOW.md
 ```
 
@@ -1928,9 +1928,9 @@ If those answers cannot be given clearly, the module boundary probably needs mor
 
 ---
 
-# 48. AI Decision Procedure
+# 48. Decision Procedure
 
-When an AI agent receives a request such as:
+When a contributor receives a request such as:
 
 > “Add X to the system.”
 
@@ -2082,5 +2082,5 @@ Adding an undeclared dependency should fail architecture checks.
 
 Breaking auto-discovery should fail tests.
 
-And changing the system should always leave the repository in a state that another senior engineer—or an AI agent—can understand without relying on tribal knowledge.
+And changing the system should always leave the repository in a state that another senior engineer—or a contributor—can understand without relying on tribal knowledge.
 

@@ -40,7 +40,6 @@ It combines:
 * observability;
 * infrastructure testing;
 * architecture enforcement;
-* AI-assisted engineering;
 * KDE Plasma desktop integration.
 
 The system is designed around a fundamental principle:
@@ -326,10 +325,9 @@ nixos-infrastructure/
 ├── architecture/
 │
 ├── lib/
-├── opencode/
 ├── secrets/
 │
-├── AGENTS.md
+├── ENGINEERING_CONTRACT.md
 ├── ENGINEERING.md
 ├── IVALi_FLOW.md
 ├── ARCHITECTURE.md
@@ -507,7 +505,7 @@ Desktop configuration must be evaluated as a complete system.
 
 The infrastructure treats Linux below the Nix abstraction as an explicit engineering domain.
 
-The AI/operator must understand:
+The operator must understand:
 
 * Linux kernel behavior;
 * systemd;
@@ -1256,24 +1254,24 @@ self-protecting
 
 ---
 
-# 34. AI Engineering Architecture
+# 34. Engineering Architecture
 
-AI agents are first-class engineering participants but are constrained by repository governance.
+Contributors are first-class engineering participants but are constrained by repository governance.
 
-The AI must understand:
+Contributors must understand:
 
 ```text
-AGENTS.md
+ENGINEERING_CONTRACT.md
 IVALi_FLOW.md
 MODULES.md
 ARCHITECTURE.md
 ARCHITECTURE_AUDIT.md
 ARCHITECTURE_PROGRESS.md
 architecture/*
-opencode/*
+docs/handbook/*
 ```
 
-The AI should behave as a:
+Contributors should behave as a:
 
 > **Principal NixOS Engineer + Linux Systems Engineer + KDE Engineer + Security Engineer + SRE + Platform Architect**
 
@@ -1281,9 +1279,9 @@ rather than as a code autocomplete engine.
 
 ---
 
-# 35. AI Engineering Rules
+# 35. Engineering Rules
 
-The AI must:
+Contributors must:
 
 * inspect before changing;
 * search before creating;
@@ -1550,7 +1548,7 @@ The repository intentionally separates different types of documentation.
 | `ARCHITECTURE_PROGRESS.md` | Migration/progress tracking     |
 | `MODULES.md`               | NixOS module architecture       |
 | `IVALi_FLOW.md`            | Engineering/deployment workflow |
-| `AGENTS.md`                | AI repository contract          |
+| `ENGINEERING_CONTRACT.md`                | Repository contract             |
 | `ENGINEERING.md`           | Engineering standards           |
 | `CONTRIBUTING.md`          | Contribution process            |
 | `DOCS.md`                  | Generated documentation         |
@@ -1574,7 +1572,7 @@ When information conflicts, use this order:
 8. CI results
 9. Documentation
 10. Historical audit material
-11. AI assumptions
+11. Assumptions
 ```
 
 Historical documentation must never override current executable evidence.
@@ -1606,7 +1604,7 @@ filesystem state
 security scan
 ```
 
-The AI must never manufacture verification results.
+Contributors must never manufacture verification results.
 
 ---
 
@@ -1935,9 +1933,9 @@ The desktop is treated as an integrated Linux platform.
 
 Machine-readable rules prevent architectural drift.
 
-### AI Engineering
+### Engineering
 
-AI agents operate under explicit repository governance and verification requirements.
+Contributors operate under explicit repository governance and verification requirements.
 
 ---
 
@@ -1994,7 +1992,7 @@ GitOps-managed
     ↓
 Architecture-enforced
     ↓
-AI-operable
+Operable
 ```
 
 The final state is not “zero human involvement.”
@@ -2025,7 +2023,7 @@ The entire repository can be reduced to the following principles:
 14. **Recovery must be designed before failure occurs.**
 15. **Tests prove behavior.**
 16. **Architecture tests protect boundaries.**
-17. **AI agents must verify rather than assume.**
+17. **Contributors must verify rather than assume.**
 18. **Deployments require health validation.**
 19. **Rollback is a feature, not an afterthought.**
 20. **Documentation must follow the implementation.**
@@ -2066,7 +2064,7 @@ It is to build an infrastructure system that can be:
 
 > **understood, reproduced, tested, secured, deployed, observed, recovered, and evolved without losing architectural integrity.**
 
-That is the standard every human engineer and AI agent working on the repository is expected to maintain.
+That is the standard every engineer working on the repository is expected to maintain.
 
 ---
 
@@ -2094,8 +2092,8 @@ MODULES.md
 IVALi_FLOW.md
     → engineering workflow
 
-AGENTS.md
-    → AI operating contract
+ENGINEERING_CONTRACT.md
+    → operating contract
 
 architecture/*
     → machine-readable architectural rules

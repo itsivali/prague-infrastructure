@@ -10,7 +10,6 @@
 #   1. opencode — primary agent
 #   2. claude   — Claude Code, if opencode is not found on PATH
 #
-# (Kilo Code and Antigravity were removed, issue #146.)
 #
 # This ensures uninterrupted agentic development regardless of which tool
 # is available on any given machine or environment.

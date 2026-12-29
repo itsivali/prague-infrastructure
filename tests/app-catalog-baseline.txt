@@ -1,9 +1,9 @@
 # Every app installed on prague on 2026-12-28 (issue #146): the union of
 # environment.systemPackages and ivali's home.packages, by name. Check
 # app-catalog fails if the installed set differs. Change this list only
-# when an app is deliberately added or removed (2026-12-28: agy and kilo,
-# Antigravity and Kilo Code; gitlab, the GitLab server package with no
-# commands, listed by mistake for glab: removed at the operator's request).
+# when an app is deliberately added or removed (2026-12-28: two unused
+# assistant CLIs, and gitlab, the GitLab server package with no commands,
+# listed by mistake for glab: removed at the operator's request).
 # 2026-12-28: restic added with the off-site backups (issue #161).
 ShellCheck
 acl

@@ -885,7 +885,7 @@ The engineering rule is:
 
 > **No evidence → no completion claim.**
 
-An AI agent, developer, or automation process must not claim:
+A contributor, developer, or automation process must not claim:
 
 * tests passed;
 * CI passed;
@@ -950,7 +950,7 @@ Only genuinely unresolved items belong here.
 
 The procedure, storage location, and recovery process require explicit operator handling.
 
-This is not an AI-autonomous task.
+This is not an unattended task.
 
 ---
 
