@@ -141,9 +141,11 @@ To do:
   once as prague-status with a one-time tag:public-status auth key
   (tailscale_status_authkey) and Funnels only GET /status; prague's own
   identity has no Funnel (check public-status). Policy: tagOwners
-  tag:public-status (operator); funnel nodeAttr for the owner's devices AND
-  the tag during the transition — next: drop the owner from the target once
-  prague-status serves (tests/tailscale-policy.py then allows only the tag).
+  tag:public-status (operator); since new-repo #10 the funnel nodeAttr is for
+  the tag only (prague: 0 funnel capabilities) and one rule lets the
+  operator's devices reach tag:public-status:10000 (the card on the tailnet).
+  Verified 2026-12-30: the status answers through Funnel (public DNS →
+  relays) and over the tailnet; prague's own public DNS records should lapse.
   Status URL https://prague-status.codlet-trench.ts.net:10000/status (site,
   CSP, README badge; GitLab project badge to update).
 - Alerts (new-repo #9): the deploy alert's first line is "✅ prague gen A →

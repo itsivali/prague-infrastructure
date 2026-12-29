@@ -67,6 +67,17 @@
             "dst": [
                 "itsivali@outlook.com:443,8443,22000"
             ]
+        },
+        // The public status card on the tailnet: prague-status, port 10000
+        // only (new-repo #10).
+        {
+            "action": "accept",
+            "src": [
+                "itsivali@outlook.com"
+            ],
+            "dst": [
+                "tag:public-status:10000"
+            ]
         }
     ],
 
@@ -110,8 +121,8 @@
     // may publish; prague serves only GET /status on :10000 (#157).
     "nodeAttrs": [
         {
-            // The owner's devices only until prague-status serves the status.
-            "target": ["itsivali@outlook.com", "tag:public-status"],
+            // Only the Funnel node: prague's own name has no public DNS.
+            "target": ["tag:public-status"],
             "attr": ["funnel"]
         }
     ],
