@@ -14,7 +14,7 @@
 #   https://prague.codlet-trench.ts.net:8443. No firewall port is opened.
 # - Anonymous access is denied. One declared user, ivali (the phone logs in
 #   with its password; the hash is the ntfy_ivali_hash secret), with
-#   read-write on the topic, and one publish token (ntfy_publish_token) for
+#   read-write on every topic (it is the only user), and one publish token (ntfy_publish_token) for
 #   notify.sh. Both come from SOPS through a template, never the store.
 # - iOS delivers push only through Apple: upstream-base-url sends ntfy.sh a
 #   poll request carrying the message ID only; the phone then fetches the
@@ -75,7 +75,10 @@ in
         base-url = "https://${cfg.tailnetName}:${toString cfg.servePort}";
         behind-proxy = true;
         auth-default-access = "deny-all";
-        auth-access = [ "ivali:${cfg.topic}:rw" ];
+        # Any topic for ivali, the only user (new-repo #7): a subscription
+        # to another topic name was refused as "ivali not authorized".
+        # Anonymous access stays denied (deny-all above).
+        auth-access = [ "ivali:*:rw" ];
         upstream-base-url = "https://ntfy.sh";
       };
     };

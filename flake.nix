@@ -1506,7 +1506,10 @@
               ++ lib.optional ((st.auth-default-access or "") != "deny-all") "anonymous access is not denied"
               ++ lib.optional (!(st.behind-proxy or false)) "behind-proxy is off (Tailscale Serve is the proxy)"
               ++ lib.optional ((st.upstream-base-url or "") != "https://ntfy.sh") "no upstream: iOS gets alerts only while the app is open"
-              ++ lib.optional ((st.auth-access or [ ]) != [ "ivali:prague:rw" ]) "access is not exactly ivali:prague:rw"
+              # New-repo #7: ivali, the server's only user, may use any topic
+              # (a subscription to another topic name said "ivali not
+              # authorized"); anonymous access stays denied.
+              ++ lib.optional ((st.auth-access or [ ]) != [ "ivali:*:rw" ]) "access is not exactly ivali:*:rw"
               ++ lib.optional (tmpl == null) "no sops template ntfy.env for the user and token"
               ++ lib.optional (tmpl != null && n.environmentFile != tmpl.path) "ntfy does not read the sops template"
               ++ lib.optional (tmpl != null && !(lib.hasInfix "NTFY_AUTH_USERS=ivali:${c.sops.placeholder.ntfy_ivali_hash or "?"}:user" tmpl.content))
