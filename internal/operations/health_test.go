@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Health must report what is true (issue #114). Through GET /api/v1/health
@@ -137,5 +138,28 @@ func TestHealthCheck_ConfiguredButInactiveUnitIsUnhealthy(t *testing.T) {
 	c, present := h.serviceComponent(context.Background(), "nginx.service")
 	if !present || c.Healthy || c.Status != "failed" {
 		t.Errorf("configured failed unit: present=%v healthy=%v status=%q", present, c.Healthy, c.Status)
+	}
+}
+
+// New-repo #12: the phone app's Uptime tile showed "—": health never set
+// its uptime. It does now, as days/hours/minutes the app shortens.
+func TestHealthCheck_ReportsUptime(t *testing.T) {
+	for _, c := range []struct {
+		up   time.Duration
+		want string
+	}{
+		{90 * time.Minute, "1h 30m"},
+		{3*24*time.Hour + 2*time.Hour + 5*time.Minute, "3d 2h"},
+		{4 * time.Minute, "4m"},
+	} {
+		h := healthWith(fakeRun{})
+		h.uptime = func() (time.Duration, error) { return c.up, nil }
+		got, err := h.Check(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Uptime != c.want {
+			t.Errorf("uptime %v: Uptime = %q, want %q", c.up, got.Uptime, c.want)
+		}
 	}
 }

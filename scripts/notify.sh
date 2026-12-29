@@ -71,11 +71,15 @@ html_escape() {
   printf '%s' "$s"
 }
 
-# severity <message>: critical | warning | recovered | info, from line one.
+# severity <message>: critical | warning | deployed | recovered | info, from
+# line one.
 severity() {
   local first
   first="$(head -n1 <<<"$1" | tr '[:upper:]' '[:lower:]')"
   case "$first" in
+    # A deploy (the reconciler's success alert) is "deployed", not a
+    # recovery (new-repo #12).
+    *"updated successfully"* | *" gen "*" → "*" · main "*) echo deployed ;;
     *recovered* | *restored* | *✅*) echo recovered ;;
     *❌* | *🚨* | *fail* | *problem* | *error* | *unhealthy* | *" down"*) echo critical ;;
     *⚠* | *warn* | *skipped* | *degraded* | *reboot*) echo warning ;;
@@ -108,6 +112,7 @@ render_html() { # render_html <message> <timestamp>
   case "$sev" in
     critical) color="#f38ba8" label="CRITICAL" ;;
     warning) color="#fab387" label="WARNING" ;;
+    deployed) color="#a6e3a1" label="deployed" ;;
     recovered) color="#a6e3a1" label="RECOVERED" ;;
     *) color="#cba6f7" label="INFO" ;;
   esac
@@ -270,6 +275,7 @@ send_push() {
   case "$sev" in
     critical) priority=5 tags=rotating_light label=CRITICAL ;;
     warning) priority=4 tags=warning label=WARNING ;;
+    deployed) priority=3 tags=white_check_mark label=deployed ;;
     recovered) priority=3 tags=white_check_mark label=RECOVERED ;;
     *) priority=3 tags=information_source label=INFO ;;
   esac

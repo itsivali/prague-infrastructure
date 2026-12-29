@@ -70,6 +70,13 @@ check "the email is still sent" yes "$([[ -s "$tmp/mail" ]] && echo yes || echo 
 
 send "✅ prague updated successfully $RANDOM"
 check "a success is default priority" 3 "$(header Priority)"
+# New-repo #12: a deploy is titled "deployed", not "RECOVERED".
+send "✅ prague gen 72 → 73 · main 6679e16 — LocalSend: always running (!11) $RANDOM"
+check "a deploy is titled deployed" "prague · deployed" "$(header Title)"
+send "✅ prague updated successfully $RANDOM"
+check "the older deploy wording is titled deployed too" "prague · deployed" "$(header Title)"
+send "✅ Service restored on prague $RANDOM"
+check "a real recovery is still titled RECOVERED" "prague · RECOVERED" "$(header Title)"
 send "⚠️ GitOps skipped: dirty tree on prague $RANDOM"
 check "a warning is high priority" 4 "$(header Priority)"
 
