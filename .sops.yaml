@@ -1,5 +1,5 @@
 keys:
-  - &prague age1ps5ptfp4yg87lnzurdfllnmwezvjjyx5j2lqkzsvk8zkfja0n3rsyhuawn
+  - &prague age17j2zrnwmv8rwtcmaek65xmhmdg99smeesskkynuvz4s5f3v6dufsu6c8jg
 
 creation_rules:
   - path_regex: secrets/.*\.yaml$

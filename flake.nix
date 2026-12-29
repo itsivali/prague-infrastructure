@@ -1134,6 +1134,35 @@
             throw "public-status: ${builtins.concatStringsSep "; " failures}"
           else pkgs.runCommand "public-status" { } "touch $out";
 
+        # SOPS recipients (issue #168). The age key whose public half is
+        # below was committed in plain text on 2026-06-28 (e94b0d5) and was
+        # public until 2026-12-29: no secret may be encrypted to it again,
+        # and every secrets file is encrypted to exactly the keys .sops.yaml
+        # lists.
+        sops-recipients =
+          let
+            revoked = [ "age1ps5ptfp4yg87lnzurdfllnmwezvjjyx5j2lqkzsvk8zkfja0n3rsyhuawn" ];
+            matches = re: l: let m = builtins.match re l; in if m == null then [ ] else m;
+            declared = builtins.filter (k: lib.hasPrefix "age1" k)
+              (builtins.concatMap (matches ".*(age1[a-z0-9]+).*") (lib.splitString "\n" (builtins.readFile ./.sops.yaml)));
+            # Real SOPS files (a sops: section); example.yaml and
+            # hosts/prague.yaml are templates.
+            files = lib.filter (f: lib.hasSuffix ".yaml" f && lib.hasInfix "\nsops:" (builtins.readFile f))
+              (lib.map (f: toString f) (lib.filesystem.listFilesRecursive ./secrets));
+            recipientsOf = f: lib.sort lib.lessThan (lib.unique (builtins.concatMap (matches "[[:space:]]*-?[[:space:]]*recipient: (age1[a-z0-9]+)") (lib.splitString "\n" (builtins.readFile f))));
+            failures =
+              lib.optional (lib.any (k: builtins.elem k revoked) declared) ".sops.yaml still lists the leaked key"
+              ++ lib.concatMap
+                (f:
+                  let r = recipientsOf f; in
+                  lib.optional (lib.any (k: builtins.elem k revoked) r) "${baseNameOf f} is encrypted to the leaked key"
+                  ++ lib.optional (r != lib.sort lib.lessThan (lib.unique declared)) "${baseNameOf f} recipients differ from .sops.yaml")
+                files;
+          in
+          if failures != [ ] then
+            throw "sops-recipients: ${builtins.concatStringsSep "; " failures}"
+          else pkgs.runCommand "sops-recipients" { } "touch $out";
+
         # The repository is prague-infrastructure (issue #167): the Go module,
         # GitOps's remote, the local checkout, and no tracked file (but the
         # dated handoff log) still naming the old repository.
