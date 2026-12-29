@@ -28,7 +28,7 @@ pkgs.testers.nixosTest {
     services.xserver.enable = false;
     services.openssh.enable = false;
 
-    fleet.gitops.repo = "git@gitlab.com:willisivali/nixos-infrastructure.git";
+    fleet.gitops.repo = "git@gitlab.com:willisivali/prague-infrastructure.git";
     fleet.gitops.branch = "main";
     fleet.deploymentHealth.enable = true;
     fleet.gitopsReconciler.enable = true;

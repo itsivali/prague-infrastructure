@@ -20,7 +20,7 @@
 { config, ... }:
 
 let
-  repoDir = "${config.home.homeDirectory}/nixos-infrastructure";
+  repoDir = "${config.home.homeDirectory}/prague-infrastructure";
 in
 
 {

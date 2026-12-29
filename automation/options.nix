@@ -37,7 +37,7 @@ with lib;
       repo = mkOption {
         type = types.str;
         default = "";
-        example = "git@gitlab.com:willisivali/nixos-infrastructure.git";
+        example = "git@gitlab.com:willisivali/prague-infrastructure.git";
         description = ''
           Git repository used for GitOps reconciliation.
         '';

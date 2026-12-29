@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 // fakeHost replaces the process and systemd lookups for one test.

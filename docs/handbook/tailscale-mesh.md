@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes how to set up a multi-host Tailscale mesh for the nixos-infrastructure repository. Each host runs Tailscale and connects to the same tailnet, enabling secure communication between machines.
+This document describes how to set up a multi-host Tailscale mesh for the prague-infrastructure repository. Each host runs Tailscale and connects to the same tailnet, enabling secure communication between machines.
 
 ## Architecture
 

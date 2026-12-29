@@ -55,7 +55,7 @@ case "\${STUB_STATE:-valid}:\$*" in
     esac ;;
   wronguser:*"/user "*|wronguser:*"/user") echo '{"username":"someone-else"}' ;;
   *"/user "*|*"/user") echo '{"username":"willisivali"}' ;;
-  *projects/*) echo '{"path_with_namespace":"willisivali/nixos-infrastructure"}' ;;
+  *projects/*) echo '{"path_with_namespace":"willisivali/prague-infrastructure"}' ;;
   *) echo "unexpected curl \$*" >&2; exit 2 ;;
 esac
 EOF

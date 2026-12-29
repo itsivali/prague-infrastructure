@@ -1,7 +1,7 @@
 # Stabilization Matrix — Gate Coverage & Evidence Contract
 
 **Document:** `STABILIZATION-MATRIX.md`
-**Purpose:** Define the verification, security, architecture, deployment, and operational gates that constitute the stabilized `nixos-infrastructure` baseline.
+**Purpose:** Define the verification, security, architecture, deployment, and operational gates that constitute the stabilized `prague-infrastructure` baseline.
 
 **Status:** Active stabilization contract
 **Baseline:** P0–P4 stabilization complete
@@ -1071,7 +1071,7 @@ Where implementation differs from the intended architecture, the audit/progress 
 
 # 35. Final Stabilization Statement
 
-The stabilization matrix establishes the verification contract for the `nixos-infrastructure` platform.
+The stabilization matrix establishes the verification contract for the `prague-infrastructure` platform.
 
 The current baseline establishes:
 

@@ -158,7 +158,7 @@ else
 fi
 
 if [[ -n "${GITLAB_TOKEN:-}" ]]; then
-  api_code="$(gitlab_api_code "https://gitlab.com/api/v4/projects/willisivali%2Fnixos-infrastructure/repository/branches/main" "$GITLAB_TOKEN")"
+  api_code="$(gitlab_api_code "https://gitlab.com/api/v4/projects/willisivali%2Fprague-infrastructure/repository/branches/main" "$GITLAB_TOKEN")"
   api_reason="$(gitlab_api_reason "$api_code")"
   if [[ -z "$api_reason" ]]; then
     log "  ✓ Repository reachable (via API)"
@@ -168,7 +168,7 @@ if [[ -n "${GITLAB_TOKEN:-}" ]]; then
     FAILURES=$((FAILURES + 1))
     append_report "  ❌ Repo: ${api_reason}"
   fi
-elif git ls-remote --heads "$SERVER/willisivali/nixos-infrastructure.git" main >/dev/null 2>&1; then
+elif git ls-remote --heads "$SERVER/willisivali/prague-infrastructure.git" main >/dev/null 2>&1; then
   log "  ✓ Repository reachable"
   append_report "  ✅ Repo: reachable"
 else

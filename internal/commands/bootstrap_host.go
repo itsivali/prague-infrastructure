@@ -10,9 +10,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/template"
-	"github.com/itsivali/nixos-infrastructure/internal/wizard"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/template"
+	"github.com/itsivali/prague-infrastructure/internal/wizard"
 )
 
 func CmdBootstrapHost(a *app.App) *cobra.Command {
@@ -73,7 +73,7 @@ Features (enabled by default, use --no-* to disable):
 
 	cmd.Flags().StringVarP(&hostName, "name", "n", "", "Host name (default: current hostname)")
 	cmd.Flags().StringVarP(&userName, "user", "u", "", "Username (default: current user)")
-	cmd.Flags().StringVarP(&repoPath, "repo", "r", "", "Repository path (default: ~/nixos-infrastructure)")
+	cmd.Flags().StringVarP(&repoPath, "repo", "r", "", "Repository path (default: ~/prague-infrastructure)")
 	cmd.Flags().StringSliceVar(&tags, "tags", []string{"tag:admin"}, "Tailscale ACL tags")
 	cmd.Flags().StringVar(&tailnetDomain, "tailnet-domain", "codlet-trench.ts.net", "Tailnet DNS suffix")
 	cmd.Flags().StringSliceVar(&gitlabRunnerTags, "gitlab-runner-tags", nil, "GitLab Runner tags (default: [nixos, <host>, self-hosted])")
@@ -98,7 +98,7 @@ func runHostBootstrap(a *app.App, hostName, userName, repoPath string, tags []st
 
 	if repoPath == "" {
 		home, _ := os.UserHomeDir()
-		repoPath = filepath.Join(home, "nixos-infrastructure")
+		repoPath = filepath.Join(home, "prague-infrastructure")
 	}
 
 	if len(gitlabRunnerTags) == 0 {

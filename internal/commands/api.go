@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/api"
-	"github.com/itsivali/nixos-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/api"
+	"github.com/itsivali/prague-infrastructure/internal/app"
 )
 
 func CmdAPI(a *app.App) *cobra.Command {

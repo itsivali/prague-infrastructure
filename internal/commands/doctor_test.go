@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 // fakeLinterDir creates a temp dir with fake `name` executables that exit

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 type CheckResult struct {

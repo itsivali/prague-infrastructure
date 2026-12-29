@@ -66,7 +66,38 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
-## In progress — this branch (issue #166): ivali flow enhancements
+## In progress — this branch (issue #167): the repository becomes prague-infrastructure
+
+`architecture/rename-the-repository-to-prague-infrastructure-`, stacked on
+!189. **Do not merge before the switchover below**: deployed early, the API
+would look for /home/ivali/prague-infrastructure, fail, and roll back.
+
+- Every tracked mention of the old name (160 files: Go module and imports,
+  .golangci local-prefixes, GitOps remote, gitlab-runner and token scripts
+  and their tests, the API repoPath, home repoDir, backups' probe, docs,
+  site, the app footer) now says prague-infrastructure. The dated log here
+  is unchanged. Check `repo-identity` (RED first).
+- Switchover runbook (operator decisions 2026-12-29: new GitLab and GitHub
+  repositories with cleaned history, old ones archived; module and folder
+  renamed):
+  1. Stop gitops-reconciler.timer (root).
+  2. Merge !189 and this MR in the old project; full mirror bundle backup.
+  3. Mirror-clone, `git filter-repo` message callback removing only
+     "🤖 Generated with Codebuff" and "Co-Authored-By: Codebuff …" (11
+     commits); verify no Codebuff text in any ref.
+  4. Create willisivali/prague-infrastructure (public; main protected),
+     push; new project runners (tokens straight into SOPS); new project
+     access token for the automation (into SOPS).
+  5. Create itsivali/prague-infrastructure (description, homepage, topics,
+     Pages from Actions); GitLab push mirror over SSH with a GitHub deploy
+     key (write).
+  6. mv ~/nixos-infrastructure ~/prague-infrastructure; remotes to the new
+     repos; re-clone /var/lib/gitops from the new project; start the timer;
+     verify deploy, health, API, backups, public status, Pages.
+  7. Disable the old mirror, delete the old runners (revokes the runner
+     token printed by mistake on 2026-12-29), archive both old repos.
+
+## Issue #166 (!189, open, CI green): ivali flow enhancements
 
 `feature/flow-sync-source-of-truth-pulls-more-types-no-doub`, stacked on
 !188 (#165, which superseded !186 after a rebase).

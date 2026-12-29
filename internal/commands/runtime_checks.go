@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 // runtimeHealthChecks returns warn-only runtime probes for the machine the

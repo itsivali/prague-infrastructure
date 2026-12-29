@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 // initTestRepo creates a bare git repo with a local clone, a "main" commit,

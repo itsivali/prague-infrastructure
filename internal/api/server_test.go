@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/jobs"
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/jobs"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // Mock implementations for testing

@@ -20,7 +20,7 @@ let
   sshAuthorizedKeys = hostSpec.sshAuthorizedKeys or [ ];
   sopsKeyPath = hostSpec.sopsKeyPath or "/home/${userName}/.config/sops/age/keys.txt";
   features = hostSpec.features or { };
-  repoPath = hostSpec.repoPath or "/home/${userName}/nixos-infrastructure";
+  repoPath = hostSpec.repoPath or "/home/${userName}/prague-infrastructure";
   extraConfig = hostSpec.config or { };
 
   hasSecrets = features.secrets or false;
@@ -181,7 +181,7 @@ in
   # and runs nixos-rebuild switch to apply changes.
   ############################################################################
   fleet.gitops = {
-    repo = "git@gitlab.com:willisivali/nixos-infrastructure.git";
+    repo = "git@gitlab.com:willisivali/prague-infrastructure.git";
     branch = "main";
   };
 

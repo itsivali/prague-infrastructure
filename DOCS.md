@@ -1181,13 +1181,13 @@ Responsibilities
 Automatic Nix Repository Formatting
 Purpose
 -------
-Watch the nixos-infrastructure repository and format changed Nix files.
+Watch the prague-infrastructure repository and format changed Nix files.
 Ownership
 ---------
 systemd.user.services.nix-repo-auto-format
 Responsibilities
 ----------------
-- Watch ~/nixos-infrastructure for changes
+- Watch ~/prague-infrastructure for changes
 - Auto-format .nix files with nix fmt
 - Low CPU priority (nice 10, idle IO)
 #############################################################################

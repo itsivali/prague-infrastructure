@@ -8,7 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 type hostStep int
@@ -65,7 +65,7 @@ func NewHostWizard(term *terminal.Terminal) tea.Model {
 		userName = "ivali"
 	}
 	home, _ := os.UserHomeDir()
-	repoPath := home + "/nixos-infrastructure"
+	repoPath := home + "/prague-infrastructure"
 
 	return &hostModel{
 		term:     term,

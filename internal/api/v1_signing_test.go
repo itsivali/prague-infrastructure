@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // API MR 6 (issue #134): each operator signs its own mutations. A POST is

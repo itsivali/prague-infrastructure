@@ -29,7 +29,7 @@
 { config, ... }:
 
 let
-  repoDir = "${config.home.homeDirectory}/nixos-infrastructure";
+  repoDir = "${config.home.homeDirectory}/prague-infrastructure";
   svc = name: "sudo systemctl restart ${name}";
   journal = name: "journalctl -fu ${name}";
   status = name: "systemctl status ${name}";

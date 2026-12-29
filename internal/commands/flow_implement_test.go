@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/app"
 )
 
 // ivali flow is called non-interactively by AI agents and CI. It must never

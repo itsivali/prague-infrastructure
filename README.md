@@ -1,15 +1,15 @@
 # Ivali NixOS Infrastructure
 
-[![CI](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml)
-[![Go Lint](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-lint\&branch=main)](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml?query=job%3Ago-lint)
-[![Go Tests](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-test\&branch=main)](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml?query=job%3Ago-test)
-[![Shell Lint](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml/badge.svg?job=shellcheck\&branch=main)](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml?query=job%3Ashellcheck)
-[![Security Scan](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-security\&branch=main)](https://github.com/itsivali/nixos-infrastructure/actions/workflows/ci.yml?query=job%3Ago-security)
+[![CI](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml)
+[![Go Lint](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-lint\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ago-lint)
+[![Go Tests](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-test\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ago-test)
+[![Shell Lint](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=shellcheck\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ashellcheck)
+[![Security Scan](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml/badge.svg?job=go-security\&branch=main)](https://github.com/itsivali/prague-infrastructure/actions/workflows/ci.yml?query=job%3Ago-security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![NixOS 26.11](https://img.shields.io/badge/NixOS-26.11-blue.svg)](https://nixos.org)
 [![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)
-[![Project page](https://img.shields.io/badge/project%20page-itsivali.github.io-c9a96e.svg)](https://itsivali.github.io/nixos-infrastructure/)
-[![prague](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fprague.codlet-trench.ts.net%3A10000%2Fstatus&query=%24.status&label=prague&color=8fb58a)](https://itsivali.github.io/nixos-infrastructure/#status)
+[![Project page](https://img.shields.io/badge/project%20page-itsivali.github.io-c9a96e.svg)](https://itsivali.github.io/prague-infrastructure/)
+[![prague](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fprague.codlet-trench.ts.net%3A10000%2Fstatus&query=%24.status&label=prague&color=8fb58a)](https://itsivali.github.io/prague-infrastructure/#status)
 
 **Declarative NixOS infrastructure for the Ivali platform.**
 
@@ -22,8 +22,8 @@ Reproducible. Secure. Observable. Testable. Recoverable. Operable.
 **Architecture:** `x86_64-linux`
 **Control plane:** Go
 **Infrastructure model:** Declarative NixOS + Home Manager + GitOps + SRE principles
-**Project page:** <https://itsivali.github.io/nixos-infrastructure/> (with prague's live status)
-**Source of truth:** GitLab (`willisivali/nixos-infrastructure`); GitHub (`itsivali/nixos-infrastructure`) is the public mirror
+**Project page:** <https://itsivali.github.io/prague-infrastructure/> (with prague's live status)
+**Source of truth:** GitLab (`willisivali/prague-infrastructure`); GitHub (`itsivali/prague-infrastructure`) is the public mirror
 
 **Keywords:** NixOS · Nix flakes · Home Manager · GitOps · infrastructure as code ·
 self-healing · automatic rollback · SRE · Tailscale · Tailscale Serve · Tailscale Funnel ·
@@ -84,7 +84,7 @@ A laptop run like production. What is built and running on `prague` today:
 
 # What This Repository Is
 
-`nixos-infrastructure` is the declarative infrastructure repository for the Ivali computing environment.
+`prague-infrastructure` is the declarative infrastructure repository for the Ivali computing environment.
 
 The repository treats the laptop as an **engineered infrastructure platform**, rather than simply a Linux workstation.
 

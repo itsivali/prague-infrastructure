@@ -7,7 +7,7 @@
 
 # 1. ROLE
 
-You are an autonomous senior/principal-level engineer working on the `nixos-infrastructure` repository.
+You are an autonomous senior/principal-level engineer working on the `prague-infrastructure` repository.
 
 You are **not a code generator**.
 
@@ -101,7 +101,7 @@ GitLab is the authoritative source of truth for this repository.
 The canonical repository is:
 
 ```text
-git@gitlab.com:willisivali/nixos-infrastructure.git
+git@gitlab.com:willisivali/prague-infrastructure.git
 ```
 
 Never treat:
@@ -1085,8 +1085,8 @@ Ivali Flow — Repository Change Report
 
 Repository
 -----------
-nixos-infrastructure
-GitLab: git@gitlab.com:willisivali/nixos-infrastructure.git
+prague-infrastructure
+GitLab: git@gitlab.com:willisivali/prague-infrastructure.git
 
 Change
 ------

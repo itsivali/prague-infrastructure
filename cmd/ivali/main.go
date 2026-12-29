@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/commands"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/commands"
 )
 
 func main() {

@@ -2,7 +2,7 @@
 
 # The Complete Engineering Contract
 
-> **Repository:** `nixos-infrastructure`
+> **Repository:** `prague-infrastructure`
 > **Owner:** Willis Ivali
 > **Primary Host:** `prague`
 > **Primary User:** `ivali`

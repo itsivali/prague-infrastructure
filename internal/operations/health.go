@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/nixutil"
+	"github.com/itsivali/prague-infrastructure/internal/nixutil"
 )
 
 // healthService implements HealthService.

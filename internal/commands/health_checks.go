@@ -1,9 +1,9 @@
 package commands
 
 import (
-	"github.com/itsivali/nixos-infrastructure/internal/platform/health"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/platform/health"
+	"github.com/itsivali/prague-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 func toTerminalStatus(s state.State) terminal.CheckStatus {

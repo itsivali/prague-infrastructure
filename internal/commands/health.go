@@ -11,10 +11,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/itsivali/nixos-infrastructure/internal/app"
-	"github.com/itsivali/nixos-infrastructure/internal/repository"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
-	"github.com/itsivali/nixos-infrastructure/internal/terminal"
+	"github.com/itsivali/prague-infrastructure/internal/app"
+	"github.com/itsivali/prague-infrastructure/internal/repository"
+	"github.com/itsivali/prague-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
 func CmdHealth(a *app.App) *cobra.Command {

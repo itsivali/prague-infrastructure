@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/nixutil"
+	"github.com/itsivali/prague-infrastructure/internal/nixutil"
 )
 
 // fileLock provides a simple file-based lock for deployment serialization.

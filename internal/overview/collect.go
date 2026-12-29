@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/nixutil"
+	"github.com/itsivali/prague-infrastructure/internal/nixutil"
 )
 
 // Snapshot is everything the overview shows, read at one moment.

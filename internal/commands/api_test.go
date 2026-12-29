@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/api"
+	"github.com/itsivali/prague-infrastructure/internal/api"
 )
 
 // IVALI_API_RESTARTABLE_UNITS comes from Nix (the same list the polkit rule

@@ -12,8 +12,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // API MR 4 (issue #123): every caller is a named operator with a role, and

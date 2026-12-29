@@ -1,6 +1,6 @@
 # Observability Architecture & Operations
 
-**Platform:** `nixos-infrastructure`
+**Platform:** `prague-infrastructure`
 **Primary host:** `prague`
 **Observability model:** Local-first, lightweight, privacy-preserving
 **Primary stack:** Prometheus + Grafana + Loki + Alloy + Alertmanager
@@ -1924,7 +1924,7 @@ The target operational model is:
 
 The system remains operational even when any individual observability component fails.
 
-That property is a core part of the `nixos-infrastructure` reliability model.
+That property is a core part of the `prague-infrastructure` reliability model.
 
 
 ## Alert email (Resend)

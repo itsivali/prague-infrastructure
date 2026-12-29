@@ -97,9 +97,9 @@ fi
 # ── Defaults ─────────────────────────────────────────────────────────────────
 # Private repo: clone over SSH (requires the key registered with GitLab first).
 # Override with --repo-url if you need HTTPS (e.g. a deploy token).
-REPO_URL="${REPO_URL:-git@gitlab.com:willisivali/nixos-infrastructure.git}"
-GIT_PUSH_URL="${GIT_PUSH_URL:-git@gitlab.com:willisivali/nixos-infrastructure.git}"
-REPO_DIR="${REPO_DIR:-$HOME/nixos-infrastructure}"
+REPO_URL="${REPO_URL:-git@gitlab.com:willisivali/prague-infrastructure.git}"
+GIT_PUSH_URL="${GIT_PUSH_URL:-git@gitlab.com:willisivali/prague-infrastructure.git}"
+REPO_DIR="${REPO_DIR:-$HOME/prague-infrastructure}"
 BRANCH="${BRANCH:-main}"
 NIX_FEATURES="nix-command flakes"
 
@@ -210,7 +210,7 @@ while [[ $# -gt 0 ]]; do
       echo "  --tailnet-domain DOMAIN  Tailscale domain"
       echo ""
       echo "Repository"
-      echo "  --repo DIR               Checkout path (default: ~/nixos-infrastructure)"
+      echo "  --repo DIR               Checkout path (default: ~/prague-infrastructure)"
       echo "  --repo-url URL           Git clone URL (default: SSH git@gitlab.com:...)"
       echo "  --push-url URL           Git push URL"
       echo "  --branch BRANCH          Git branch (default: main)"

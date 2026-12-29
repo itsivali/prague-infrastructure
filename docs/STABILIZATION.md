@@ -1,17 +1,17 @@
 # Stabilization — Acceptance Record
 
-**Milestone:** `nixos-infrastructure` stabilization — P0 → P1
+**Milestone:** `prague-infrastructure` stabilization — P0 → P1
 **Baseline date:** 5 September 2026
 **Primary host:** `prague`
 **Hardware at baseline:** AMD A6-9225, 2 cores, 4 GiB RAM
 **NixOS:** 26.11
-**Repository:** `nixos-infrastructure`
+**Repository:** `prague-infrastructure`
 
 ---
 
 # 1. Purpose
 
-This document records the stabilization baseline of the `nixos-infrastructure` repository.
+This document records the stabilization baseline of the `prague-infrastructure` repository.
 
 It serves three purposes:
 

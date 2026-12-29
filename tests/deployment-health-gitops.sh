@@ -42,18 +42,18 @@ probe() {
     bash -c 'source "$1"; check_gitops_repo; printf "%s\n" "${CHECK_RESULTS[@]}"' _ "$health"
 }
 
-out="$(probe git@gitlab.com:willisivali/nixos-infrastructure.git)"
+out="$(probe git@gitlab.com:willisivali/prague-infrastructure.git)"
 check "an SSH remote is probed over HTTPS" \
-  "ls-remote --heads https://gitlab.com/willisivali/nixos-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
+  "ls-remote --heads https://gitlab.com/willisivali/prague-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
 check "the probe never prompts for credentials" 0 "$(cat "$tmp/git.prompt" 2>/dev/null)"
 check "a reachable repo passes" 1 "$(grep -c '"status":"pass"' <<< "$out" || true)"
 
-probe ssh://git@gitlab.com/willisivali/nixos-infrastructure.git > /dev/null
+probe ssh://git@gitlab.com/willisivali/prague-infrastructure.git > /dev/null
 check "an ssh:// remote is probed over HTTPS" \
-  "ls-remote --heads https://gitlab.com/willisivali/nixos-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
+  "ls-remote --heads https://gitlab.com/willisivali/prague-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
 
-probe https://gitlab.com/willisivali/nixos-infrastructure.git > /dev/null
+probe https://gitlab.com/willisivali/prague-infrastructure.git > /dev/null
 check "an HTTPS remote is probed as is" \
-  "ls-remote --heads https://gitlab.com/willisivali/nixos-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
+  "ls-remote --heads https://gitlab.com/willisivali/prague-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
 
 exit "$fail"

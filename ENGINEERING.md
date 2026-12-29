@@ -1,6 +1,6 @@
 # IVALI Engineering Standards
 
-> **Repository:** `nixos-infrastructure`
+> **Repository:** `prague-infrastructure`
 > **Owner:** Willis Ivali
 > **Primary Host:** `prague`
 > **Primary User:** `ivali`
@@ -65,7 +65,7 @@
 # 1. Purpose
 
 This document defines how engineering work is performed in the
-`nixos-infrastructure` repository.
+`prague-infrastructure` repository.
 
 It governs:
 

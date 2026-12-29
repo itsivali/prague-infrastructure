@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/itsivali/nixos-infrastructure/internal/services"
+	"github.com/itsivali/prague-infrastructure/internal/services"
 )
 
 // EmailNotification implements services.NotificationService by sending

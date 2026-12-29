@@ -3,8 +3,8 @@ package plugin
 import (
 	"os/exec"
 
-	"github.com/itsivali/nixos-infrastructure/internal/events"
-	"github.com/itsivali/nixos-infrastructure/internal/state"
+	"github.com/itsivali/prague-infrastructure/internal/events"
+	"github.com/itsivali/prague-infrastructure/internal/state"
 )
 
 const BitwardenPluginName = "bitwarden"

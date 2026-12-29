@@ -44,7 +44,7 @@ for (const p of local) expect(`local link ${p} exists`, existsSync(join(site, p)
 for (const id of ["status", "architecture", "gitops", "recovery", "control", "security", "observability", "stack"]) {
   expect(`has section #${id}`, html.includes(`id="${id}"`));
 }
-expect("links the source repository", html.includes("https://github.com/itsivali/nixos-infrastructure"));
+expect("links the source repository", html.includes("https://github.com/itsivali/prague-infrastructure"));
 expect("links back to the portfolio", html.includes("https://ivali.netlify.app"));
 expect("says control is private", /tailnet/i.test(html) && /PIN/.test(html));
 
@@ -66,7 +66,7 @@ expect("healthy: state", healthy.state === "healthy");
 expect("healthy: label", healthy.label === "All systems healthy", healthy.label);
 expect("healthy: passed count", healthy.passed === 2 && healthy.total === 2);
 expect("healthy: generation and commit", healthy.generation === "55" && healthy.commit === "a76d8be");
-expect("healthy: commit links the source", healthy.commitURL === "https://github.com/itsivali/nixos-infrastructure/commit/a76d8be");
+expect("healthy: commit links the source", healthy.commitURL === "https://github.com/itsivali/prague-infrastructure/commit/a76d8be");
 
 const degraded = m.summarize({
   status: "degraded", healthy: false, generation: 55, commit: "a76d8be",

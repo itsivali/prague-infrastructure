@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/itsivali/nixos-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // Issue #154: laptop actions from the phone. Lock and screenshot need the

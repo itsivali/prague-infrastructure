@@ -37,14 +37,14 @@ check() { # check <desc> <expected> <actual>
 source "$health"
 set +e
 
-check "scp-style SSH remote" "gitlab.com willisivali/nixos-infrastructure" \
-  "$(gitlab_remote_parse git@gitlab.com:willisivali/nixos-infrastructure.git)"
-check "https remote" "gitlab.com willisivali/nixos-infrastructure" \
-  "$(gitlab_remote_parse https://gitlab.com/willisivali/nixos-infrastructure.git)"
+check "scp-style SSH remote" "gitlab.com willisivali/prague-infrastructure" \
+  "$(gitlab_remote_parse git@gitlab.com:willisivali/prague-infrastructure.git)"
+check "https remote" "gitlab.com willisivali/prague-infrastructure" \
+  "$(gitlab_remote_parse https://gitlab.com/willisivali/prague-infrastructure.git)"
 check "https remote without .git" "gitlab.example.org group/sub/repo" \
   "$(gitlab_remote_parse https://gitlab.example.org/group/sub/repo)"
-check "ssh:// remote with port" "gitlab.com willisivali/nixos-infrastructure" \
-  "$(gitlab_remote_parse ssh://git@gitlab.com:2222/willisivali/nixos-infrastructure.git)"
+check "ssh:// remote with port" "gitlab.com willisivali/prague-infrastructure" \
+  "$(gitlab_remote_parse ssh://git@gitlab.com:2222/willisivali/prague-infrastructure.git)"
 gitlab_remote_parse "" >/dev/null
 check "empty remote is rejected" "1" "$?"
 gitlab_remote_parse "/srv/git/repo" >/dev/null
@@ -89,7 +89,7 @@ run_health() { # run_health <state> -> sets rc, state file at $tmp/state.json
   mkdir -p "$tmp/home"
   set +e
   env PATH="$bin:$PATH" HOME="$tmp/home" STUB_STATE="$1" \
-    GITOPS_REPO="git@gitlab.com:willisivali/nixos-infrastructure.git" \
+    GITOPS_REPO="git@gitlab.com:willisivali/prague-infrastructure.git" \
     GITOPS_BRANCH=main HOST_NAME=prague \
     GITOPS_WORKTREE="$tmp/no-worktree" \
     GITLAB_RUNNER_CONFIG="$tmp/config.toml" \
@@ -105,7 +105,7 @@ check "SSH remote: healthy run exits 0" "0" "$rc"
 check "SSH remote: GitLab reachability checks https://gitlab.com" "yes" \
   "$(grep -qx 'https://gitlab.com' "$tmp/curl.log" 2>/dev/null && echo yes || echo no)"
 check "SSH remote: repository checked through the API" "yes" \
-  "$(grep -qx 'https://gitlab.com/api/v4/projects/willisivali%2Fnixos-infrastructure/repository/branches/main' "$tmp/curl.log" 2>/dev/null && echo yes || echo no)"
+  "$(grep -qx 'https://gitlab.com/api/v4/projects/willisivali%2Fprague-infrastructure/repository/branches/main' "$tmp/curl.log" 2>/dev/null && echo yes || echo no)"
 check "state file records healthy" "healthy" \
   "$(jq -r .result "$tmp/state.json" 2>/dev/null)"
 

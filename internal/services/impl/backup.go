@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/itsivali/nixos-infrastructure/internal/services"
+	"github.com/itsivali/prague-infrastructure/internal/services"
 )
 
 // ResticBackup implements services.BackupService by driving restic and

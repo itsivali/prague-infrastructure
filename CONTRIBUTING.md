@@ -17,8 +17,8 @@ This repository is a production NixOS infrastructure. All contributions must fol
 
 ```bash
 # Clone the repository
-git clone git@gitlab.com:willisivali/nixos-infrastructure.git
-cd nixos-infrastructure
+git clone git@gitlab.com:willisivali/prague-infrastructure.git
+cd prague-infrastructure
 
 # Install dependencies
 go mod download
