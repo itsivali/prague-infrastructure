@@ -104,6 +104,16 @@ To do:
   its old registration: the NixOS module
   re-registers only on a name/settings change, so the runner is now named
   prague-g<tokenGeneration> (2; check runner-token-generation).
+- Visibility 2026-12-29 (operator): the new repositories are public
+  (GitHub itsivali/prague-infrastructure, GitLab willisivali/prague-
+  infrastructure; history cleaned and gitleaks-verified); the old ones stay
+  private (their history still holds the leaked key). GitHub Actions had
+  never started a job on the private repo (account billing); public runs
+  are free. GitLab → GitHub push mirror over SSH (host keys detected in the
+  web form; the API ignores ssh_known_hosts), GitHub deploy key with write.
+  GitHub Pages from Actions at https://itsivali.github.io/prague-infrastructure/.
+  README badges: GitLab pipeline, GitHub CI, Pages (check readme-badges);
+  GitLab project badges set (pipeline, GitHub CI, project page, live status).
 - New Resend key (old one deleted by the operator) and new Bitwarden API key
   and master password in SOPS (entered by the operator).
 - Operator 2026-12-29: keeps the same PIN (exposed; risk accepted); new
