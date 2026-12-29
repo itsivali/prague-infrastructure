@@ -130,7 +130,7 @@ jobs:
           nix fmt
           git diff --exit-code --quiet
       - name: Flake check (no build)
-        run: nix flake check --no-build
+        run: nix flake check --no-build --option allow-import-from-derivation false
       - name: Evaluate prague configuration
         run: nix eval .#nixosConfigurations.prague.config.system.build.toplevel.name
 

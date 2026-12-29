@@ -130,7 +130,9 @@ nix-flake-check:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    - nix flake check --no-build
+    # No import from derivation (#4): a check reading a built file passes
+    # here, where it exists, and fails on a clean machine (GitHub CI).
+    - nix flake check --no-build --option allow-import-from-derivation false
 
 # ── Build (evaluation only, no deployment) ─────────────────────────────────
 # Deployment is handled exclusively by the GitOps reconciler (gitops-reconciler.service).

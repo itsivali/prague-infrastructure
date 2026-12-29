@@ -7,8 +7,34 @@ import (
 	"testing"
 )
 
+// fakeSystemctl answers like systemd on a host where every view unit is
+// loaded, sshd is active and the rest inactive. The two tests below used the
+// real systemctl at NixOS's path and failed on any other host (GitHub's
+// runner, new-repo issue #4); they now test the service manager, not the
+// machine.
+func fakeSystemctl(_ context.Context, _ string, args ...string) ([]byte, error) {
+	unit := args[len(args)-1]
+	switch args[0] {
+	case "show":
+		if len(args) > 1 && args[1] == "-p" {
+			return []byte("loaded\n"), nil
+		}
+		return []byte("SubState=running\n"), nil
+	case "is-active":
+		if args[1] == "sshd.service" {
+			return []byte("active\n"), nil
+		}
+		return []byte("inactive\n"), errors.New("exit status 3")
+	case "is-enabled":
+		return []byte("enabled\n"), nil
+	case "status":
+		return []byte("○ " + unit + "\n     Loaded: loaded\n"), nil
+	}
+	return nil, errors.New("unexpected systemctl call")
+}
+
 func TestServiceManagerList(t *testing.T) {
-	manager := NewServiceManager()
+	manager := &serviceManager{run: fakeSystemctl}
 
 	services, err := manager.List(context.Background())
 	if err != nil {
@@ -40,11 +66,17 @@ func TestServiceManagerList(t *testing.T) {
 		if !expectedServices[svc.Name] {
 			t.Errorf("unexpected service in list: %q", svc.Name)
 		}
+		if svc.Active != "active" && svc.Active != "inactive" {
+			t.Errorf("%s: Active = %q, want 'active' or 'inactive'", svc.Name, svc.Active)
+		}
+	}
+	if len(services) != len(expectedServices) {
+		t.Errorf("listed %d services, want all %d loaded ones", len(services), len(expectedServices))
 	}
 }
 
 func TestServiceManagerStatus(t *testing.T) {
-	manager := NewServiceManager()
+	manager := &serviceManager{run: fakeSystemctl}
 
 	// Test checking status of a service
 	status, err := manager.Status(context.Background(), "sshd.service")
@@ -59,6 +91,14 @@ func TestServiceManagerStatus(t *testing.T) {
 	// Status should have either active or inactive state
 	if status.Active != "active" && status.Active != "inactive" {
 		t.Errorf("Active = %q, want 'active' or 'inactive'", status.Active)
+	}
+	if !status.Running || !status.Enabled || status.SubState != "running" {
+		t.Errorf("status = %+v, want running, enabled, SubState running", status)
+	}
+
+	stopped, _ := manager.Status(context.Background(), "nginx.service")
+	if stopped.Running || stopped.Active != "inactive" || stopped.Message == "" {
+		t.Errorf("stopped unit = %+v, want inactive, not running, with a status line", stopped)
 	}
 }
 
