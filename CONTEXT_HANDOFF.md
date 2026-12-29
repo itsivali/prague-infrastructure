@@ -146,6 +146,10 @@ To do:
   prague-status serves (tests/tailscale-policy.py then allows only the tag).
   Status URL https://prague-status.codlet-trench.ts.net:10000/status (site,
   CSP, README badge; GitLab project badge to update).
+- Alerts (new-repo #9): the deploy alert's first line is "✅ prague gen A →
+  B · main <sha> — <newest change>", and Changes lists each change by its
+  merge request title and number (gitops_changes, from GitLab's merge commit
+  body); a merge-commit subject had made gen 70 look like a branch deploy.
 - ntfy (new-repo #7): ivali may use any topic (auth-access ivali:*:rw);
   anonymous denied. The web app's "ivali not authorized" was a 403 for a
   topic other than prague.
