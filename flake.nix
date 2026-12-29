@@ -806,18 +806,22 @@
             link = "L+ ${env.HOME}/.gitconfig";
             rules = builtins.filter (lib.hasPrefix link) c.systemd.tmpfiles.rules;
             target = lib.last (lib.splitString " " (builtins.head rules));
-            trusted = lib.hasInfix "directory = ${env.GITOPS_WORKTREE}\n" (builtins.readFile target);
           in
           if !c.fleet.deploymentHealth.enable then
             pkgs.runCommand "deployment-health-git-trust" { } "touch $out"
           else if rules == [ ] then
             throw "deployment-health-git-trust: no tmpfiles rule links ${env.HOME}/.gitconfig"
-          else if !trusted then
-            throw "deployment-health-git-trust: ${env.HOME}/.gitconfig does not trust ${env.GITOPS_WORKTREE}"
           else if (env.NIX_REMOTE or "") != "daemon" then
             throw "deployment-health-git-trust: the unit's nix must use the daemon (the store is read-only under ProtectSystem=strict)"
           else
-            pkgs.runCommand "deployment-health-git-trust" { } "touch $out";
+          # The file's content is checked when built, not read at evaluation
+          # (import from derivation fails `flake check --no-build` on a
+          # clean machine; GitHub CI, new-repo issue #4).
+            pkgs.runCommand "deployment-health-git-trust" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
+              grep -qxF "$(printf '\tdirectory = %s' ${env.GITOPS_WORKTREE})" ${target} ||
+                { echo "FAIL - ${env.HOME}/.gitconfig does not trust ${env.GITOPS_WORKTREE}"; exit 1; }
+              touch $out
+            '';
 
         # Token rotation publish path (issue #106): a rotation whose push
         # failed is pushed first on the next run, never stranded.
@@ -1273,9 +1277,10 @@
             env = svc.environment or { };
             sec = n: c.sops.secrets.${n} or null;
             rootSecret = n: (sec n) != null && (sec n).owner == "root" && (sec n).mode == "0400";
-            readOr = f: if f == null then "" else builtins.readFile f;
-            paths = lib.splitString "\n" (readOr (env.BACKUP_PATHS_FILE or null));
-            excludes = readOr (env.BACKUP_EXCLUDES_FILE or null);
+            # The options, at evaluation; the generated files the unit reads
+            # are checked when built (no import from derivation, #4).
+            paths = b.paths;
+            excludes = lib.concatStringsSep "\n" b.excludes;
             failures =
               lib.optional (!b.enable) "backups are not enabled on prague"
               ++ lib.optional ((env.RESTIC_REPOSITORY or "") != "b2:ivali-prague-restic:prague") "the repository is not b2:ivali-prague-restic:prague"
@@ -1297,7 +1302,14 @@
           in
           if failures != [ ] then
             throw "backup-on-prague: ${builtins.concatStringsSep "; " failures}"
-          else pkgs.runCommand "backup-on-prague" { } "touch $out";
+          else
+            pkgs.runCommand "backup-on-prague" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
+              for p in /home/ivali /etc/ssh /var/lib/deployment; do
+                grep -qxF "$p" ${env.BACKUP_PATHS_FILE} || { echo "FAIL - the unit's paths file lacks $p"; exit 1; }
+              done
+              grep -qxF /home/ivali/.cache ${env.BACKUP_EXCLUDES_FILE} || { echo "FAIL - the unit's excludes lack the cache"; exit 1; }
+              touch $out
+            '';
 
         # The project page (issue #158): site/ on GitHub Pages, describing
         # the system and showing the public status (#157) from the URL Nix

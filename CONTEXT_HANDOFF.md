@@ -114,6 +114,13 @@ To do:
   GitHub Pages from Actions at https://itsivali.github.io/prague-infrastructure/.
   README badges: GitLab pipeline, GitHub CI, Pages (check readme-badges);
   GitLab project badges set (pipeline, GitHub CI, project page, live status).
+- GitHub CI (new-repo #4): the first runs failed only on GitHub. Two
+  checks read built files at evaluation (deployment-health-git-trust,
+  backup-on-prague: import from derivation), which `--no-build` cannot do
+  on a clean machine; they now check those files when built, and both CI
+  configs run flake check with allow-import-from-derivation false. Two
+  service tests called the real systemctl at NixOS's path; they use a fake
+  systemctl now (reproduced RED with /run hidden in bubblewrap).
 - New Resend key (old one deleted by the operator) and new Bitwarden API key
   and master password in SOPS (entered by the operator).
 - Operator 2026-12-29: keeps the same PIN (exposed; risk accepted); new
