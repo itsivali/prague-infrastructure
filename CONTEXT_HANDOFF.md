@@ -66,6 +66,45 @@ deploy finished/failed and health failures. Secrets the operator creates
 (never the agent): the bot token from @BotFather, the PIN, the `telegram`
 operator's API token and signing key.
 
+## SECURITY INCIDENT (issue #168, 2026-12-29): the SOPS age key was public
+
+Found while migrating (GitHub push protection on the cleaned history, then
+a full gitleaks scan with default rules): commit e94b0d5 (2026-06-28,
+scripts/sops-setup.sh) held the **private age key** that decrypts every
+secrets/*.yaml; the repository was public on GitLab and GitHub until
+2026-12-29 (806 clones / 151 unique in 14 days on GitHub). Also plaintext
+in history: a Google Jules API key (secrets/jules.yaml, cc34673) and a
+Telegram bot token (secrets/telegram.yaml). The agent printed the age key
+and the old runner token into its session output by mistake.
+
+Done:
+- All three repositories made private (old GitLab, old and new GitHub;
+  the new GitLab project too). The project page on Pages is offline.
+- Operator changed the Bitwarden master password and rotated its API key.
+- New age key (public age17j2zrnwm…; .sops.yaml), every SOPS file
+  re-wrapped to it only and given a new data key (`sops rotate`);
+  verified each opens with the new key alone and refuses the leaked one.
+  keys.txt holds both identities until the deploy; the leaked one is also
+  in keys.txt.leaked-2026-06-28.bak (delete after the deploy). Check
+  `sops-recipients` (RED first) refuses the leaked key for good.
+- Rotated: api_token, api_hmac_secret, syncthing_gui_password,
+  ntfy_publish_token, restic_password (restic key c5eb24ab added; remove
+  the old key 60312460 after the deploy), gitlab-runner-token (new runner
+  62390297, enabled on both projects; delete runner 54002854 after the
+  deploy). rdp.yaml removed (unused).
+
+To do:
+- Operator: bitwarden_clientid/clientsecret/password into SOPS (command in
+  the session); new PIN (store only the hash in api_pin_hash); new ntfy
+  phone password (ntfy_ivali_hash, and the phone app); Resend API key
+  (smtp.yaml); sign in to Backblaze so the B2 key is replaced and the old
+  one deleted; revoke Jules (Google) and the Telegram bot (@BotFather).
+- Agent: rotate gitlab_token (self-rotate) right before the deploy;
+  revoke tailscale_authkey in the admin console and drop it (the node is
+  logged in); grafana admin password via grafana-cli; remove the leaked
+  identity from keys.txt; update the Bitwarden restic item; then strip the
+  key, jules.yaml and telegram.yaml from the new history before any push.
+
 ## In progress — this branch (issue #167): the repository becomes prague-infrastructure
 
 `architecture/rename-the-repository-to-prague-infrastructure-`, stacked on
