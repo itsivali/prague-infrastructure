@@ -88,7 +88,8 @@ Done:
   in keys.txt.leaked-2026-06-28.bak (delete after the deploy). Check
   `sops-recipients` (RED first) refuses the leaked key for good.
 - Rotated: api_token, api_hmac_secret, syncthing_gui_password,
-  ntfy_publish_token, restic_password (restic key c5eb24ab added; remove
+  ntfy_publish_token, restic_b2_env (new B2 key prague-restic-2; delete
+  prague-restic after the deploy), restic_password (restic key c5eb24ab added; remove
   the old key 60312460 after the deploy), gitlab-runner-token (new runner
   62390297, enabled on both projects; delete runner 54002854 after the
   deploy). rdp.yaml removed (unused).
@@ -97,8 +98,7 @@ To do:
 - Operator: bitwarden_clientid/clientsecret/password into SOPS (command in
   the session); new PIN (store only the hash in api_pin_hash); new ntfy
   phone password (ntfy_ivali_hash, and the phone app); Resend API key
-  (smtp.yaml); sign in to Backblaze so the B2 key is replaced and the old
-  one deleted; revoke Jules (Google) and the Telegram bot (@BotFather).
+  (smtp.yaml); revoke Jules (Google) and the Telegram bot (@BotFather).
 - Agent: rotate gitlab_token (self-rotate) right before the deploy;
   revoke tailscale_authkey in the admin console and drop it (the node is
   logged in); grafana admin password via grafana-cli; remove the leaked
