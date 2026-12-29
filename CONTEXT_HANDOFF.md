@@ -146,6 +146,10 @@ To do:
   prague-status serves (tests/tailscale-policy.py then allows only the tag).
   Status URL https://prague-status.codlet-trench.ts.net:10000/status (site,
   CSP, README badge; GitLab project badge to update).
+- LocalSend (new-repo #11): always running — Restart=always (quitting from
+  the tray brings it back in 3 s, no start limit), and ExecStartPre sets its
+  flutter.ls_minimize_to_tray preference (closing the window keeps it in the
+  tray; set before every start because the app writes its prefs back).
 - Alerts (new-repo #9): the deploy alert's first line is "✅ prague gen A →
   B · main <sha> — <newest change>", and Changes lists each change by its
   merge request title and number (gitops_changes, from GitLab's merge commit

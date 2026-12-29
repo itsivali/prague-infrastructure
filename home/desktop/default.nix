@@ -101,16 +101,33 @@ in
 
   # LocalSend starts at login, hidden in the tray, so the phone can send to
   # prague without opening it first (issue #139). It stops with the session.
+  # New-repo #11: it is always running. Closing the window minimizes it to
+  # the tray (its own setting, set before every start, since the app writes
+  # its preferences back), and quitting from the tray brings it back in the
+  # background a few seconds later.
   systemd.user.services.localsend = lib.mkIf (localsend.enable or false) {
     Unit = {
       Description = "LocalSend (nearby file transfer)";
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
+      # Quit repeatedly and it still comes back.
+      StartLimitIntervalSec = 0;
     };
     Service = {
+      ExecStartPre = "${pkgs.writeShellScript "localsend-minimize-to-tray" ''
+        prefs="$HOME/.local/share/org.localsend.localsend_app/shared_preferences.json"
+        mkdir -p "$(dirname "$prefs")"
+        [ -s "$prefs" ] || echo '{}' > "$prefs"
+        tmp="$(mktemp "$prefs.XXXXXX")"
+        if ${pkgs.jq}/bin/jq '."flutter.ls_minimize_to_tray" = true' "$prefs" > "$tmp"; then
+          mv -f "$tmp" "$prefs"
+        else
+          rm -f "$tmp"
+        fi
+      ''}";
       ExecStart = "${localsend.package}/bin/localsend_app --hidden";
-      Restart = "on-failure";
-      RestartSec = 10;
+      Restart = "always";
+      RestartSec = 3;
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };

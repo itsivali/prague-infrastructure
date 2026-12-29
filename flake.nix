@@ -599,12 +599,24 @@
                 "the localsend service does not stop with the session"
               ++ lib.optional (unit != null && !(lib.hasInfix (builtins.unsafeDiscardStringContext "${c.programs.localsend.package}/bin/localsend_app") exec))
                 "the localsend service does not run the installed LocalSend"
-              ++ lib.optional (unit != null && !(lib.hasInfix "--hidden" exec)) "LocalSend opens a window at login instead of the tray";
+              ++ lib.optional (unit != null && !(lib.hasInfix "--hidden" exec)) "LocalSend opens a window at login instead of the tray"
+              # New-repo #11: always running — quitting from the tray brings it
+              # back in the background, and closing the window minimizes it to
+              # the tray (its own minimize-to-tray setting, set before each start).
+              ++ lib.optional (unit != null && (unit.Service.Restart or "") != "always")
+                "quitting LocalSend leaves it stopped (Restart is not always)"
+              ++ lib.optional (unit != null && (unit.Service.ExecStartPre or null) == null)
+                "nothing sets LocalSend's minimize-to-tray before it starts";
+            pre = toString (unit.Service.ExecStartPre or "");
           in
           if failures != [ ] then
             throw "localsend: ${builtins.concatStringsSep "; " failures}"
           else
-            pkgs.runCommand "localsend" { } "touch $out";
+            pkgs.runCommand "localsend" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
+              grep -q 'flutter.ls_minimize_to_tray' ${pre} && grep -q 'true' ${pre} ||
+                { echo "FAIL - the pre-start step does not turn on minimize to tray"; exit 1; }
+              touch $out
+            '';
 
         # Boot menu (issue #133): the theme GRUB actually loads (theme.txt at
         # the directory root, 8-bit RGB/RGBA images, fonts whose pf2 names
