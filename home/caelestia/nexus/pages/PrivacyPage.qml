@@ -19,7 +19,7 @@ PageBase {
 
     title: Tr.tr("Notifications & privacy")
 
-    property var focus: null
+    property var focusStatus: null
     property bool hasFprint
     property bool hasHowdy
 
@@ -41,7 +41,7 @@ PageBase {
             stdout: StdioCollector {
                 onStreamFinished: {
                     try {
-                        root.focus = JSON.parse(text);
+                        root.focusStatus = JSON.parse(text);
                     } catch (e) {}
                 }
             }
@@ -106,14 +106,14 @@ PageBase {
         }
 
         Repeater {
-            model: (root.focus?.modes ?? []).filter(m => m.silence)
+            model: (root.focusStatus?.modes ?? []).filter(m => m.silence)
 
             InfoRow {
                 required property var modelData
                 required property int index
 
                 first: index === 0
-                last: index === (root.focus?.modes ?? []).filter(m => m.silence).length - 1
+                last: index === (root.focusStatus?.modes ?? []).filter(m => m.silence).length - 1
                 icon: modelData.icon
                 label: modelData.label
                 value: modelData.allow?.length ? modelData.allow.join(", ") : Tr.tr("None")
