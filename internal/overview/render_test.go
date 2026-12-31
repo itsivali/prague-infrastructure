@@ -35,7 +35,13 @@ func fixture() Snapshot {
 			{Name: "operations-web-ui.service", State: "active"},
 		},
 		Workspace: Workspace{IsRepo: true, Branch: "feature/a-pretty-overview", Ahead: 2, Modified: 3, Untracked: 1},
-		System:    System{DiskUsedPct: 22, MemUsed: 4400 << 20, MemTotal: 7800 << 20, Load1: 0.42, Uptime: 52 * time.Hour},
+		System: System{DiskUsedPct: 22, MemUsed: 4400 << 20, MemTotal: 7800 << 20, Load1: 0.42, Uptime: 52 * time.Hour,
+			SwapUsed: 150 << 20, SwapTotal: 8 << 30, TempC: 54, BatteryPct: 97, BatteryStatus: "Charging"},
+		Control: Control{Known: true, Jobs: []JobLine{
+			{Kind: "shell", Detail: "uptime", State: "succeeded", At: now.Add(-4 * time.Minute)},
+			{Kind: "launch", Detail: "", State: "running", At: now.Add(-1 * time.Minute)},
+			{Kind: "deploy", State: "failed", At: now.Add(-3 * time.Hour)},
+		}},
 	}
 }
 

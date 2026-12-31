@@ -32,7 +32,12 @@ const (
 // decodeStrict reads a small JSON body into dst, rejecting unknown fields
 // and trailing data. An empty body counts as {}.
 func (s *Server) decodeStrict(w http.ResponseWriter, r *http.Request, dst any) bool {
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxJobBody))
+	return s.decodeStrictLimit(w, r, dst, maxJobBody)
+}
+
+// decodeStrictLimit is decodeStrict for a body of at most limit bytes.
+func (s *Server) decodeStrictLimit(w http.ResponseWriter, r *http.Request, dst any, limit int64) bool {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
 	if err != nil {
 		s.v1Error(w, r, http.StatusBadRequest, "bad_request", "request body too large or unreadable")
 		return false
@@ -53,15 +58,20 @@ func (s *Server) decodeStrict(w http.ResponseWriter, r *http.Request, dst any) b
 	return true
 }
 
-// submit records and starts a job, then answers 202 with it. The job's
-// actor is the calling operator (issue #123).
+// submit records and starts a job on the operations lane, then answers
+// 202 with it. The job's actor is the calling operator (issue #123).
 func (s *Server) submit(w http.ResponseWriter, r *http.Request, kind string, params map[string]string, timeout time.Duration, fn jobs.Func) {
 	if s.jobs == nil {
 		s.v1Error(w, r, http.StatusServiceUnavailable, "unavailable", "background operations are unavailable")
 		return
 	}
+	s.submitOn(s.jobs, w, r, kind, params, timeout, fn)
+}
+
+// submitOn is submit on a given lane (the operations or the task lane).
+func (s *Server) submitOn(m *jobs.Manager, w http.ResponseWriter, r *http.Request, kind string, params map[string]string, timeout time.Duration, fn jobs.Func) {
 	actor := callerOf(r).Name
-	job, err := s.jobs.Submit(kind, actor, requestID(r), params, timeout, fn)
+	job, err := m.Submit(kind, actor, requestID(r), params, timeout, fn)
 	if errors.Is(err, jobs.ErrBusy) {
 		s.v1Error(w, r, http.StatusConflict, "conflict", "another operation is in progress; see GET /api/v1/jobs")
 		return

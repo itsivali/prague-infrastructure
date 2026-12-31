@@ -68,7 +68,8 @@ separated): the app's own tailnet origin (issue #151).
 Laptop actions (issue #154): POST /api/v1/laptop/{lock,reboot,poweroff,
 screenshot}. Lock locks the user's graphical session through logind;
 reboot and power off go through systemd (polkit allows the API's user) and
-wait for a running deploy; IVALI_API_GRIM is the screenshot tool.
+wait for a running deploy; IVALI_API_GRIM is the screenshot tool;
+IVALI_API_ROUTINES_FILE holds the routines the phone may run (#170).
 
 Public status (issue #157): IVALI_API_PUBLIC_SOCKET is the Unix socket
 Tailscale Funnel publishes to the internet. It answers only GET /status:
@@ -112,7 +113,8 @@ is then "insecure" with the admin role.`,
 				// it on the app's assets and every POST.
 				AllowedOrigins: parseUnitList(os.Getenv("IVALI_API_ALLOWED_ORIGINS")),
 				// Laptop actions (issue #154): the screenshot tool.
-				Grim: os.Getenv("IVALI_API_GRIM"),
+				Grim:         os.Getenv("IVALI_API_GRIM"),
+				RoutinesFile: os.Getenv("IVALI_API_ROUTINES_FILE"),
 				// The public read-only status socket (issue #157).
 				PublicSocket: os.Getenv("IVALI_API_PUBLIC_SOCKET"),
 			}

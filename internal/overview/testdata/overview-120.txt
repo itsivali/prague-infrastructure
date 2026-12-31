@@ -9,5 +9,12 @@
 ╭─ Workspace ─────────────────────────────────────────╮ ╭─ System ────────────────────────────────────────────╮
 │ feature/a-pretty-overview  ↑2                       │ │ disk  ▓▓░░░░░░░░ 22%                                │
 │ 3 modified · 1 new                                  │ │ mem   4.3 / 7.6 GiB · load 0.42                     │
+│                                                     │ │ swap 0.1 GiB · cpu 54°C · bat 97% ↑                 │
 ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+╭─ Control plane ─────────────────────────────────────────────────────────────────── phone · ivali dashboard ─╮
+│ ● api active · desktop, shell, repo and system from the phone                                               │
+│ ✓ shell    uptime · succeeded · 4 min ago                                                                   │
+│ ◌ launch   · running · 1 min ago                                                                            │
+│ ✗ deploy   · failed · 3h ago                                                                                │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
   ivali flow start · ivali drift · ivali dashboard · ivali --help

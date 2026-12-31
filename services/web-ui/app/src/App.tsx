@@ -1,14 +1,19 @@
-import { ArrowUpRight, Camera, Download, Lock, Power, RefreshCw, RotateCcw, RotateCw, Rocket } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Camera, Download, Lock, LockOpen, Power, RefreshCw, RotateCcw, RotateCw, Rocket } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { JobLog } from "@/components/JobLog";
+import { AutomatePanel } from "@/components/panels/AutomatePanel";
+import { DesktopPanel } from "@/components/panels/DesktopPanel";
+import { RepoPanel } from "@/components/panels/RepoPanel";
+import { SystemPanel } from "@/components/panels/SystemPanel";
 import { Dot, Empty, Row, Section, Stat } from "@/components/parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api } from "@/lib/api";
+import type { Act, JobRequest } from "@/lib/act";
+import { api, ApiError } from "@/lib/api";
 import { jobTone, relativeTime, shortSha, summarize, unitName, type Tone } from "@/lib/status";
 import type { Deployment, Drift, Generation, Health, Identity, Job, Service } from "@/lib/types";
 import { usePoll } from "@/lib/usePoll";
@@ -23,12 +28,24 @@ interface Pending {
 
 const nav = [
   ["overview", "Overview"],
+  ["desktop", "Desktop"],
+  ["automate", "Automate"],
+  ["system", "System"],
+  ["repo", "Repo"],
   ["deploy", "Deploy"],
   ["health", "Health"],
   ["services", "Services"],
-  ["laptop", "Laptop"],
+  ["laptop", "Power"],
   ["jobs", "Jobs"],
 ] as const;
+
+// Session commands run on the API's task lane (issue #170): they neither
+// wait for nor block deploys, rollbacks, restarts and power actions.
+const taskKinds = new Set<Job["kind"]>(["shell", "routine", "fetch", "pull", "check"]);
+
+// A PIN confirmed in the last five minutes is reused for quick controls
+// (volume, media, windows, apps…). It lives only in this page's memory.
+const PIN_MEMORY_MS = 5 * 60_000;
 
 export default function App() {
   const me = usePoll(() => api.get<Identity>("/me"), 60_000);
@@ -43,6 +60,27 @@ export default function App() {
   const [pending, setPending] = useState<Pending>();
   const [openJob, setOpenJob] = useState<string>();
   const [shot, setShot] = useState<{ src: string; at: Date }>();
+  const remembered = useRef<{ pin: string; until: number }>(undefined);
+  const [unlockedUntil, setUnlockedUntil] = useState(0);
+  const [notice, setNotice] = useState<{ text: string; tone: Tone; at: number }>();
+  const [, tick] = useState(0);
+
+  useEffect(() => {
+    if (!unlockedUntil) return;
+    const id = setInterval(() => {
+      tick((n) => n + 1);
+      if (Date.now() >= unlockedUntil) {
+        remembered.current = undefined;
+        setUnlockedUntil(0);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [unlockedUntil]);
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(undefined), 4000);
+    return () => clearTimeout(id);
+  }, [notice]);
 
   if (me.error?.status === 401) return <NotOperator />;
 
@@ -51,13 +89,51 @@ export default function App() {
   const canRestart = role === "admin" || role === "operator";
   const verdict = summarize(health.data, drift.data, services.data);
   const reachable = !(me.error?.code === "network" || health.error?.code === "network");
-  const running = (jobs.data ?? []).find((j) => j.state === "running" || j.state === "queued");
+  const active = (jobs.data ?? []).filter((j) => j.state === "running" || j.state === "queued");
+  const running = active.find((j) => !taskKinds.has(j.kind));
+  const runningTask = active.find((j) => taskKinds.has(j.kind));
 
+  function remember(pin: string) {
+    const until = Date.now() + PIN_MEMORY_MS;
+    remembered.current = { pin, until };
+    setUnlockedUntil(until);
+  }
+  function forget() {
+    remembered.current = undefined;
+    setUnlockedUntil(0);
+  }
+  function say(text: string, tone: Tone = "active") {
+    setNotice({ text, tone, at: Date.now() });
+  }
+  // Every confirmed PIN also unlocks the quick controls for five minutes.
   function confirm(p: Pending) {
-    setPending(p);
+    setPending({
+      ...p,
+      run: async (pin) => {
+        await p.run(pin);
+        remember(pin);
+      },
+    });
+  }
+  // quick runs with the remembered PIN, asking for it when there is none
+  // or the API refused it.
+  function quick(title: string, run: (pin: string) => Promise<void>) {
+    const r = remembered.current;
+    if (r && r.until > Date.now()) {
+      run(r.pin).catch((err) => {
+        if (err instanceof ApiError && err.status === 401 && err.code !== "pin_locked") {
+          forget();
+          quick(title, run);
+          return;
+        }
+        say(err instanceof ApiError ? err.message : "Something went wrong.", "bad");
+      });
+      return;
+    }
+    confirm({ title, description: "Confirm with your PIN. Quick controls then stay unlocked on this phone for five minutes.", action: "Unlock", run });
   }
   // job confirms a mutation that starts a job, then opens the job's log.
-  function job(p: Omit<Pending, "run"> & { start: (pin: string) => Promise<Job> }) {
+  function job(p: JobRequest) {
     const { start, ...rest } = p;
     confirm({
       ...rest,
@@ -68,6 +144,15 @@ export default function App() {
       },
     });
   }
+  // quickJob is a job started with the remembered PIN.
+  function quickJob(p: JobRequest) {
+    quick(p.title, async (pin) => {
+      const j = await p.start(pin);
+      void jobs.refresh();
+      setOpenJob(j.id);
+    });
+  }
+  const act: Act = { role, quick, job, quickJob, say };
   async function capture(pin: string) {
     const img = await api.postBlob("/laptop/screenshot", pin);
     setShot({ src: await dataURL(img), at: new Date() });
@@ -84,7 +169,14 @@ export default function App() {
             <Dot tone={reachable ? verdict.tone : "bad"} pulse />
             <span className="font-display text-2xl italic text-ink">prague</span>
           </div>
-          <p className="eyebrow">{me.data ? `${me.data.name} · ${me.data.role}` : "…"}</p>
+          <div className="flex items-center gap-3">
+            {unlockedUntil > 0 && (
+              <button onClick={forget} aria-label="Lock quick controls" className="flex items-center gap-1.5 rounded-full border border-gold/40 px-2.5 py-1 text-[0.68rem] text-gold-soft">
+                <LockOpen className="size-3" /> {countdown(unlockedUntil)}
+              </button>
+            )}
+            <p className="eyebrow">{me.data ? `${me.data.name} · ${me.data.role}` : "…"}</p>
+          </div>
         </header>
 
         {/* 01 — the verdict */}
@@ -350,14 +442,19 @@ export default function App() {
             {role === "viewer" && <p className="mt-5 text-xs text-muted">Laptop actions need the operator role; reboot and power off need admin.</p>}
           </Section>
 
-          {/* 06 — jobs */}
-          <Section id="jobs" index={6} eyebrow="Jobs" title="Recent operations">
+          <DesktopPanel index={6} act={act} />
+          <AutomatePanel index={7} act={act} jobs={jobs.data} />
+          <SystemPanel index={8} />
+          <RepoPanel index={9} act={act} busy={!!runningTask} />
+
+          {/* 10 — jobs */}
+          <Section id="jobs" index={10} eyebrow="Jobs" title="Recent operations">
             {(jobs.data ?? []).slice(0, 10).map((j) => (
               <Row key={j.id} onClick={() => setOpenJob(j.id)}>
                 <Dot tone={jobTone(j.state)} pulse={j.state === "running"} />
                 <span className="text-sm capitalize text-ink">{j.kind}</span>
                 <span className="flex-1 truncate text-xs text-muted">
-                  {j.params?.unit ?? j.params?.generation ?? ""} {j.actor}
+                  {j.params?.unit ?? j.params?.generation ?? j.params?.routine ?? j.params?.check ?? j.params?.command ?? ""} {j.actor}
                 </span>
                 <Badge tone={jobTone(j.state)}>{j.state}</Badge>
                 <span className="w-16 text-right text-xs text-muted">{relativeTime(j.created)}</span>
@@ -372,10 +469,18 @@ export default function App() {
         </footer>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="flex gap-1 rounded-full border border-line bg-surface/90 p-1 shadow-xl backdrop-blur-md">
+      {notice && (
+        <div role="status" className="fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
+          <p key={notice.at} className={`animate-rise rounded-full border bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-md ${{ ok: "border-ok/30 text-ok", warn: "border-warn/30 text-warn", bad: "border-bad/40 text-bad", active: "border-gold/40 text-gold-soft", unknown: "border-line text-muted" }[notice.tone]}`}>
+            {notice.text}
+          </p>
+        </div>
+      )}
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface/90 p-1 shadow-xl backdrop-blur-md [scrollbar-width:none]">
           {nav.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="rounded-full px-3 py-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:bg-raised hover:text-ink">
+            <a key={id} href={`#${id}`} className="shrink-0 rounded-full px-3 py-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:bg-raised hover:text-ink">
               {label}
             </a>
           ))}
@@ -423,6 +528,11 @@ function NotOperator() {
       </div>
     </div>
   );
+}
+
+function countdown(until: number): string {
+  const s = Math.max(0, Math.round((until - Date.now()) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function verdictColour(tone: Tone): string {

@@ -80,6 +80,7 @@ func Render(s Snapshot, width int, colour bool) string {
 			out = append(out, c...)
 		}
 	}
+	out = append(out, p.box("Control plane", "phone · ivali dashboard", controlLines(p, s), w)...)
 	hint := "  ivali flow start · ivali drift · ivali dashboard · ivali --help"
 	out = append(out, p.dim(ansi.Truncate(hint, w, "…")))
 	return strings.Join(out, "\n") + "\n"
@@ -298,7 +299,70 @@ func systemLines(p painter, s Snapshot) []string {
 	disk := p.label("disk  ") + bar + " " + p.value(fmt.Sprintf("%.0f%%", pct))
 	mem := p.label("mem   ") + p.value(fmt.Sprintf("%.1f / %.1f GiB", gib(sys.MemUsed), gib(sys.MemTotal))) +
 		p.dim(" · ") + p.label("load ") + p.value(fmt.Sprintf("%.2f", sys.Load1))
-	return []string{disk, mem}
+	lines := []string{disk, mem}
+	var extra []string
+	if sys.SwapTotal > 0 {
+		extra = append(extra, p.label("swap ")+p.value(fmt.Sprintf("%.1f GiB", gib(sys.SwapUsed))))
+	}
+	if sys.TempC > 0 {
+		t := p.value(fmt.Sprintf("%.0f°C", sys.TempC))
+		if sys.TempC >= 85 {
+			t = p.fg(red, fmt.Sprintf("%.0f°C", sys.TempC))
+		}
+		extra = append(extra, p.label("cpu ")+t)
+	}
+	if sys.BatteryStatus != "" {
+		b := p.value(fmt.Sprintf("%d%%", sys.BatteryPct))
+		if sys.BatteryPct <= 15 && sys.BatteryStatus == "Discharging" {
+			b = p.fg(red, fmt.Sprintf("%d%%", sys.BatteryPct))
+		}
+		if sys.BatteryStatus == "Charging" {
+			b += p.dim(" ↑")
+		}
+		extra = append(extra, p.label("bat ")+b)
+	}
+	if len(extra) > 0 {
+		lines = append(lines, strings.Join(extra, p.dim(" · ")))
+	}
+	return lines
+}
+
+// controlLines are the API's state and its latest jobs (issue #170).
+func controlLines(p painter, s Snapshot) []string {
+	api := p.dim("● api not on this host")
+	for _, u := range s.Units {
+		if u.Name == "operations-web-ui.service" {
+			if u.State == "active" {
+				api = p.fg(green, "●") + " " + p.value("api active") + p.dim(" · desktop, shell, repo and system from the phone")
+			} else {
+				api = p.fg(red, "● api "+u.State)
+			}
+		}
+	}
+	out := []string{api}
+	if !s.Control.Known {
+		return out
+	}
+	if len(s.Control.Jobs) == 0 {
+		return append(out, p.dim("no jobs yet"))
+	}
+	for _, j := range s.Control.Jobs {
+		var st string
+		switch j.State {
+		case "succeeded":
+			st = p.fg(green, "✓")
+		case "failed", "interrupted":
+			st = p.fg(red, "✗")
+		default:
+			st = p.fg(yellow, "◌")
+		}
+		line := st + " " + p.label(fmt.Sprintf("%-8s", j.Kind))
+		if j.Detail != "" {
+			line += " " + p.value(j.Detail)
+		}
+		out = append(out, line+p.dim(" · "+j.State+" · "+ago(s.Now, j.At)))
+	}
+	return out
 }
 
 func gib(b uint64) float64 { return float64(b) / (1 << 30) }
