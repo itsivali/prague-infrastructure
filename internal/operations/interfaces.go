@@ -1,6 +1,9 @@
 package operations
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // DeploymentService manages NixOS deployments.
 type DeploymentService interface {
@@ -65,6 +68,44 @@ type Laptop interface {
 	PowerOff(ctx context.Context) error
 	// Screenshot captures the screen as a JPEG.
 	Screenshot(ctx context.Context) ([]byte, error)
+}
+
+// Desktop automates the user session (desktop.go, issue #170).
+type Desktop interface {
+	Apps(ctx context.Context) ([]App, error)
+	Launch(ctx context.Context, id string) error
+	Windows(ctx context.Context) ([]Window, error)
+	// Window focuses or closes one ("focus", "close").
+	Window(ctx context.Context, address, action string) error
+	Workspace(ctx context.Context, n int) error
+	Controls(ctx context.Context) (*Controls, error)
+	SetVolume(ctx context.Context, level *float64, mute *bool) error
+	SetBrightness(ctx context.Context, pct int) error
+	Media(ctx context.Context, action string) error
+	Notify(ctx context.Context, title, body string) error
+	Open(ctx context.Context, url string) error
+	Clipboard(ctx context.Context) (string, error)
+	SetClipboard(ctx context.Context, text string) error
+	// Command runs a shell command line; line gets each output line.
+	Command(ctx context.Context, command string, timeout time.Duration, line func(string)) (*CommandResult, error)
+	Routines() []Routine
+	Routine(name string) (Routine, bool)
+	RunRoutine(ctx context.Context, name string, timeout time.Duration, line func(string)) (*CommandResult, error)
+}
+
+// SystemInfoService reads the machine's live state and fastfetch summary.
+type SystemInfoService interface {
+	Info(ctx context.Context) (*SystemInfo, error)
+}
+
+// RepoService reads and updates the repository checkout (repo.go).
+type RepoService interface {
+	Status(ctx context.Context) (*RepoStatus, error)
+	Fetch(ctx context.Context, line func(string)) (*CommandResult, error)
+	Pull(ctx context.Context, line func(string)) (*CommandResult, error)
+	Checks(ctx context.Context) ([]string, error)
+	// RunCheck builds one check; "" runs the whole flake check.
+	RunCheck(ctx context.Context, name string, line func(string)) (*CommandResult, error)
 }
 
 // AuditLogger records operational actions.

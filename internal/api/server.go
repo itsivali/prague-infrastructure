@@ -71,6 +71,15 @@ type Server struct {
 	laptop     operations.Laptop
 	deployBusy func() bool
 
+	// Desktop automation, system information and the repository (issue
+	// #170, v1_desktop.go). tasks is the job lane for session commands,
+	// separate from the operations lane (jobs) so a long check never
+	// blocks a deploy; nil uses jobs.
+	desktop operations.Desktop
+	sysinfo operations.SystemInfoService
+	repo    operations.RepoService
+	tasks   *jobs.Manager
+
 	// The public read-only status (public.go, issue #157): its socket,
 	// cache and the uptime source. Empty socket: none.
 	publicSocket string
@@ -114,6 +123,9 @@ type Config struct {
 	// PublicSocket is the Unix socket Tailscale Funnel publishes: only
 	// GET /status, read-only and anonymous (issue #157). Empty: none.
 	PublicSocket string
+	// RoutinesFile is the JSON of named routines the phone may run
+	// (issue #170). Empty: none.
+	RoutinesFile string
 }
 
 // rateLimiter provides token-bucket rate limiting per IP
@@ -224,6 +236,9 @@ func NewServer(cfg Config) *Server {
 		generations:    operations.NewGenerationService(),
 		services:       operations.NewServiceManager(),
 		laptop:         operations.NewLaptop(cfg.Grim),
+		desktop:        operations.NewDesktop(cfg.RoutinesFile),
+		sysinfo:        operations.NewSystemInfo(),
+		repo:           operations.NewRepo(cfg.RepoDir),
 		deployBusy:     func() bool { return lockHeld(deployLockPath) },
 		audit:          audit,
 		operators:      cfg.Operators,
@@ -257,6 +272,15 @@ func (s *Server) Start() error {
 			return fmt.Errorf("job store: %w", err)
 		}
 		s.attachJobs(m)
+	}
+	// The task lane shares the job directory, so GET /jobs lists both.
+	if s.tasks == nil && s.desktop != nil {
+		m, err := jobs.New(s.jobsDir)
+		if err != nil {
+			return fmt.Errorf("task store: %w", err)
+		}
+		m.OnChange = s.publishJob
+		s.tasks = m
 	}
 
 	handler := s.Handler()

@@ -22,6 +22,22 @@ const reads: Record<string, unknown> = {
   "/api/v1/jobs/j-lock": { id: "j-lock", kind: "lock", state: "succeeded", actor: "ivali", created: now },
   "/api/v1/jobs/j-reboot": { id: "j-reboot", kind: "reboot", state: "running", actor: "ivali", created: now },
   "/api/v1/jobs/j-new": { id: "j-new", kind: "deploy", state: "running", actor: "ivali", created: now },
+  // Issue #170: the desktop, system information, routines and the repository.
+  "/api/v1/system": {
+    timestamp: now,
+    live: {
+      cpu_percent: 12, cores: 2, load: [0.5, 0.4, 0.3], mem_total: 16e9, mem_used: 4e9, mem_available: 12e9, mem_cached: 2e9,
+      swap_total: 8e9, swap_used: 1e8, uptime_seconds: 7300, temp_celsius: 51, battery: { percent: 97, status: "Charging" },
+      disks: [{ mount: "/", total: 2e11, used: 4e10 }], processes: [{ pid: 42, name: "firefox", rss: 6e8, mem_percent: 3.8 }],
+    },
+    about: { user: "ivali", host: "prague", os: "NixOS 26.11 (Zokor)", kernel: "7.2.10-zen1 x86_64", packages: "1293 (nix-system)", shell: "zsh", wm: "Hyprland 0.56.2 (Wayland)", cpu: "AMD A6-9225", gpu: ["AMD Radeon R4"] },
+  },
+  "/api/v1/desktop/controls": { volume: 0.4, muted: false, brightness: 80, media: { player: "spotify", status: "Playing", title: "Says" }, workspace: 1 },
+  "/api/v1/desktop/windows": [{ address: "0xa", class: "foot", title: "zsh", workspace: 1, pid: 1, focused: true }],
+  "/api/v1/desktop/apps": [{ id: "firefox.desktop", name: "Firefox", comment: "Browse the web" }],
+  "/api/v1/routines": [{ name: "focus", description: "Pause media, mute and dim" }],
+  "/api/v1/repo": { path: "/r", branch: "main", upstream: "gitlab/main", ahead: 0, behind: 2, head: sha, changes: [], changed: 0, commits: [{ sha, subject: "feat: phone control", author: "Willis", date: now }] },
+  "/api/v1/repo/checks": ["api-polkit", "prague-only"],
 };
 
 function json(status: number, body: unknown) {
@@ -106,6 +122,45 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: /Reboot/ }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/unreachable until it is back/)).toBeInTheDocument();
+  });
+
+  // Issue #170: fastfetch and live meters.
+  it("shows the system like fastfetch", async () => {
+    render(<App />);
+    expect(await screen.findByText("NixOS 26.11 (Zokor)")).toBeInTheDocument();
+    expect(screen.getByText("Hyprland 0.56.2 (Wayland)")).toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Memory" })).toHaveAttribute("aria-valuenow", "25");
+    expect(screen.getByText("feat: phone control")).toBeInTheDocument();
+  });
+
+  it("asks for the PIN once, then reuses it for quick controls", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Unlock" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Lock quick controls" })).toBeInTheDocument();
+
+    const posts = () => (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls.filter(([, i]) => i.method === "POST").map(([u]) => u);
+    fireEvent.click(screen.getByRole("button", { name: "Workspace 3" }));
+    await waitFor(() => expect(posts()).toContain("/api/v1/desktop/workspace"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(posts()).toEqual(["/api/v1/desktop/media/play-pause", "/api/v1/desktop/workspace"]);
+  });
+
+  it("always asks for the PIN before running a shell command", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    const shell = screen.getByLabelText("Command").closest("form")!;
+    fireEvent.change(within(shell).getByLabelText("Command"), { target: { value: "uptime" } });
+    fireEvent.click(within(shell).getByRole("button", { name: /Run/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/uptime/)).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Run" }));
+    await waitFor(() => expect(screen.getByText("Job j-new")).toBeInTheDocument());
   });
 
   it("explains a stranger", async () => {

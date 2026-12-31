@@ -7,10 +7,11 @@ in
 {
   programs.zsh.initContent = ''
     ######################################################################
-    # Overview on cd into the repo (issue #143): `ivali overview` reads
+    # Overview on cd into the repo (issues #143, #170): `ivali overview` reads
     # local state only (deploy records, health results, systemd, git,
-    # /proc), so it is fast enough for every new shell. `ivali dashboard`
-    # is the full TUI.
+    # /proc, the API's job records), so it is fast enough for every new
+    # shell; its Control plane card shows the API and its latest jobs.
+    # `ivali dashboard` is the full TUI and opens on its Control tab.
     ######################################################################
     _ivali_auto_dashboard() {
       # Only trigger on interactive terminals

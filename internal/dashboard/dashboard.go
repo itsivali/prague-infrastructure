@@ -13,6 +13,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"github.com/itsivali/prague-infrastructure/internal/observability"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
+	"github.com/itsivali/prague-infrastructure/internal/overview"
 	"github.com/itsivali/prague-infrastructure/internal/repository"
 	"github.com/itsivali/prague-infrastructure/internal/scanner"
 	"github.com/itsivali/prague-infrastructure/internal/terminal"
@@ -64,14 +66,26 @@ type model struct {
 	genConfirm   bool
 
 	modules []scanner.Module
+
+	// The Control tab (issue #170): the control plane as the cd overview
+	// shows it, and the live system readings the phone app gets.
+	control     overview.Snapshot
+	controlLive *operations.SystemInfo
+	sysinfo     operations.SystemInfoService
 }
+
+// controlTab is the Control tab's index: last, so the others keep theirs;
+// the dashboard opens on it.
+const controlTab = 8
 
 func New(repo *repository.Repository, term *terminal.Terminal) tea.Model {
 	return &model{
-		repo:     repo,
-		term:     term,
-		tabs:     []string{"Overview", "Modules", "Health", "Domains", "Git Log", "Generations", "Observability", "Docs"},
-		tabIcons: []string{"", "", "", "", "", "", "", ""},
+		repo:      repo,
+		term:      term,
+		tabs:      []string{"Overview", "Modules", "Health", "Domains", "Git Log", "Generations", "Observability", "Docs", "Control"},
+		tabIcons:  []string{"", "", "", "", "", "", "", "", ""},
+		activeTab: controlTab,
+		sysinfo:   operations.NewSystemInfo(),
 	}
 }
 
@@ -98,6 +112,7 @@ func (m *model) refreshCmd() tea.Cmd {
 			return errMsg(err)
 		}
 		m.modules = m.repo.Result.AllModules
+		m.refreshControl()
 		return refreshDone(time.Now())
 	}
 }
@@ -400,6 +415,8 @@ func (m *model) View() string {
 		b.WriteString(m.renderObservability())
 	case 7:
 		b.WriteString(m.renderDocs())
+	case controlTab:
+		b.WriteString(m.renderControl())
 	}
 
 	b.WriteString("\n")

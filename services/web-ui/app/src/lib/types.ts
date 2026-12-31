@@ -77,7 +77,7 @@ export type JobState = "queued" | "running" | "succeeded" | "failed" | "interrup
 
 export interface Job {
   id: string;
-  kind: "deploy" | "rollback" | "restart";
+  kind: "deploy" | "rollback" | "restart" | "lock" | "reboot" | "poweroff" | "shell" | "routine" | "fetch" | "pull" | "check";
   state: JobState;
   actor: string;
   request_id?: string;
@@ -86,6 +86,94 @@ export interface Job {
   started?: string;
   finished?: string;
   error?: string;
+  result?: unknown;
+}
+
+// A session command's result (shell, routine, fetch, pull, check).
+export interface CommandResult {
+  exit_code: number;
+  output: string;
+  unit: string;
+}
+
+// GET /system (internal/operations/sysinfo.go).
+export interface SystemInfo {
+  timestamp: string;
+  live: {
+    cpu_percent: number;
+    cores: number;
+    load: [number, number, number];
+    mem_total: number;
+    mem_used: number;
+    mem_available: number;
+    mem_cached: number;
+    swap_total: number;
+    swap_used: number;
+    uptime_seconds: number;
+    temp_celsius: number | null;
+    battery: { percent: number; status: string; watts?: number } | null;
+    disks: { mount: string; total: number; used: number }[] | null;
+    processes: { pid: number; name: string; rss: number; mem_percent: number }[] | null;
+  };
+  about: {
+    user: string;
+    host: string;
+    os: string;
+    kernel: string;
+    packages: string;
+    shell: string;
+    wm: string;
+    cpu: string;
+    gpu: string[];
+    theme?: string;
+    icons?: string;
+    font?: string;
+    cursor?: string;
+    locale?: string;
+  } | null;
+}
+
+export interface App {
+  id: string;
+  name: string;
+  comment?: string;
+  icon?: string;
+  categories?: string[];
+}
+
+export interface DesktopWindow {
+  address: string;
+  class: string;
+  title: string;
+  workspace: number;
+  pid: number;
+  focused: boolean;
+}
+
+export interface Controls {
+  volume: number | null;
+  muted: boolean;
+  brightness: number | null;
+  media: { player: string; status: string; artist?: string; title?: string } | null;
+  workspace?: number;
+}
+
+export interface Routine {
+  name: string;
+  description?: string;
+}
+
+export interface RepoStatus {
+  path: string;
+  branch: string;
+  upstream?: string;
+  ahead: number;
+  behind: number;
+  head: string;
+  changes: { status: string; path: string }[];
+  changed: number;
+  commits: { sha: string; subject: string; author: string; date: string }[];
+  fetched_at?: string;
 }
 
 export interface JobEvent {

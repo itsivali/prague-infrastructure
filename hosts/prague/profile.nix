@@ -277,6 +277,21 @@ in
     # The project page's live card (issues #157, #159): read-only GET
     # /status through Funnel on :10000; the tailnet policy grants funnel.
     publicStatus.enable = true;
+    # Routines the phone app runs with one tap (issue #170).
+    routines = {
+      focus = {
+        description = "Pause media, mute and dim to 60%";
+        command = "playerctl --all-players pause || true; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; brightnessctl -q set 60%";
+      };
+      night = {
+        description = "Brightness 25%, volume 20%";
+        command = "brightnessctl -q set 25%; wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.20";
+      };
+      quiet = {
+        description = "Pause every player and mute";
+        command = "playerctl --all-players pause || true; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1";
+      };
+    };
   };
 
   # Off-site backups (issue #161): restic to the private Backblaze B2

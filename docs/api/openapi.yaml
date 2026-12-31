@@ -406,6 +406,505 @@ paths:
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/Internal" }
 
+  /api/v1/system:
+    get:
+      x-ivali-role: viewer
+      summary: Live system readings and the fastfetch summary (issue #170)
+      description: >-
+        Memory, swap, CPU share since the previous reading, load, temperature, battery, disks and the busiest processes from /proc and /sys on every call; `about` is `fastfetch --format json` from the user session, refreshed at most once a minute (null when it failed).
+      responses:
+        "200":
+          description: The readings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/apps:
+    get:
+      x-ivali-role: viewer
+      summary: Installed desktop apps (issue #170)
+      description: >-
+        The session's .desktop entries (XDG_DATA_HOME, then XDG_DATA_DIRS), without Hidden and NoDisplay ones, by name.
+      responses:
+        "200":
+          description: "Apps: id, name, comment, icon, categories."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/apps/{id}/launch:
+    post:
+      x-ivali-role: operator
+      summary: Launch an installed app (issue #170)
+      description: >-
+        `uwsm app -t service -- <id>` in the user session: its own unit in app-graphical.slice, as the launcher starts it. 400 for an id that is not installed. Audited.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._+-]*\\.desktop$" }
+      responses:
+        "200":
+          description: Launched.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/windows:
+    get:
+      x-ivali-role: viewer
+      summary: Open windows (issue #170)
+      description: >-
+        Hyprland's mapped clients on normal workspaces: address, class, title, workspace, pid, focused.
+      responses:
+        "200":
+          description: Windows.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/windows/{address}/focus:
+    post:
+      x-ivali-role: operator
+      summary: Focus a window (issue #170)
+      description: >-
+        hyprctl dispatch focuswindow. Audited.
+      parameters:
+        - name: address
+          in: path
+          required: true
+          schema: { type: string, pattern: "^0x[0-9a-f]{1,16}$" }
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/windows/{address}/close:
+    post:
+      x-ivali-role: operator
+      summary: Close a window (issue #170)
+      description: >-
+        hyprctl dispatch closewindow (the app may ask to save). Audited.
+      parameters:
+        - name: address
+          in: path
+          required: true
+          schema: { type: string, pattern: "^0x[0-9a-f]{1,16}$" }
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/workspace:
+    post:
+      x-ivali-role: operator
+      summary: Switch workspace (issue #170)
+      description: >-
+        1 to 10. Audited.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                workspace: { type: integer, minimum: 1, maximum: 10 }
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/controls:
+    get:
+      x-ivali-role: viewer
+      summary: Volume, brightness, media and workspace (issue #170)
+      description: >-
+        The default sink's volume (0–1) and mute, the backlight percent, the active MPRIS player and the active workspace; each is null when the session has none.
+      responses:
+        "200":
+          description: Controls.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/volume:
+    post:
+      x-ivali-role: operator
+      summary: Set the volume or mute (issue #170)
+      description: >-
+        Either or both of level (0–1) and muted; answers the new controls. Audited.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                level: { type: number, minimum: 0, maximum: 1 }
+                muted: { type: boolean }
+      responses:
+        "200":
+          description: The controls after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/brightness:
+    post:
+      x-ivali-role: operator
+      summary: Set the backlight (issue #170)
+      description: >-
+        1 to 100 percent; answers the new controls. Audited.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                percent: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: The controls after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/media/{action}:
+    post:
+      x-ivali-role: operator
+      summary: Control the media player (issue #170)
+      description: >-
+        playerctl play-pause, next, previous or stop; answers the new controls. Audited.
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema: { type: string, pattern: "^(play-pause|next|previous|stop)$" }
+      responses:
+        "200":
+          description: The controls after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/notify:
+    post:
+      x-ivali-role: operator
+      summary: Show a notification on the laptop (issue #170)
+      description: >-
+        notify-send as app prague. Title 1–120 characters, body at most 1000. Audited.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title: { type: string, maxLength: 120 }
+                body: { type: string, maxLength: 1000 }
+      responses:
+        "200":
+          description: Shown.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/open:
+    post:
+      x-ivali-role: operator
+      summary: Open a URL in the default browser (issue #170)
+      description: >-
+        http and https only, through xdg-open in the session. Audited with the URL.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                url: { type: string, format: uri }
+      responses:
+        "200":
+          description: Opened.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/clipboard:
+    post:
+      x-ivali-role: operator
+      summary: Copy text to the laptop's clipboard (issue #170)
+      description: >-
+        Up to 64 KiB of UTF-8; wl-copy serves it until something else is copied. Audited (without the text).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                text: { type: string }
+      responses:
+        "200":
+          description: Copied.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/desktop/clipboard/read:
+    post:
+      x-ivali-role: admin
+      summary: Read the laptop's clipboard (issue #170)
+      description: >-
+        The clipboard's text (at most 64 KiB; empty when it holds none). A POST with the PIN because it may hold a password; Cache-Control no-store; audited.
+      responses:
+        "200":
+          description: "The text, as {text}."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/shell:
+    post:
+      x-ivali-role: admin
+      summary: Run a shell command on the laptop (background job, issue #170)
+      description: >-
+        `bash -lc <command>` as the API's user in the user session (outside the API's sandbox), from the home directory, for timeout_seconds (default 600, at most 7200). Output streams as job.log events; the job's result is the exit code and the output's last 64 KiB. Runs on the task lane: one task at a time (409), never blocking deploys. The command is kept in the job's params and the audit log.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                command: { type: string, maxLength: 4096 }
+                timeout_seconds: { type: integer, minimum: 1, maximum: 7200 }
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/routines:
+    get:
+      x-ivali-role: viewer
+      summary: Routines declared in Nix (issue #170)
+      description: >-
+        ivali.services.webUI.routines: name and description (the command is not shown).
+      responses:
+        "200":
+          description: Routines.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/routines/{name}/run:
+    post:
+      x-ivali-role: operator
+      summary: Run a routine (background job, issue #170)
+      description: >-
+        The routine's command, as POST /shell runs one, for at most 30 minutes; 404 for an unknown name. Task lane.
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$" }
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/repo:
+    get:
+      x-ivali-role: viewer
+      summary: The repository checkout (issue #170)
+      description: >-
+        Branch, upstream, ahead/behind, HEAD, changed files (at most 50, with the total), the last 10 commits and the last fetch time.
+      responses:
+        "200":
+          description: The repository's state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/repo/fetch:
+    post:
+      x-ivali-role: operator
+      summary: Fetch every remote (background job, issue #170)
+      description: >-
+        git fetch --all --prune in the user session (its SSH agent). Task lane.
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/repo/pull:
+    post:
+      x-ivali-role: admin
+      summary: Fast-forward the current branch (background job, issue #170)
+      description: >-
+        git pull --ff-only in the user session; 409 while tracked files have changes. Task lane.
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/repo/checks:
+    get:
+      x-ivali-role: viewer
+      summary: The flake's check names (issue #170)
+      description: >-
+        nix eval of checks.x86_64-linux in the user session.
+      responses:
+        "200":
+          description: Names.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      x-ivali-role: operator
+      summary: Run a check (background job, issue #170)
+      description: >-
+        With name, nix build -L of that check (400 when it is not one); without, nix flake check -L --keep-going. At most 2 hours. Task lane.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name: { type: string }
+      responses:
+        "202": { $ref: "#/components/responses/JobAccepted" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
 components:
   securitySchemes:
     bearer:
@@ -454,6 +953,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/JobEnvelope" }
+    NotFound:
+      description: No such resource.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
     Conflict:
       description: Another operation is queued or running.
       content:
@@ -471,6 +975,13 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
+    DataEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {}
+        meta: { $ref: "#/components/schemas/Meta" }
+
     Meta:
       type: object
       required: [request_id]

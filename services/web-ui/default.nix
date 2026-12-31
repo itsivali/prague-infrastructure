@@ -204,6 +204,37 @@
       '';
     };
 
+    routines = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule {
+        options = {
+          description = lib.mkOption {
+            type = lib.types.str;
+            default = "";
+            description = "What the routine does, shown in the phone app.";
+          };
+          command = lib.mkOption {
+            type = lib.types.str;
+            description = ''
+              The shell command line (bash -lc), run as the API's user in
+              the user session, from the home directory, for at most 30
+              minutes.
+            '';
+          };
+        };
+      });
+      default = { };
+      example = lib.literalExpression ''
+        {
+          focus = { description = "Mute, dim and start a timer"; command = "wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; brightnessctl set 40%"; };
+        }
+      '';
+      description = ''
+        Named routines the phone app may run (issue #170), by name
+        (^[a-z0-9][a-z0-9-]{0,39}$): POST /api/v1/routines/{name}/run, for
+        operators and admins. The command is not shown to the phone.
+      '';
+    };
+
     openFirewall = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -303,6 +334,10 @@
           message = "ivali.services.webUI.operators: each operator needs its own signingKeySecret";
         }
         {
+          assertion = lib.all (n: builtins.match "[a-z0-9][a-z0-9-]{0,39}" n != null) (lib.attrNames cfg.routines);
+          message = "ivali.services.webUI.routines: names must match ^[a-z0-9][a-z0-9-]{0,39}$";
+        }
+        {
           assertion = cfg.port > 0 && cfg.port < 65536;
           message = "Port must be between 1 and 65535";
         }
@@ -400,6 +435,10 @@
           IVALI_API_WEB_DIR = lib.mkIf (cfg.webApp != null) "${cfg.webApp}";
           # Screenshots of the desktop session (laptop actions, #154).
           IVALI_API_GRIM = "${pkgs.grim}/bin/grim";
+          # Routines the phone may run (issue #170); desktop automation and
+          # the repository's fetch, pull and checks run in the user session
+          # through systemd-run --user, outside this unit's sandbox.
+          IVALI_API_ROUTINES_FILE = "${pkgs.writeText "ivali-api-routines.json" (builtins.toJSON cfg.routines)}";
           # The public read-only status socket (issue #157).
           IVALI_API_PUBLIC_SOCKET = lib.mkIf publicOn publicSocket;
           # The app's origin on the tailnet (issue #151): browsers send it on

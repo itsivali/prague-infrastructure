@@ -151,3 +151,27 @@ func TestCollectSystem(t *testing.T) {
 		t.Errorf("disk used = %v%%, want a percentage of /", s.DiskUsedPct)
 	}
 }
+
+// Issue #170: the overview shows the control plane's newest jobs, read
+// only from the API's job records.
+func TestCollectJobs_NewestFirst(t *testing.T) {
+	dir := t.TempDir()
+	for name, body := range map[string]string{
+		"20261230T100000Z-aaaaaaaa.json": `{"id":"20261230T100000Z-aaaaaaaa","kind":"deploy","state":"succeeded","created":"2026-12-30T10:00:00Z"}`,
+		"20261230T110000Z-bbbbbbbb.json": `{"id":"20261230T110000Z-bbbbbbbb","kind":"shell","state":"failed","params":{"command":"make"},"created":"2026-12-30T11:00:00Z","finished":"2026-12-30T11:01:00Z"}`,
+		"20261230T120000Z-cccccccc.json": `{"id":"20261230T120000Z-cccccccc","kind":"restart","state":"running","params":{"unit":"nginx.service"},"created":"2026-12-30T12:00:00Z"}`,
+		"broken.json":                    `{`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c := collectJobs(dir, 2)
+	if !c.Known || len(c.Jobs) != 2 || c.Jobs[0].Kind != "restart" || c.Jobs[0].Detail != "nginx.service" ||
+		c.Jobs[1].Detail != "make" || c.Jobs[1].At.Minute() != 1 {
+		t.Errorf("jobs = %+v", c)
+	}
+	if c := collectJobs(filepath.Join(dir, "missing"), 3); c.Known {
+		t.Errorf("a missing directory is known: %+v", c)
+	}
+}

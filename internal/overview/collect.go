@@ -17,7 +17,9 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/itsivali/prague-infrastructure/internal/jobs"
 	"github.com/itsivali/prague-infrastructure/internal/nixutil"
+	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
 
 // Snapshot is everything the overview shows, read at one moment.
@@ -32,6 +34,21 @@ type Snapshot struct {
 	Units      []Unit
 	Workspace  Workspace
 	System     System
+	Control    Control
+}
+
+// Control is the control plane's recent work: the API's background jobs
+// (deploys, restarts, laptop actions, shell commands from the phone…),
+// read from their records in /var/lib/ivali-api/jobs (issue #170).
+type Control struct {
+	Known bool
+	Jobs  []JobLine // newest first, at most 3
+}
+
+// JobLine is one job as the overview shows it.
+type JobLine struct {
+	Kind, Detail, State string
+	At                  time.Time
 }
 
 // Health is the latest deployment-health run (deployment-health.service).
@@ -72,6 +89,11 @@ type System struct {
 	MemUsed, MemTotal uint64
 	Load1             float64
 	Uptime            time.Duration
+	SwapUsed          uint64
+	SwapTotal         uint64
+	BatteryPct        int // with BatteryStatus; "" without a battery
+	BatteryStatus     string
+	TempC             float64 // 0 when unknown
 }
 
 // Runner executes a command and returns its standard output.
@@ -84,6 +106,8 @@ type Sources struct {
 	SystemProfile string // /nix/var/nix/profiles/system
 	OSRelease     string // /etc/os-release
 	ProcDir       string // /proc
+	SysDir        string // /sys
+	JobsDir       string // /var/lib/ivali-api/jobs
 	RepoDir       string // the working directory
 	Units         []string
 	Run           Runner
@@ -97,6 +121,8 @@ func Default(repoDir string, units []string) Sources {
 		SystemProfile: "/nix/var/nix/profiles/system",
 		OSRelease:     "/etc/os-release",
 		ProcDir:       "/proc",
+		SysDir:        "/sys",
+		JobsDir:       "/var/lib/ivali-api/jobs",
 		RepoDir:       repoDir,
 		Units:         units,
 		Run: func(ctx context.Context, name string, args ...string) ([]byte, error) {
@@ -122,7 +148,57 @@ func Collect(ctx context.Context, src Sources) Snapshot {
 		s.Workspace = parsePorcelain(string(out))
 	}
 	s.System = collectSystem(src.ProcDir, "/")
+	if b := operations.ReadBattery(src.SysDir); b != nil {
+		s.System.BatteryPct, s.System.BatteryStatus = b.Percent, b.Status
+	}
+	if t := operations.ReadTemperature(src.SysDir); t != nil {
+		s.System.TempC = *t
+	}
+	s.Control = collectJobs(src.JobsDir, 3)
 	return s
+}
+
+// collectJobs reads the newest job records (their IDs sort by time). It
+// only reads: the API owns the directory.
+func collectJobs(dir string, n int) Control {
+	if dir == "" {
+		return Control{}
+	}
+	names, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	if err != nil {
+		return Control{}
+	}
+	if _, err := os.Stat(dir); err != nil {
+		return Control{}
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(names)))
+	c := Control{Known: true}
+	for _, name := range names {
+		if len(c.Jobs) == n {
+			break
+		}
+		b, err := os.ReadFile(name) // #nosec G304 -- job records in the API's directory
+		if err != nil {
+			continue
+		}
+		var j jobs.Job
+		if json.Unmarshal(b, &j) != nil || j.Kind == "" {
+			continue
+		}
+		detail := ""
+		for _, k := range []string{"command", "routine", "check", "unit", "generation"} {
+			if v := j.Params[k]; v != "" {
+				detail = v
+				break
+			}
+		}
+		at := j.Created
+		if j.Finished != nil {
+			at = *j.Finished
+		}
+		c.Jobs = append(c.Jobs, JobLine{Kind: j.Kind, Detail: detail, State: string(j.State), At: at})
+	}
+	return c
 }
 
 type record struct {
@@ -309,6 +385,10 @@ func collectSystem(proc, root string) System {
 		s.MemTotal = kb["MemTotal"] * 1024
 		if kb["MemTotal"] >= kb["MemAvailable"] {
 			s.MemUsed = (kb["MemTotal"] - kb["MemAvailable"]) * 1024
+		}
+		s.SwapTotal = kb["SwapTotal"] * 1024
+		if kb["SwapTotal"] >= kb["SwapFree"] {
+			s.SwapUsed = (kb["SwapTotal"] - kb["SwapFree"]) * 1024
 		}
 	}
 	if b, err := os.ReadFile(filepath.Join(proc, "loadavg")); err == nil { // #nosec G304 -- /proc

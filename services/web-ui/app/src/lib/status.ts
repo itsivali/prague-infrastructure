@@ -63,3 +63,36 @@ export function jobTone(state: JobState): Tone {
 export function isPIN(v: string): boolean {
   return /^\d{4}$/.test(v);
 }
+
+// bytes formats a size as fastfetch does: "3.42 GiB".
+export function bytes(n: number | undefined): string {
+  if (n === undefined || !Number.isFinite(n)) return "—";
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024;
+    i++;
+  }
+  return `${n.toFixed(i >= 3 ? 2 : i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+// percent of a part in a whole, 0–100, rounded.
+export function percent(part: number, whole: number): number {
+  return whole > 0 ? Math.round((100 * part) / whole) : 0;
+}
+
+// duration formats seconds as "3 d 2 h", "4 h 12 m" or "12 m".
+export function duration(s: number | undefined): string {
+  if (!s || s < 0) return "—";
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d) return `${d} d ${h} h`;
+  if (h) return `${h} h ${m} m`;
+  return `${m} m`;
+}
+
+// meterTone colours a usage meter: calm, then warn at 75 %, bad at 90 %.
+export function meterTone(pct: number): Tone {
+  return pct >= 90 ? "bad" : pct >= 75 ? "warn" : "ok";
+}

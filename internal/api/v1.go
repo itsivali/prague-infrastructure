@@ -63,6 +63,32 @@ var v1Routes = []v1Route{
 	{http.MethodPost, v1Prefix + "/laptop/reboot", RoleAdmin, (*Server).v1LaptopReboot},
 	{http.MethodPost, v1Prefix + "/laptop/poweroff", RoleAdmin, (*Server).v1LaptopPowerOff},
 
+	// Desktop automation, system information and the repository
+	// (v1_desktop.go, issue #170).
+	{http.MethodGet, v1Prefix + "/system", RoleViewer, (*Server).v1System},
+	{http.MethodGet, v1Prefix + "/desktop/apps", RoleViewer, (*Server).v1DesktopApps},
+	{http.MethodPost, v1Prefix + "/desktop/apps/{id}/launch", RoleOperator, (*Server).v1DesktopLaunch},
+	{http.MethodGet, v1Prefix + "/desktop/windows", RoleViewer, (*Server).v1DesktopWindows},
+	{http.MethodPost, v1Prefix + "/desktop/windows/{address}/focus", RoleOperator, (*Server).v1DesktopWindowFocus},
+	{http.MethodPost, v1Prefix + "/desktop/windows/{address}/close", RoleOperator, (*Server).v1DesktopWindowClose},
+	{http.MethodPost, v1Prefix + "/desktop/workspace", RoleOperator, (*Server).v1DesktopWorkspace},
+	{http.MethodGet, v1Prefix + "/desktop/controls", RoleViewer, (*Server).v1DesktopControls},
+	{http.MethodPost, v1Prefix + "/desktop/volume", RoleOperator, (*Server).v1DesktopVolume},
+	{http.MethodPost, v1Prefix + "/desktop/brightness", RoleOperator, (*Server).v1DesktopBrightness},
+	{http.MethodPost, v1Prefix + "/desktop/media/{action}", RoleOperator, (*Server).v1DesktopMedia},
+	{http.MethodPost, v1Prefix + "/desktop/notify", RoleOperator, (*Server).v1DesktopNotify},
+	{http.MethodPost, v1Prefix + "/desktop/open", RoleOperator, (*Server).v1DesktopOpen},
+	{http.MethodPost, v1Prefix + "/desktop/clipboard", RoleOperator, (*Server).v1DesktopClipboardSet},
+	{http.MethodPost, v1Prefix + "/desktop/clipboard/read", RoleAdmin, (*Server).v1DesktopClipboardRead},
+	{http.MethodPost, v1Prefix + "/shell", RoleAdmin, (*Server).v1Shell},
+	{http.MethodGet, v1Prefix + "/routines", RoleViewer, (*Server).v1Routines},
+	{http.MethodPost, v1Prefix + "/routines/{name}/run", RoleOperator, (*Server).v1RoutineRun},
+	{http.MethodGet, v1Prefix + "/repo", RoleViewer, (*Server).v1Repo},
+	{http.MethodPost, v1Prefix + "/repo/fetch", RoleOperator, (*Server).v1RepoFetch},
+	{http.MethodPost, v1Prefix + "/repo/pull", RoleAdmin, (*Server).v1RepoPull},
+	{http.MethodGet, v1Prefix + "/repo/checks", RoleViewer, (*Server).v1RepoChecks},
+	{http.MethodPost, v1Prefix + "/repo/checks", RoleOperator, (*Server).v1RepoCheckRun},
+
 	// Live job progress and deploy logs (Server-Sent Events, v1_events.go).
 	{http.MethodGet, v1Prefix + "/events", RoleViewer, (*Server).v1Events},
 }
