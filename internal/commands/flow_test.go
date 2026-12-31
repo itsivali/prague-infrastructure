@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -414,22 +415,31 @@ esac
 }
 
 // TestFlowGosecGatesMatchCI verifies the local flow gosec gates carry the same
-// rule exclusions as the GitLab CI go-security job. If the two diverge, a local
-// `flow validate`/`flow quick`/`flow run` can green while CI fails (or vice
-// versa) on the security scan.
+// rule exclusions as the GitLab go-security job and the GitHub workflow, read
+// from the CI files themselves. If they diverge, a local `flow validate`/`flow
+// quick`/`flow run` can green while CI fails (or vice versa) on the security
+// scan.
 func TestFlowGosecGatesMatchCI(t *testing.T) {
-	const ciExclusions = "G301,G302,G304,G306,G104,G112,G204,G706,G115,G101,G703,G122"
-
-	if gosecExclusions != ciExclusions {
-		t.Fatalf("gosecExclusions = %q, want %q (match .gitlab-ci.yml)", gosecExclusions, ciExclusions)
-	}
-	want := []string{"-exclude-generated", "-exclude", ciExclusions, "./..."}
-	if len(gosecExtraArgs) != len(want) {
-		t.Fatalf("gosecExtraArgs length = %d, want %d", len(gosecExtraArgs), len(want))
-	}
-	for i := range want {
-		if gosecExtraArgs[i] != want[i] {
-			t.Fatalf("gosecExtraArgs[%d] = %q, want %q", i, gosecExtraArgs[i], want[i])
+	for file, re := range map[string]*regexp.Regexp{
+		"../../.gitlab-ci.yml":           regexp.MustCompile(`nixpkgs#gosec -- .*-exclude ([A-Z0-9,]+)`),
+		"../../.github/workflows/ci.yml": regexp.MustCompile(`GOSEC_EXCLUDE: "([A-Z0-9,]+)"`),
+	} {
+		b, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
 		}
+		ms := re.FindAllSubmatch(b, -1)
+		if len(ms) == 0 {
+			t.Fatalf("%s: no gosec exclusion list found", file)
+		}
+		for _, m := range ms {
+			if got := string(m[1]); got != gosecExclusions {
+				t.Errorf("%s excludes %q, local flow gates exclude %q", file, got, gosecExclusions)
+			}
+		}
+	}
+	want := []string{"-exclude-generated", "-exclude", gosecExclusions, "./..."}
+	if strings.Join(gosecExtraArgs, " ") != strings.Join(want, " ") {
+		t.Fatalf("gosecExtraArgs = %q, want %q", gosecExtraArgs, want)
 	}
 }

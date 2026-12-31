@@ -58,6 +58,7 @@ func (s *Server) publishJob(j jobs.Job) {
 		meta["error"] = truncate(j.Error, 300)
 	}
 	s.bus.Emit(events.EventJobUpdated, "api", fmt.Sprintf("%s job %s", j.Kind, j.State), sev, meta)
+	s.alertJob(j)
 }
 
 func truncate(s string, n int) string {

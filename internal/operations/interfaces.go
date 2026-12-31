@@ -66,8 +66,9 @@ type Laptop interface {
 	// Reboot and PowerOff ask systemd; inhibitors are respected.
 	Reboot(ctx context.Context) error
 	PowerOff(ctx context.Context) error
-	// Screenshot captures the screen as a JPEG.
-	Screenshot(ctx context.Context) ([]byte, error)
+	// Screenshot captures the screen as a JPEG; a preview is half the
+	// size and lower quality, for the phone's live view.
+	Screenshot(ctx context.Context, preview bool) ([]byte, error)
 }
 
 // Desktop automates the user session (desktop.go, issue #170).
@@ -115,4 +116,14 @@ type AuditLogger interface {
 
 	// Query returns audit entries matching the given criteria.
 	Query(ctx context.Context, limit int, action string) ([]AuditEntry, error)
+}
+
+// FocusService switches iPhone-style Focus modes (focus.go).
+type FocusService interface {
+	Modes() []FocusMode
+	Mode(name string) (FocusMode, bool)
+	Status(ctx context.Context) (*FocusStatus, error)
+	Expire(ctx context.Context)
+	On(ctx context.Context, name string, until *time.Time, by, source string) (*FocusStatus, error)
+	Off(ctx context.Context, mode string) (*FocusStatus, error)
 }

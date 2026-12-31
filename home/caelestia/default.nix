@@ -41,6 +41,14 @@ let
       rm -rf $out/share/caelestia-shell
       cp -r ${inputs.caelestia-shell} $out/share/caelestia-shell
       chmod -R u+w $out/share/caelestia-shell
+      # prague: notifications.patch lets a Focus mode's allowed apps and
+      # urgent notifications through Do Not Disturb (`notifs setFocus` over
+      # IPC) and delivers chosen apps quietly; nexus/pages and
+      # nexus-pages.patch add Settings -> Focus, Notifications & privacy,
+      # Power & battery, Keyboard & touchpad, Phone & control plane.
+      patch -p1 -d $out/share/caelestia-shell < ${./notifications.patch}
+      cp ${./nexus/pages}/*.qml $out/share/caelestia-shell/modules/nexus/pages/
+      patch -p1 -d $out/share/caelestia-shell < ${./nexus-pages.patch}
       substituteInPlace $out/share/caelestia-shell/assets/pam.d/fprint \
         --replace-fail pam_fprintd.so /run/current-system/sw/lib/security/pam_fprintd.so
       substituteInPlace $out/share/caelestia-shell/assets/pam.d/howdy \

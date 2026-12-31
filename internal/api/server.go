@@ -14,6 +14,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -80,6 +81,17 @@ type Server struct {
 	repo    operations.RepoService
 	tasks   *jobs.Manager
 
+	// Pushes to the phone when a job finishes (notify.go) and the routine
+	// schedules (schedules.go). appURL is the phone app's address, opened
+	// when a push is tapped.
+	previews previewAudits
+	// focus is the Focus modes (v1_focus.go); nil: none declared.
+	focus         operations.FocusService
+	notifier      Notifier
+	appURL        string
+	schedules     *scheduleStore
+	schedulesFile string
+
 	// The public read-only status (public.go, issue #157): its socket,
 	// cache and the uptime source. Empty socket: none.
 	publicSocket string
@@ -126,6 +138,20 @@ type Config struct {
 	// RoutinesFile is the JSON of named routines the phone may run
 	// (issue #170). Empty: none.
 	RoutinesFile string
+	// NtfyFile (url=, topic=) and NtfyTokenFile are the ntfy server jobs
+	// are pushed to; either empty: no pushes. AppURL is opened when a
+	// push is tapped.
+	NtfyFile      string
+	NtfyTokenFile string
+	AppURL        string
+	// SchedulesFile stores routine schedules (default: schedules.json
+	// beside JobsDir).
+	SchedulesFile string
+	// FocusModesFile is the Nix-declared Focus modes; FocusStateFile the
+	// active one, shared with `ivali focus` (default: focus.json beside
+	// JobsDir).
+	FocusModesFile string
+	FocusStateFile string
 }
 
 // rateLimiter provides token-bucket rate limiting per IP
@@ -209,6 +235,25 @@ func NewServer(cfg Config) *Server {
 	if jobsDir == "" {
 		jobsDir = "/var/lib/ivali-api/jobs"
 	}
+	schedulesFile := cfg.SchedulesFile
+	if schedulesFile == "" {
+		schedulesFile = schedulesPath(jobsDir)
+	}
+	desk := operations.NewDesktop(cfg.RoutinesFile)
+	focusState := cfg.FocusStateFile
+	if focusState == "" {
+		focusState = filepath.Join(filepath.Dir(filepath.Clean(jobsDir)), "focus.json")
+	}
+	var focus operations.FocusService
+	if f, err := operations.NewFocus(desk, cfg.FocusModesFile, focusState); err != nil {
+		log.Printf("focus modes: %v", err)
+	} else if len(f.Modes()) > 0 {
+		focus = f
+	}
+	var notifier Notifier
+	if cfg.NtfyFile != "" && cfg.NtfyTokenFile != "" {
+		notifier = newNtfyNotifier(cfg.NtfyFile, cfg.NtfyTokenFile)
+	}
 	var restartable map[string]bool
 	if len(cfg.RestartableUnits) > 0 {
 		restartable = make(map[string]bool, len(cfg.RestartableUnits))
@@ -222,6 +267,9 @@ func NewServer(cfg Config) *Server {
 		heartbeat:      defaultHeartbeat,
 		followUnit:     followJournal,
 		jobsDir:        jobsDir,
+		schedulesFile:  schedulesFile,
+		notifier:       notifier,
+		appURL:         cfg.AppURL,
 		restartable:    restartable,
 		pinHash:        cfg.PINHash,
 		webDir:         cfg.WebDir,
@@ -236,7 +284,8 @@ func NewServer(cfg Config) *Server {
 		generations:    operations.NewGenerationService(),
 		services:       operations.NewServiceManager(),
 		laptop:         operations.NewLaptop(cfg.Grim),
-		desktop:        operations.NewDesktop(cfg.RoutinesFile),
+		desktop:        desk,
+		focus:          focus,
 		sysinfo:        operations.NewSystemInfo(),
 		repo:           operations.NewRepo(cfg.RepoDir),
 		deployBusy:     func() bool { return lockHeld(deployLockPath) },
@@ -281,6 +330,14 @@ func (s *Server) Start() error {
 		}
 		m.OnChange = s.publishJob
 		s.tasks = m
+	}
+	if s.schedules == nil && s.desktop != nil {
+		st, err := openSchedules(s.schedulesFile)
+		if err != nil {
+			return fmt.Errorf("schedules: %w", err)
+		}
+		s.schedules = st
+		go s.runSchedules()
 	}
 
 	handler := s.Handler()
@@ -554,7 +611,7 @@ func (s *Server) corsMiddleware(next http.Handler) http.Handler {
 
 		if allowed {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Request-ID, X-Request-Timestamp, X-Request-Nonce, X-Request-Signature")
 			w.Header().Set("Access-Control-Max-Age", "86400")
 		}

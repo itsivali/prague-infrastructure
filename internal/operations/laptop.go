@@ -88,7 +88,7 @@ func (l *laptop) power(ctx context.Context, verb string) error {
 }
 
 // Screenshot captures every output as a JPEG.
-func (l *laptop) Screenshot(ctx context.Context) ([]byte, error) {
+func (l *laptop) Screenshot(ctx context.Context, preview bool) ([]byte, error) {
 	if l.grim == "" {
 		return nil, errors.New("screenshots are not configured")
 	}
@@ -104,7 +104,11 @@ func (l *laptop) Screenshot(ctx context.Context) ([]byte, error) {
 		return nil, ErrNoGraphicalSession
 	}
 	env := []string{"WAYLAND_DISPLAY=" + display, "XDG_RUNTIME_DIR=" + l.runtimeDir}
-	img, err := l.run(ctx, env, l.grim, "-t", "jpeg", "-q", "75", "-")
+	args := []string{"-t", "jpeg", "-q", "75", "-"}
+	if preview {
+		args = []string{"-t", "jpeg", "-q", "55", "-s", "0.5", "-"}
+	}
+	img, err := l.run(ctx, env, l.grim, args...)
 	if err != nil {
 		return nil, fmt.Errorf("screenshot: %w: %s", err, strings.TrimSpace(string(img)))
 	}

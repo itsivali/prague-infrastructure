@@ -1,0 +1,110 @@
+diff -ru a/modules/nexus/PageCompRegistry.qml b/modules/nexus/PageCompRegistry.qml
+--- a/modules/nexus/PageCompRegistry.qml	2026-12-31 22:12:21.823761894 +0300
++++ b/modules/nexus/PageCompRegistry.qml	2026-12-31 22:12:21.878765772 +0300
+@@ -100,9 +100,41 @@
+                 }
+             }
+         },
++        Component {
++            // Keyboard & touchpad (prague)
++            StackPage {
++                Component {
++                    InputPage {}
++                }
++            }
++        },
+ 
+         // System
+         Component {
++            // Focus (prague)
++            StackPage {
++                Component {
++                    FocusPage {}
++                }
++            }
++        },
++        Component {
++            // Notifications & privacy (prague)
++            StackPage {
++                Component {
++                    PrivacyPage {}
++                }
++            }
++        },
++        Component {
++            // Power & battery (prague)
++            StackPage {
++                Component {
++                    PowerPage {}
++                }
++            }
++        },
++        Component {
+             // Updates
+             StackPage {
+                 Component {
+@@ -118,6 +150,14 @@
+                 }
+             }
+         },
++        Component {
++            // Phone & control plane (prague)
++            StackPage {
++                Component {
++                    PhonePage {}
++                }
++            }
++        },
+ 
+         // Shell
+         Component {
+diff -ru a/modules/nexus/PageRegistry.qml b/modules/nexus/PageRegistry.qml
+--- a/modules/nexus/PageRegistry.qml	2026-12-31 22:12:21.806916830 +0300
++++ b/modules/nexus/PageRegistry.qml	2026-12-31 22:12:21.878242518 +0300
+@@ -41,9 +41,33 @@
+             description: Tr.tr("App volumes, sound devices"),
+             category: "connectivity"
+         },
++        {
++            label: Tr.tr("Keyboard & touchpad"),
++            icon: "keyboard",
++            description: Tr.tr("Layouts, key repeat, tapping, scrolling"),
++            category: "connectivity"
++        },
+ 
+         // System
+         {
++            label: Tr.tr("Focus"),
++            icon: "do_not_disturb_on",
++            description: Tr.tr("Do Not Disturb, Work, Sleep and more"),
++            category: "system"
++        },
++        {
++            label: Tr.tr("Notifications & privacy"),
++            icon: "notifications",
++            description: Tr.tr("Per-app popups, lock screen, history"),
++            category: "system"
++        },
++        {
++            label: Tr.tr("Power & battery"),
++            icon: "battery_charging_full",
++            description: Tr.tr("Battery health, power mode, screen and sleep"),
++            category: "system"
++        },
++        {
+             label: Tr.tr("Updates"),
+             icon: "update",
+             description: Tr.tr("System updates"),
+@@ -55,6 +79,12 @@
+             description: Tr.tr("Manage plugins"),
+             category: "system"
+         },
++        {
++            label: Tr.tr("Phone & control plane"),
++            icon: "smartphone",
++            description: Tr.tr("The prague app, alerts, recent jobs"),
++            category: "system"
++        },
+ 
+         // Shell
+         {

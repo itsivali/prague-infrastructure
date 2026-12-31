@@ -38,6 +38,17 @@ const reads: Record<string, unknown> = {
   "/api/v1/routines": [{ name: "focus", description: "Pause media, mute and dim" }],
   "/api/v1/repo": { path: "/r", branch: "main", upstream: "gitlab/main", ahead: 0, behind: 2, head: sha, changes: [], changed: 0, commits: [{ sha, subject: "feat: phone control", author: "Willis", date: now }] },
   "/api/v1/repo/checks": ["api-polkit", "prague-only"],
+  "/api/v1/focus": {
+    modes: [
+      { name: "dnd", label: "Do Not Disturb", icon: "do_not_disturb_on", color: "#5e5ce6", silence: true },
+      { name: "work", label: "Work", icon: "work", color: "#30b0c7", silence: true, allow: ["slack"], keep_awake: true },
+      { name: "sleep", label: "Sleep", icon: "bedtime", color: "#64d2ff", silence: true, brightness: 25 },
+    ],
+    shortcut: { configured: false },
+  },
+  "/api/v1/schedules": [
+    { id: "aaaaaaaaaaaa", routine: "focus", time: "07:00", days: [1, 2, 3, 4, 5], enabled: true, actor: "ivali", created: now, next: new Date(Date.now() + 3_600_000).toISOString() },
+  ],
 };
 
 function json(status: number, body: unknown) {
@@ -62,6 +73,11 @@ beforeEach(() => {
       if (init.method === "POST" && url.startsWith("/api/v1/laptop/")) {
         const kind = url.split("/").pop();
         return json(202, { data: { id: "j-" + kind, kind, state: "queued", actor: "ivali", created: now }, meta: { request_id: "r" } });
+      }
+      if (init.method === "PATCH" || init.method === "DELETE") {
+        const ok = new Headers(init.headers).get("X-Ivali-PIN") === "4502";
+        if (!ok) return json(401, { error: { code: "unauthorized", message: "PIN required", request_id: "r" } });
+        return init.method === "DELETE" ? Promise.resolve(new Response(null, { status: 204 })) : json(200, { data: {}, meta: { request_id: "r" } });
       }
       if (init.method === "POST") {
         const ok = new Headers(init.headers).get("X-Ivali-PIN") === "4502";
@@ -114,6 +130,74 @@ describe("App", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Capture" }));
     const img = await screen.findByAltText("The laptop's screen");
     expect(img.getAttribute("src")).toMatch(/^data:image\/jpeg;base64,/);
+  });
+
+  it("goes live from a screenshot, with preview frames", async () => {
+    render(<App />);
+    await screen.findByText("ivali · admin");
+    fireEvent.click(screen.getByRole("button", { name: /Screenshot/ }));
+    const confirm = await screen.findByRole("dialog");
+    fireEvent.change(within(confirm).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(confirm).getByRole("button", { name: "Capture" }));
+    await screen.findByAltText("The laptop's screen");
+    fireEvent.click(screen.getByRole("button", { name: /Go live/ }));
+    expect(await screen.findByText("prague, live")).toBeInTheDocument();
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+    await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/laptop/screenshot" && i.body === '{"preview":true}')).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: /Stop live/ }));
+    expect(await screen.findByText("prague, just now")).toBeInTheDocument();
+  });
+
+  it("lists schedules and adds one with the PIN", async () => {
+    render(<App />);
+    expect(await screen.findByText(/Weekdays · next/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("What to schedule"), { target: { value: "routine:focus" } });
+    fireEvent.change(screen.getByLabelText("Time"), { target: { value: "23:30" } });
+    const days = screen.getByRole("group", { name: /Days/ });
+    fireEvent.click(within(days).getAllByRole("button", { name: "S" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Schedule$/ }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Unlock" }));
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+    await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/schedules" && i.method === "POST")).toBe(true));
+    const [, init] = calls.find(([u, i]) => u === "/api/v1/schedules" && i.method === "POST")!;
+    expect(JSON.parse(init.body as string)).toEqual({ routine: "focus", time: "23:30", days: [0] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause focus at 07:00" }));
+    await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/schedules/aaaaaaaaaaaa" && i.method === "PATCH" && i.body === '{"enabled":false}')).toBe(true));
+  });
+
+  it("turns a Focus on for an hour, like the iPhone", async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Allows slack/ }));
+    const choose = await screen.findByRole("dialog");
+    expect(within(choose).getByText(/except slack/)).toBeInTheDocument();
+    fireEvent.click(within(choose).getByRole("button", { name: "For 1 hour" }));
+    const pin = await screen.findByRole("dialog");
+    fireEvent.change(within(pin).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(pin).getByRole("button", { name: "Unlock" }));
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+    await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/focus" && i.method === "POST")).toBe(true));
+    const [, init] = calls.find(([u, i]) => u === "/api/v1/focus" && i.method === "POST")!;
+    expect(JSON.parse(init.body as string)).toEqual({ mode: "work", minutes: 60 });
+  });
+
+  it("schedules a Focus window, Sleep 23:00 to 07:00", async () => {
+    render(<App />);
+    await screen.findByText(/Weekdays · next/);
+    await waitFor(() => expect(screen.getByLabelText("What to schedule")).toHaveValue("focus:dnd"));
+    fireEvent.change(screen.getByLabelText("What to schedule"), { target: { value: "focus:sleep" } });
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "23:00" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "07:00" } });
+    fireEvent.click(screen.getByRole("button", { name: /Schedule$/ }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Unlock" }));
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+    await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/schedules" && i.method === "POST")).toBe(true));
+    const [, init] = calls.find(([u, i]) => u === "/api/v1/schedules" && i.method === "POST")!;
+    expect(JSON.parse(init.body as string)).toEqual({ focus: "sleep", time: "23:00", end: "07:00", days: [] });
   });
 
   it("asks before rebooting, naming the consequence", async () => {

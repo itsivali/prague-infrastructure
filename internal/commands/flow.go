@@ -20,12 +20,12 @@ import (
 	"github.com/itsivali/prague-infrastructure/internal/terminal"
 )
 
-// gosecExclusions mirrors the rules excluded in .gitlab-ci.yml. Running gosec
-// without these reports findings the repository has already triaged (CLI tool
-// file permissions, intentional exec of shell commands, etc.). Keeping the
-// exclusion set synchronized between CI and local flow gates ensures the gates
-// measure the same surface.
-const gosecExclusions = "G301,G302,G304,G306,G104,G112,G204,G706,G115,G101,G703,G122"
+// gosecExclusions mirrors the rules excluded in .gitlab-ci.yml and the GitHub
+// workflow (TestFlowGosecGatesMatchCI reads both). Running gosec without these
+// reports findings the repository has already triaged (CLI tool file
+// permissions, intentional exec of shell commands, etc.); G115, G101, G703
+// and G122 stay on and are answered with #nosec where justified.
+const gosecExclusions = "G301,G302,G304,G306,G104,G112,G204,G706"
 
 // gosecExtraArgs are the flags shared by every local `flow` gosec gate. They
 // must match the invocation in .gitlab-ci.yml so local gates and CI agree.
@@ -1709,6 +1709,7 @@ func flowDeploy(a *app.App) *cobra.Command {
 	var dryRun bool
 	var skipChecks bool
 	var host string
+	var gitops bool
 
 	cmd := &cobra.Command{
 		Use:   "deploy [commit]",
@@ -1725,9 +1726,15 @@ Runs the rebuild script which validates everything before activating:
 The repo must have a clean commit on main. The rebuild script
 ensures all verification gates pass before touching the system.
 
+Without a terminal for sudo's password (an agent, a Claude Code ! command),
+or with --gitops, it starts the GitOps reconciler instead: polkit lets the
+operator start it without sudo, and it deploys the branch head on the remote,
+as the phone app's Deploy does.
+
 Flags:
   --dry-run       Show what would be deployed without doing it
-  --skip-checks   Skip validation gates (emergency only)`,
+  --skip-checks   Skip validation gates (emergency only)
+  --gitops        Deploy through the GitOps reconciler (no sudo)`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			aiMode := false
@@ -1816,6 +1823,10 @@ Flags:
 			f.stepInfo(fmt.Sprintf("  %s ./scripts/rebuild.sh", f.term.Dim("▶")))
 			f.stepInfo("")
 
+			if gitops || (!skipChecks && !canSudo()) {
+				return flowDeployGitOps(f)
+			}
+
 			var rebuildCmd *exec.Cmd
 			if skipChecks {
 				f.stepInfo("  Skipping validation gates (--skip-checks)")
@@ -1841,7 +1852,7 @@ Flags:
 				f.stepInfo("  2. Rollback: ivali flow rollback")
 				f.stepInfo("  3. Try again: ivali flow deploy")
 				f.stepFailed()
-				return nil
+				return fmt.Errorf("rebuild failed: %w", err)
 			}
 
 			f.stepInfo("")
@@ -1883,7 +1894,56 @@ Flags:
 	cmd.Flags().BoolVarP(&dryRun, "dry-run", "d", false, "Show what would be deployed without doing it")
 	cmd.Flags().BoolVar(&skipChecks, "skip-checks", false, "Skip validation gates (emergency only)")
 	cmd.Flags().StringVar(&host, "host", "", "NixOS host for deploy (auto-detected if empty)")
+	cmd.Flags().BoolVar(&gitops, "gitops", false, "Deploy through the GitOps reconciler (polkit, no sudo), as the phone app does")
 	return cmd
+}
+
+// canSudo reports whether rebuild.sh's sudo can work: a terminal to ask for
+// the password on, or sudo that needs none. Without either (an agent, CI,
+// a `!` command in Claude Code) sudo can only fail.
+func canSudo() bool {
+	if term.IsTerminal(int(os.Stdin.Fd())) {
+		return true
+	}
+	return exec.Command("sudo", "-n", "true").Run() == nil
+}
+
+// flowDeployGitOps deploys by starting gitops-reconciler.service, which a
+// polkit rule lets the operator start without sudo; it deploys the GitOps
+// branch head and runs its own gates and health check. The reconciler's
+// journal is streamed while it runs.
+func flowDeployGitOps(f *flowCtx) error {
+	f.stepStart("Step 6: Deploying through the GitOps reconciler")
+	f.stepInfo("  No sudo here: starting gitops-reconciler.service (polkit), as the phone app does")
+	if out, err := gitRun(f.repoDir, "git", "rev-list", "--count", "@{u}..HEAD"); err == nil && strings.TrimSpace(out) != "0" {
+		f.stepInfo(fmt.Sprintf("  %s main has %s commit(s) not on its upstream: the reconciler deploys the remote branch only", f.term.Warn("⚠"), strings.TrimSpace(out)))
+	}
+	f.stepInfo("")
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	follow := exec.CommandContext(ctx, "journalctl", "--unit=gitops-reconciler.service", "--follow", "--lines=0", "--output=cat", "--no-pager")
+	follow.Stdout, follow.Stderr = os.Stdout, os.Stderr
+	if follow.Start() == nil {
+		defer func() { cancel(); _ = follow.Wait() }()
+	}
+
+	svc := operations.NewDeploymentService(f.repoDir, nil)
+	rec, err := svc.Deploy(ctx, operations.DeployOpts{Actor: "ivali-cli", Source: "cli"})
+	f.stepInfo("")
+	if err != nil {
+		f.stepFail(err.Error())
+		f.stepInfo("  Logs: journalctl -u gitops-reconciler -n 100")
+		f.stepFailed()
+		return err
+	}
+	f.stepOK(fmt.Sprintf("Deployed: generation %d (was %d)", rec.Generation, rec.PreviousGen))
+	f.stepDone()
+	if f.aiMode {
+		data, _ := json.MarshalIndent(map[string]any{"action": "deploy", "status": "deployed", "via": "gitops", "generation": rec.Generation, "previous_generation": rec.PreviousGen}, "", "  ")
+		fmt.Println(string(data))
+	}
+	return nil
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

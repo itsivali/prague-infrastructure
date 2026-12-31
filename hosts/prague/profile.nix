@@ -277,19 +277,53 @@ in
     # The project page's live card (issues #157, #159): read-only GET
     # /status through Funnel on :10000; the tailnet policy grants funnel.
     publicStatus.enable = true;
-    # Routines the phone app runs with one tap (issue #170).
-    routines = {
-      focus = {
-        description = "Pause media, mute and dim to 60%";
-        command = "playerctl --all-players pause || true; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; brightnessctl -q set 60%";
+    # iPhone-style Focus modes (phone app, schedules, iOS Shortcuts, and
+    # Settings -> Focus / `ivali focus` on the laptop). Colours follow iOS.
+    # Add apps to `allow` to let them pop up through a mode.
+    focusModes = {
+      dnd = {
+        label = "Do Not Disturb";
+        order = 10;
+        icon = "do_not_disturb_on";
+        color = "#5e5ce6";
       };
-      night = {
-        description = "Brightness 25%, volume 20%";
-        command = "brightnessctl -q set 25%; wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.20";
+      work = {
+        label = "Work";
+        order = 20;
+        icon = "work";
+        color = "#30b0c7";
+        keepAwake = true;
       };
-      quiet = {
-        description = "Pause every player and mute";
-        command = "playerctl --all-players pause || true; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1";
+      personal = {
+        label = "Personal";
+        order = 30;
+        icon = "person";
+        color = "#af52de";
+      };
+      sleep = {
+        label = "Sleep";
+        order = 40;
+        icon = "bedtime";
+        color = "#64d2ff";
+        brightness = 25;
+        volume = 0.15;
+        shortcutNames = [ "Sleep Focus" "Bedtime" ];
+      };
+      reading = {
+        label = "Reading";
+        order = 50;
+        icon = "menu_book";
+        color = "#ff9f0a";
+        keepAwake = true;
+        brightness = 70;
+        pauseMedia = true;
+      };
+      gaming = {
+        label = "Gaming";
+        order = 60;
+        icon = "sports_esports";
+        color = "#34c759";
+        gameMode = true;
       };
     };
   };
