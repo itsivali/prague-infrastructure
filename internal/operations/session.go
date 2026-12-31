@@ -147,6 +147,13 @@ func (s *Session) Stream(ctx context.Context, kind string, timeout time.Duration
 				line(l)
 			}
 		}
+		if err := sc.Err(); err != nil {
+			l := fmt.Sprintf("[output not shown from here: %v]", err)
+			tail.add(l)
+			if line != nil {
+				line(l)
+			}
+		}
 		_, _ = io.Copy(io.Discard, pr)
 	}()
 	err := cmd.Run()

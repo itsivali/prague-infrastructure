@@ -189,7 +189,9 @@ func scanApps(dirs []string) []App {
 				return nil
 			}
 			seen[id] = true
-			b, err := os.ReadFile(path) // #nosec G304 -- .desktop files under XDG data dirs
+			// Not os.Root: profile entries are symlinks into /nix/store, which a
+			// root-scoped open refuses. The dirs are the session's own XDG data dirs.
+			b, err := os.ReadFile(path) // #nosec G304 G122 -- .desktop files under XDG data dirs
 			if err != nil {
 				return nil
 			}
