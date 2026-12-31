@@ -163,6 +163,24 @@ export interface Routine {
   description?: string;
 }
 
+// A routine run at a time of day (the laptop's local time) on weekdays
+// (0 Sunday … 6 Saturday; none: every day).
+export interface Schedule {
+  id: string;
+  routine?: string;
+  focus?: string;
+  time: string;
+  end?: string;
+  days?: number[];
+  enabled: boolean;
+  actor: string;
+  created: string;
+  last_run?: string;
+  last_job?: string;
+  last_error?: string;
+  next?: string;
+}
+
 export interface RepoStatus {
   path: string;
   branch: string;
@@ -184,4 +202,35 @@ export interface JobEvent {
   severity?: "info" | "warn" | "error" | "critical";
   message: string;
   metadata?: Record<string, string>;
+}
+
+// Focus modes, iPhone style (GET /api/v1/focus).
+export interface FocusMode {
+  name: string;
+  label: string;
+  icon: string;
+  color: string;
+  silence: boolean;
+  allow?: string[];
+  keep_awake?: boolean;
+  game_mode?: boolean;
+  brightness?: number;
+  volume?: number;
+  pause_media?: boolean;
+  launch?: string[];
+}
+
+export interface FocusState {
+  mode: string;
+  since?: string;
+  until?: string;
+  by?: string;
+  source?: "app" | "laptop" | "shortcut" | "schedule";
+}
+
+export interface FocusStatus {
+  modes: FocusMode[];
+  active?: FocusState;
+  warnings?: string[];
+  shortcut: { configured: boolean; created?: string };
 }

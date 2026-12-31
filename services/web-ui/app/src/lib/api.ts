@@ -16,13 +16,14 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: "GET" | "POST", path: string, init: RequestInit = {}): Promise<T> {
+async function call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(PREFIX + path, { ...init, method, credentials: "same-origin" });
   } catch {
     throw new ApiError(0, "network", "prague is not reachable — is Tailscale on?");
   }
+  if (res.status === 204) return undefined as T;
   let body: { data?: T; error?: { code: string; message: string; request_id?: string } } | undefined;
   try {
     body = await res.json();
@@ -38,14 +39,14 @@ async function call<T>(method: "GET" | "POST", path: string, init: RequestInit =
 
 // postBlob is a mutation whose answer is a file (the screenshot, #156):
 // the body on success, the API's error envelope otherwise.
-async function postBlob(path: string, pin: string): Promise<Blob> {
+async function postBlob(path: string, pin: string, payload: unknown = {}): Promise<Blob> {
   let res: Response;
   try {
     res = await fetch(PREFIX + path, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-Ivali-PIN": pin },
-      body: "{}",
+      body: JSON.stringify(payload),
     });
   } catch {
     throw new ApiError(0, "network", "prague is not reachable — is Tailscale on?");
@@ -61,12 +62,17 @@ async function postBlob(path: string, pin: string): Promise<Blob> {
   throw new ApiError(res.status, "unavailable", `the control plane answered ${res.status}`);
 }
 
+function mutate<T>(method: "POST" | "PATCH" | "DELETE", path: string, body: unknown, pin: string) {
+  return call<T>(method, path, {
+    headers: { Accept: "application/json", "Content-Type": "application/json", "X-Ivali-PIN": pin },
+    body: method === "DELETE" ? undefined : JSON.stringify(body ?? {}),
+  });
+}
+
 export const api = {
   postBlob,
   get: <T>(path: string) => call<T>("GET", path, { headers: { Accept: "application/json" } }),
-  post: <T>(path: string, body: unknown, pin: string) =>
-    call<T>("POST", path, {
-      headers: { Accept: "application/json", "Content-Type": "application/json", "X-Ivali-PIN": pin },
-      body: JSON.stringify(body ?? {}),
-    }),
+  post: <T>(path: string, body: unknown, pin: string) => mutate<T>("POST", path, body, pin),
+  patch: <T>(path: string, body: unknown, pin: string) => mutate<T>("PATCH", path, body, pin),
+  del: (path: string, pin: string) => mutate<void>("DELETE", path, undefined, pin),
 };

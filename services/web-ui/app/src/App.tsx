@@ -1,9 +1,10 @@
-import { ArrowUpRight, Camera, Download, Lock, LockOpen, Power, RefreshCw, RotateCcw, RotateCw, Rocket } from "lucide-react";
+import { ArrowUpRight, Camera, Download, Lock, LockOpen, Pause, Power, Radio, RefreshCw, RotateCcw, RotateCw, Rocket } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { JobLog } from "@/components/JobLog";
 import { AutomatePanel } from "@/components/panels/AutomatePanel";
 import { DesktopPanel } from "@/components/panels/DesktopPanel";
+import { FocusPanel } from "@/components/panels/FocusPanel";
 import { RepoPanel } from "@/components/panels/RepoPanel";
 import { SystemPanel } from "@/components/panels/SystemPanel";
 import { Dot, Empty, Row, Section, Stat } from "@/components/parts";
@@ -28,6 +29,7 @@ interface Pending {
 
 const nav = [
   ["overview", "Overview"],
+  ["focus", "Focus"],
   ["desktop", "Desktop"],
   ["automate", "Automate"],
   ["system", "System"],
@@ -46,6 +48,10 @@ const taskKinds = new Set<Job["kind"]>(["shell", "routine", "fetch", "pull", "ch
 // A PIN confirmed in the last five minutes is reused for quick controls
 // (volume, media, windows, apps…). It lives only in this page's memory.
 const PIN_MEMORY_MS = 5 * 60_000;
+// The live view: a preview frame every LIVE_FRAME_MS after the last one
+// arrived, for at most LIVE_MS.
+const LIVE_FRAME_MS = 2_000;
+const LIVE_MS = 2 * 60_000;
 
 export default function App() {
   const me = usePoll(() => api.get<Identity>("/me"), 60_000);
@@ -60,6 +66,8 @@ export default function App() {
   const [pending, setPending] = useState<Pending>();
   const [openJob, setOpenJob] = useState<string>();
   const [shot, setShot] = useState<{ src: string; at: Date }>();
+  const [liveUntil, setLiveUntil] = useState(0);
+  const shotOpen = !!shot;
   const remembered = useRef<{ pin: string; until: number }>(undefined);
   const [unlockedUntil, setUnlockedUntil] = useState(0);
   const [notice, setNotice] = useState<{ text: string; tone: Tone; at: number }>();
@@ -76,6 +84,40 @@ export default function App() {
     }, 1000);
     return () => clearInterval(id);
   }, [unlockedUntil]);
+  // The live view's loop: frames with the remembered PIN while the dialog
+  // is open, paused while the app is in the background.
+  useEffect(() => {
+    if (!liveUntil || !shotOpen) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = async () => {
+      if (stopped) return;
+      const r = remembered.current;
+      if (Date.now() >= liveUntil || !r || r.until <= Date.now()) {
+        setLiveUntil(0);
+        return;
+      }
+      if (document.visibilityState !== "hidden") {
+        try {
+          const img = await api.postBlob("/laptop/screenshot", r.pin, { preview: true });
+          const src = await dataURL(img);
+          if (!stopped) setShot({ src, at: new Date() });
+        } catch (err) {
+          if (!stopped) {
+            setLiveUntil(0);
+            setNotice({ text: err instanceof ApiError ? err.message : "The live view stopped.", tone: "bad", at: Date.now() });
+          }
+          return;
+        }
+      }
+      if (!stopped) timer = setTimeout(frame, LIVE_FRAME_MS);
+    };
+    void frame();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [liveUntil, shotOpen]);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(undefined), 4000);
@@ -201,8 +243,9 @@ export default function App() {
         </section>
 
         <div className="space-y-14">
+          <FocusPanel index={2} act={act} />
           {/* 02 — deploy */}
-          <Section id="deploy" index={2} eyebrow="Deploy" title="Ship and recover">
+          <Section id="deploy" index={3} eyebrow="Deploy" title="Ship and recover">
             <Card>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -317,7 +360,7 @@ export default function App() {
           {/* 03 — health */}
           <Section
             id="health"
-            index={3}
+            index={4}
             eyebrow="Health"
             title="Every check, honestly"
             aside={<Badge tone={health.data ? (health.data.healthy ? "ok" : "bad") : "unknown"}>{health.data?.status ?? "…"}</Badge>}
@@ -344,7 +387,7 @@ export default function App() {
           </Section>
 
           {/* 04 — services */}
-          <Section id="services" index={4} eyebrow="Services" title="What keeps it running">
+          <Section id="services" index={5} eyebrow="Services" title="What keeps it running">
             {(services.data ?? []).map((s) => (
               <Row key={s.name}>
                 <Dot tone={s.running ? "ok" : s.active === "failed" ? "bad" : "warn"} />
@@ -374,7 +417,7 @@ export default function App() {
           </Section>
 
           {/* 05 — the laptop */}
-          <Section id="laptop" index={5} eyebrow="Laptop" title="In your pocket">
+          <Section id="laptop" index={6} eyebrow="Laptop" title="In your pocket">
             <div className="grid grid-cols-2 gap-3">
               <Button
                 variant="outline"
@@ -442,13 +485,13 @@ export default function App() {
             {role === "viewer" && <p className="mt-5 text-xs text-muted">Laptop actions need the operator role; reboot and power off need admin.</p>}
           </Section>
 
-          <DesktopPanel index={6} act={act} />
-          <AutomatePanel index={7} act={act} jobs={jobs.data} />
-          <SystemPanel index={8} />
-          <RepoPanel index={9} act={act} busy={!!runningTask} />
+          <DesktopPanel index={7} act={act} />
+          <AutomatePanel index={8} act={act} jobs={jobs.data} />
+          <SystemPanel index={9} />
+          <RepoPanel index={10} act={act} busy={!!runningTask} />
 
           {/* 10 — jobs */}
-          <Section id="jobs" index={10} eyebrow="Jobs" title="Recent operations">
+          <Section id="jobs" index={11} eyebrow="Jobs" title="Recent operations">
             {(jobs.data ?? []).slice(0, 10).map((j) => (
               <Row key={j.id} onClick={() => setOpenJob(j.id)}>
                 <Dot tone={jobTone(j.state)} pulse={j.state === "running"} />
@@ -496,18 +539,41 @@ export default function App() {
         danger={pending?.danger}
         onConfirm={(pin) => pending!.run(pin)}
       />
-      <Dialog open={!!shot} onOpenChange={(o) => !o && setShot(undefined)}>
+      <Dialog
+        open={!!shot}
+        onOpenChange={(o) => {
+          if (!o) {
+            setShot(undefined);
+            setLiveUntil(0);
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-3xl">
-          <p className="eyebrow">Screenshot</p>
-          <DialogTitle className="mt-3">prague, just now</DialogTitle>
-          <DialogDescription>Taken {shot?.at.toLocaleTimeString()}. Only on this phone; nothing was stored.</DialogDescription>
+          <p className="eyebrow">{liveUntil ? "Live" : "Screenshot"}</p>
+          <DialogTitle className="mt-3">{liveUntil ? "prague, live" : "prague, just now"}</DialogTitle>
+          <DialogDescription>
+            {liveUntil
+              ? `Refreshing every few seconds until ${new Date(liveUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Nothing is stored.`
+              : `Taken ${shot?.at.toLocaleTimeString()}. Only on this phone; nothing was stored.`}
+          </DialogDescription>
           {shot && <img src={shot.src} alt="The laptop's screen" className="mt-6 w-full rounded-xl border border-line" />}
           {shot && (
-            <Button asChild variant="outline" className="mt-5 w-full">
-              <a href={shot.src} download={`prague-${shot.at.toISOString().replace(/[:.]/g, "-")}.jpg`}>
-                <Download /> Save
-              </a>
-            </Button>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              {liveUntil ? (
+                <Button variant="outline" onClick={() => setLiveUntil(0)}>
+                  <Pause /> Stop live
+                </Button>
+              ) : (
+                <Button variant="outline" disabled={!canRestart} onClick={() => quick("Live view", async () => setLiveUntil(Date.now() + LIVE_MS))}>
+                  <Radio /> Go live
+                </Button>
+              )}
+              <Button asChild variant="outline">
+                <a href={shot.src} download={`prague-${shot.at.toISOString().replace(/[:.]/g, "-")}.jpg`}>
+                  <Download /> Save
+                </a>
+              </Button>
+            </div>
           )}
         </DialogContent>
       </Dialog>

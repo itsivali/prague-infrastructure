@@ -111,7 +111,7 @@ func TestLaptop_ScreenshotThroughTheUsersWaylandSocket(t *testing.T) {
 	}
 	jpeg := "\xff\xd8\xff\xe0 fake jpeg"
 	f.out["grim -t"] = jpeg
-	img, err := l.Screenshot(context.Background())
+	img, err := l.Screenshot(context.Background(), false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,6 +122,12 @@ func TestLaptop_ScreenshotThroughTheUsersWaylandSocket(t *testing.T) {
 	if c.name != l.grim || strings.Join(c.args, " ") != "-t jpeg -q 75 -" {
 		t.Errorf("ran %s %v", c.name, c.args)
 	}
+	if _, err := l.Screenshot(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(f.calls[1].args, " "); got != "-t jpeg -q 55 -s 0.5 -" {
+		t.Errorf("preview ran grim %s", got)
+	}
 	env := strings.Join(c.env, " ")
 	if !strings.Contains(env, "WAYLAND_DISPLAY=wayland-1") || !strings.Contains(env, "XDG_RUNTIME_DIR="+l.runtimeDir) {
 		t.Errorf("env %q lacks the session's Wayland socket", env)
@@ -130,18 +136,18 @@ func TestLaptop_ScreenshotThroughTheUsersWaylandSocket(t *testing.T) {
 
 func TestLaptop_ScreenshotFailures(t *testing.T) {
 	l, f := newFakeLaptop(t)
-	if _, err := l.Screenshot(context.Background()); err == nil || !strings.Contains(err.Error(), "no graphical session") {
+	if _, err := l.Screenshot(context.Background(), false); err == nil || !strings.Contains(err.Error(), "no graphical session") {
 		t.Errorf("no Wayland socket: err = %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(l.runtimeDir, "wayland-1"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	f.out["grim -t"] = "grim: failed to create display"
-	if _, err := l.Screenshot(context.Background()); err == nil {
+	if _, err := l.Screenshot(context.Background(), false); err == nil {
 		t.Error("output that is not a JPEG was accepted")
 	}
 	l.grim = ""
-	if _, err := l.Screenshot(context.Background()); err == nil || !strings.Contains(err.Error(), "not configured") {
+	if _, err := l.Screenshot(context.Background(), false); err == nil || !strings.Contains(err.Error(), "not configured") {
 		t.Errorf("no grim: err = %v", err)
 	}
 }

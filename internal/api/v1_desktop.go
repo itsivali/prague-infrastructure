@@ -100,7 +100,13 @@ func (s *Server) task(w http.ResponseWriter, r *http.Request, kind string, param
 		s.v1Error(w, r, http.StatusServiceUnavailable, "unavailable", "background operations are unavailable")
 		return
 	}
-	s.submitOn(m, w, r, kind, params, timeout, func(ctx context.Context) (any, error) {
+	s.submitOn(m, w, r, kind, params, timeout, s.taskFunc(fn))
+}
+
+// taskFunc is a session command as a job: its lines become job.log events
+// and its result the job's.
+func (s *Server) taskFunc(fn func(ctx context.Context, line func(string)) (*operations.CommandResult, error)) jobs.Func {
+	return func(ctx context.Context) (any, error) {
 		id := jobs.IDFromContext(ctx)
 		line := func(l string) {
 			if s.bus != nil {
@@ -112,7 +118,7 @@ func (s *Server) task(w http.ResponseWriter, r *http.Request, kind string, param
 			return nil, err
 		}
 		return res, err
-	})
+	}
 }
 
 // ── System ──────────────────────────────────────────────────────────────

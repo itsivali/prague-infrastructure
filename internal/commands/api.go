@@ -113,8 +113,13 @@ is then "insecure" with the admin role.`,
 				// it on the app's assets and every POST.
 				AllowedOrigins: parseUnitList(os.Getenv("IVALI_API_ALLOWED_ORIGINS")),
 				// Laptop actions (issue #154): the screenshot tool.
-				Grim:         os.Getenv("IVALI_API_GRIM"),
-				RoutinesFile: os.Getenv("IVALI_API_ROUTINES_FILE"),
+				Grim:           os.Getenv("IVALI_API_GRIM"),
+				RoutinesFile:   os.Getenv("IVALI_API_ROUTINES_FILE"),
+				NtfyFile:       os.Getenv("IVALI_API_NTFY_FILE"),
+				NtfyTokenFile:  os.Getenv("IVALI_API_NTFY_TOKEN_FILE"),
+				AppURL:         os.Getenv("IVALI_API_APP_URL"),
+				FocusModesFile: os.Getenv("IVALI_API_FOCUS_MODES_FILE"),
+				FocusStateFile: os.Getenv("IVALI_API_FOCUS_STATE_FILE"),
 				// The public read-only status socket (issue #157).
 				PublicSocket: os.Getenv("IVALI_API_PUBLIC_SOCKET"),
 			}

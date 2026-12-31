@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"sync"
 	"syscall"
 	"time"
 
@@ -18,6 +19,8 @@ import (
 const (
 	laptopTimeout   = 30 * time.Second
 	screenshotLimit = 20 * time.Second
+	// previewAuditEvery is how often a caller's live view is audited.
+	previewAuditEvery = 5 * time.Minute
 	// deployLockPath is the lock the GitOps reconciler, ci-deploy and
 	// rebuild.sh hold while they build and switch.
 	deployLockPath = "/run/deploy.lock"
@@ -74,9 +77,13 @@ func (s *Server) v1LaptopPowerOff(w http.ResponseWriter, r *http.Request) {
 }
 
 // POST /api/v1/laptop/screenshot — the screen as a JPEG, straight back to
-// the caller: never written anywhere, never cached, always audited.
+// the caller: never written anywhere, never cached. {"preview": true} is a
+// frame of the phone's live view: half size, and audited once per caller
+// per previewAuditEvery rather than per frame; a failure is always audited.
 func (s *Server) v1LaptopScreenshot(w http.ResponseWriter, r *http.Request) {
-	var body struct{}
+	var body struct {
+		Preview bool `json:"preview"`
+	}
 	if !s.decodeStrict(w, r, &body) {
 		return
 	}
@@ -86,12 +93,16 @@ func (s *Server) v1LaptopScreenshot(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), screenshotLimit)
 	defer cancel()
-	img, err := s.laptop.Screenshot(ctx)
+	img, err := s.laptop.Screenshot(ctx, body.Preview)
 
+	action := "screenshot"
+	if body.Preview {
+		action = "screen-preview"
+	}
 	entry := operations.AuditEntry{
 		Timestamp: time.Now(),
 		Actor:     callerOf(r).Name,
-		Action:    "screenshot",
+		Action:    action,
 		Target:    "request " + requestID(r),
 		Source:    "api",
 		Result:    "success",
@@ -99,7 +110,7 @@ func (s *Server) v1LaptopScreenshot(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		entry.Result, entry.Error = "failure", err.Error()
 	}
-	if s.audit != nil {
+	if s.audit != nil && (!body.Preview || err != nil || s.previews.due(entry.Actor, entry.Timestamp)) {
 		_ = s.audit.Log(r.Context(), entry)
 	}
 
@@ -116,4 +127,25 @@ func (s *Server) v1LaptopScreenshot(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Request-ID", requestID(r))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(img)
+}
+
+// previewAudits remembers when each caller's live view was last audited.
+type previewAudits struct {
+	mu   sync.Mutex
+	last map[string]time.Time
+}
+
+// due reports whether actor's preview at now should be audited, and if so
+// records it.
+func (p *previewAudits) due(actor string, now time.Time) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if t, ok := p.last[actor]; ok && now.Sub(t) < previewAuditEvery {
+		return false
+	}
+	if p.last == nil {
+		p.last = map[string]time.Time{}
+	}
+	p.last[actor] = now
+	return true
 }

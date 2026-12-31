@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/itsivali/prague-infrastructure/internal/operations"
 )
@@ -34,7 +35,10 @@ func (f *fakeLaptop) record(c string) error {
 func (f *fakeLaptop) Lock(context.Context) error     { return f.record("lock") }
 func (f *fakeLaptop) Reboot(context.Context) error   { return f.record("reboot") }
 func (f *fakeLaptop) PowerOff(context.Context) error { return f.record("poweroff") }
-func (f *fakeLaptop) Screenshot(context.Context) ([]byte, error) {
+func (f *fakeLaptop) Screenshot(_ context.Context, preview bool) ([]byte, error) {
+	if preview {
+		return f.img, f.record("preview")
+	}
 	return f.img, f.record("screenshot")
 }
 func (f *fakeLaptop) called() string {
@@ -133,6 +137,32 @@ func TestLaptop_ScreenshotIsAJPEGNeverCached(t *testing.T) {
 	}
 	if !audited {
 		t.Errorf("the screenshot was not audited: %+v", a.all())
+	}
+}
+
+// A live view's frames are previews, audited once per caller per
+// previewAuditEvery instead of once a frame.
+func TestLaptop_PreviewFramesAreAuditedOncePerWindow(t *testing.T) {
+	s, f, a := newLaptopServer(t)
+	for range 3 {
+		if w := tailnetBody(t, s, v1Prefix+"/laptop/screenshot", `{"preview":true}`, adminLogin, testPIN); w.Code != http.StatusOK {
+			t.Fatalf("preview: %d %s", w.Code, w.Body.String())
+		}
+	}
+	if f.called() != "preview,preview,preview" {
+		t.Errorf("laptop ran %q", f.called())
+	}
+	n := 0
+	for _, e := range a.all() {
+		if e.Action == "screen-preview" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d screen-preview audit entries for 3 frames, want 1", n)
+	}
+	if !s.previews.due("v1-admin", time.Now().Add(previewAuditEvery+time.Second)) {
+		t.Errorf("a preview after the window is not audited")
 	}
 }
 

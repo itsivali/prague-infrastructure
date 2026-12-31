@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPIN, jobTone, relativeTime, shortSha, summarize } from "./status";
+import { isPIN, jobTone, nextRun, relativeTime, scheduleDays, shortSha, summarize } from "./status";
 import type { Drift, Health, Service } from "./types";
 
 const healthy: Health = { healthy: true, status: "healthy", components: {} };
@@ -80,5 +80,34 @@ describe("formatting", () => {
     expect(isPIN("432")).toBe(false);
     expect(isPIN("43210")).toBe(false);
     expect(isPIN("43a1")).toBe(false);
+  });
+});
+
+describe("schedules", () => {
+  it("names the days", () => {
+    expect(scheduleDays()).toBe("Every day");
+    expect(scheduleDays([0, 1, 2, 3, 4, 5, 6])).toBe("Every day");
+    expect(scheduleDays([5, 1, 2, 3, 4])).toBe("Weekdays");
+    expect(scheduleDays([6, 0])).toBe("Weekends");
+    expect(scheduleDays([1, 3])).toBe("Mon Wed");
+  });
+  it("says when the next run is", () => {
+    const now = new Date(2026, 11, 31, 20, 0);
+    expect(nextRun(new Date(2026, 11, 31, 23, 0).toISOString(), now)).toBe("today 23:00");
+    expect(nextRun(new Date(2027, 0, 1, 7, 0).toISOString(), now)).toBe("tomorrow 07:00");
+    expect(nextRun(new Date(2027, 0, 3, 9, 5).toISOString(), now)).toBe("Sun 09:05");
+    expect(nextRun(undefined, now)).toBe("—");
+  });
+});
+
+describe("focus choices", () => {
+  it("offers iPhone's durations for the time of day", async () => {
+    const { focusChoices } = await import("@/components/panels/FocusPanel");
+    const morning = focusChoices(new Date(2026, 11, 31, 9, 0)).map((c) => c.label);
+    expect(morning).toEqual(["For 1 hour", "Until this evening", "Until I turn it off"]);
+    const night = focusChoices(new Date(2026, 11, 31, 21, 0));
+    expect(night.map((c) => c.label)).toEqual(["For 1 hour", "Until tomorrow morning", "Until I turn it off"]);
+    expect(new Date(night[1].body.until!).getHours()).toBe(7);
+    expect(new Date(night[1].body.until!).getDate()).toBe(1);
   });
 });

@@ -340,6 +340,13 @@ func controlLines(p painter, s Snapshot) []string {
 		}
 	}
 	out := []string{api}
+	if s.Control.Focus != "" {
+		until := "until turned off"
+		if u := s.Control.FocusUntil; u != nil {
+			until = "until " + u.Local().Format("15:04")
+		}
+		out = append(out, p.fg(mauve, "◐")+" "+p.value(s.Control.Focus+" Focus")+p.dim(" · "+until))
+	}
 	if !s.Control.Known {
 		return out
 	}

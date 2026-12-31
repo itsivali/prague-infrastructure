@@ -1,0 +1,128 @@
+--- a/services/Notifs.qml	2026-12-31 22:08:30.215845999 +0300
++++ b/services/Notifs.qml	2026-12-31 22:08:30.266462619 +0300
+@@ -19,6 +19,16 @@
+     readonly property list<NotifData> notClosed: list.filter(n => !n.closed)
+     readonly property list<NotifData> popups: list.filter(n => n.popup)
+     property alias dnd: props.dnd
++    // prague Focus modes: the active mode's name and the apps it lets
++    // through Do Not Disturb (lower-case app names or desktop entries).
++    property alias focus: props.focus
++    property alias focusAllow: props.focusAllow
++    // Apps whose notifications are delivered quietly: into the list, never
++    // as a popup (Settings -> Notifications & privacy). Comma-separated,
++    // lower-case.
++    property alias quietApps: props.quietApps
++    // Every app that has notified, for Settings.
++    readonly property list<string> knownApps: [...new Set(list.map(n => n.appName).filter(a => !!a))].sort()
+ 
+     property bool loaded
+ 
+@@ -30,8 +40,32 @@
+         return false;
+     }
+ 
+-    function shouldShowPopup(): bool {
+-        if (props.dnd || ShellState.anySidebarOpen())
++    function listed(csv: string, notif): bool {
++        const names = csv.split(",").filter(a => a.length > 0);
++        return names.includes((notif.appName ?? "").toLowerCase()) || names.includes((notif.desktopEntry ?? "").toLowerCase());
++    }
++
++    function isQuiet(app: string): bool {
++        return props.quietApps.split(",").includes(app.toLowerCase());
++    }
++
++    function setQuiet(app: string, quiet: bool): void {
++        const names = props.quietApps.split(",").filter(a => a.length > 0 && a !== app.toLowerCase());
++        if (quiet)
++            names.push(app.toLowerCase());
++        props.quietApps = names.join(",");
++    }
++
++    // Urgent notifications (iPhone's Time Sensitive) always pop up; quiet
++    // apps never do; during Do Not Disturb only the Focus mode's allowed
++    // apps do.
++    function shouldShowPopup(notif): bool {
++        const urgent = !!notif && notif.urgency === NotificationUrgency.Critical;
++        if (!urgent && notif && listed(props.quietApps, notif))
++            return false;
++        if (props.dnd && !urgent && !(notif && listed(props.focusAllow, notif)))
++            return false;
++        if (ShellState.anySidebarOpen())
+             return false;
+         if (GlobalConfig.notifs.fullscreen === NotifsFullscreen.Off && hasFullscreen())
+             return false;
+@@ -42,7 +76,11 @@
+         if (!GlobalConfig.utilities.toasts.dndChanged)
+             return;
+ 
+-        if (dnd)
++        if (dnd && props.focus.length > 0)
++            Toaster.toast(Tr.tr("%1 Focus on").arg(props.focus), Tr.tr("Notifications are silenced"), "do_not_disturb_on");
++        else if (!dnd && props.focus.length > 0)
++            Toaster.toast(Tr.tr("%1 Focus off").arg(props.focus), Tr.tr("Popup notifications are now enabled"), "do_not_disturb_off");
++        else if (dnd)
+             Toaster.toast(Tr.tr("Do not disturb enabled"), Tr.tr("Popup notifications are now disabled"), "do_not_disturb_on");
+         else
+             Toaster.toast(Tr.tr("Do not disturb disabled"), Tr.tr("Popup notifications are now enabled"), "do_not_disturb_off");
+@@ -77,6 +115,9 @@
+         id: props
+ 
+         property bool dnd
++        property string focus
++        property string focusAllow
++        property string quietApps
+ 
+         reloadableId: "notifs"
+     }
+@@ -96,7 +137,7 @@
+             notif.tracked = true;
+ 
+             const comp = notifComp.createObject(root, {
+-                popup: root.shouldShowPopup(),
++                popup: root.shouldShowPopup(notif),
+                 notification: notif
+             });
+             root.list = [comp, ...root.list];
+@@ -154,6 +195,10 @@
+ 
+         function toggleDnd(): void {
+             props.dnd = !props.dnd;
++            if (!props.dnd) {
++                props.focus = "";
++                props.focusAllow = "";
++            }
+         }
+ 
+         function enableDnd(): void {
+@@ -162,6 +207,30 @@
+ 
+         function disableDnd(): void {
+             props.dnd = false;
++            props.focus = "";
++            props.focusAllow = "";
++        }
++
++        // setFocus turns Do Not Disturb on for a prague Focus mode, letting
++        // allow (comma-separated app names) through.
++        function setFocus(name: string, allow: string): void {
++            props.focusAllow = allow.toLowerCase();
++            props.focus = name;
++            if (props.dnd)
++                Toaster.toast(Tr.tr("%1 Focus on").arg(name), Tr.tr("Notifications are silenced"), "do_not_disturb_on");
++            props.dnd = true;
++        }
++
++        function getFocus(): string {
++            return props.focus;
++        }
++
++        function setQuietApps(apps: string): void {
++            props.quietApps = apps.toLowerCase();
++        }
++
++        function getQuietApps(): string {
++            return props.quietApps;
+         }
+ 
+         target: "notifs"

@@ -96,3 +96,28 @@ export function duration(s: number | undefined): string {
 export function meterTone(pct: number): Tone {
   return pct >= 90 ? "bad" : pct >= 75 ? "warn" : "ok";
 }
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// scheduleDays names a schedule's weekdays: "Every day", "Weekdays",
+// "Weekends" or the days themselves.
+export function scheduleDays(days?: number[]): string {
+  const d = [...new Set(days ?? [])].sort();
+  if (d.length === 0 || d.length === 7) return "Every day";
+  if (d.join() === "1,2,3,4,5") return "Weekdays";
+  if (d.join() === "0,6") return "Weekends";
+  return d.map((n) => DAY_NAMES[n]).join(" ");
+}
+
+// nextRun is a future time as "today 23:00", "tomorrow 07:00" or "Fri 07:00".
+export function nextRun(iso: string | undefined, now: Date = new Date()): string {
+  if (!iso) return "—";
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return "—";
+  const hm = t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(t) - day(now)) / 86_400_000);
+  if (diff === 0) return `today ${hm}`;
+  if (diff === 1) return `tomorrow ${hm}`;
+  return `${DAY_NAMES[t.getDay()]} ${hm}`;
+}

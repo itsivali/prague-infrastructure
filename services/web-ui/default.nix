@@ -204,6 +204,45 @@
       '';
     };
 
+    focusModes = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule ({ name, ... }: {
+        options = {
+          label = lib.mkOption { type = lib.types.str; default = name; description = "Shown name, e.g. Do Not Disturb."; };
+          order = lib.mkOption { type = lib.types.int; default = 50; description = "Position in the phone app and Settings."; };
+          icon = lib.mkOption { type = lib.types.str; default = "do_not_disturb_on"; description = "Material Symbols icon name."; };
+          color = lib.mkOption { type = lib.types.strMatching "#[0-9a-fA-F]{6}"; default = "#7c6cf0"; description = "Tile colour."; };
+          silence = lib.mkOption { type = lib.types.bool; default = true; description = "Silence notification popups (they still collect in the list)."; };
+          allow = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "Apps (notification app names or desktop entries, any case) that still pop up while silenced. Urgent notifications always do.";
+          };
+          keepAwake = lib.mkOption { type = lib.types.bool; default = false; description = "Keep the screen from idling (Caelestia's idle inhibitor)."; };
+          gameMode = lib.mkOption { type = lib.types.bool; default = false; description = "Caelestia game mode."; };
+          brightness = lib.mkOption { type = lib.types.nullOr (lib.types.ints.between 1 100); default = null; description = "Screen brightness, percent."; };
+          volume = lib.mkOption { type = lib.types.nullOr lib.types.float; default = null; description = "Output volume, 0 to 1."; };
+          mute = lib.mkOption { type = lib.types.nullOr lib.types.bool; default = null; description = "Mute or unmute the output."; };
+          pauseMedia = lib.mkOption { type = lib.types.bool; default = false; description = "Pause every media player."; };
+          workspace = lib.mkOption { type = lib.types.ints.between 0 10; default = 0; description = "Switch to this workspace (0: stay)."; };
+          launch = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ ]; description = "Desktop entry IDs to open, e.g. firefox.desktop."; };
+          onEnter = lib.mkOption { type = lib.types.lines; default = ""; description = "Extra shell (bash -lc) when the mode starts."; };
+          onExit = lib.mkOption { type = lib.types.lines; default = ""; description = "Extra shell (bash -lc) when the mode ends."; };
+          shortcutNames = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "iPhone Focus names that select this mode from an iOS Shortcuts automation, besides its name and label.";
+          };
+        };
+      }));
+      default = { };
+      description = ''
+        iPhone-style Focus modes, by name (^[a-z][a-z0-9-]{0,23}$): the phone
+        app, schedules, iOS Shortcuts (POST /api/v1/focus/shortcut) and
+        `ivali focus` / Settings -> Focus on the laptop switch them. Written
+        to /etc/ivali/focus-modes.json.
+      '';
+    };
+
     routines = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
@@ -277,6 +316,35 @@
       # D-Bus. Rollback goes through the
       # gitops-activate request boundary instead (ReadWritePaths below).
       # The markers let the `api-polkit` check test this rule on its own.
+      # For `ivali phone` (Settings -> Phone & control plane on the laptop).
+      environment.etc."ivali/phone.json".text = builtins.toJSON {
+        app_url = lib.optionalString (cfg.tailscaleServe && config.ivali.tailscale.tailnetDomain != null)
+          "https://${config.networking.hostName}.${config.ivali.tailscale.tailnetDomain}/";
+        push_topic = lib.optionalString config.ivali.services.ntfy.enable config.ivali.services.ntfy.topic;
+      };
+
+      # The Focus modes as operations.FocusMode JSON, in display order.
+      environment.etc."ivali/focus-modes.json".text = builtins.toJSON (map
+        (name:
+          let m = cfg.focusModes.${name}; in
+          {
+            inherit name;
+            inherit (m) label icon color silence allow launch;
+            keep_awake = m.keepAwake;
+            game_mode = m.gameMode;
+            pause_media = m.pauseMedia;
+            shortcut_names = m.shortcutNames;
+            on_enter = m.onEnter;
+            on_exit = m.onExit;
+          }
+          // lib.optionalAttrs (m.brightness != null) { inherit (m) brightness; }
+          // lib.optionalAttrs (m.volume != null) { inherit (m) volume; }
+          // lib.optionalAttrs (m.mute != null) { inherit (m) mute; }
+          // lib.optionalAttrs (m.workspace > 0) { inherit (m) workspace; })
+        (lib.sort
+          (a: b: let x = cfg.focusModes.${a}; y = cfg.focusModes.${b}; in if x.order == y.order then a < b else x.order < y.order)
+          (lib.attrNames cfg.focusModes)));
+
       security.polkit.extraConfig = ''
         // ivali-api:begin
         polkit.addRule(function(action, subject) {
@@ -332,6 +400,10 @@
           assertion = builtins.length signingSecrets
             == builtins.length (lib.filter (o: o.signingKeySecret != null) (lib.attrValues cfg.operators));
           message = "ivali.services.webUI.operators: each operator needs its own signingKeySecret";
+        }
+        {
+          assertion = lib.all (n: builtins.match "[a-z][a-z0-9-]{0,23}" n != null) (lib.attrNames cfg.focusModes);
+          message = "ivali.services.webUI.focusModes: names must match ^[a-z][a-z0-9-]{0,23}$";
         }
         {
           assertion = lib.all (n: builtins.match "[a-z0-9][a-z0-9-]{0,39}" n != null) (lib.attrNames cfg.routines);
@@ -439,12 +511,21 @@
           # the repository's fetch, pull and checks run in the user session
           # through systemd-run --user, outside this unit's sandbox.
           IVALI_API_ROUTINES_FILE = "${pkgs.writeText "ivali-api-routines.json" (builtins.toJSON cfg.routines)}";
+          # Focus modes; the active one is focus.json in the state directory,
+          # shared with `ivali focus` (Settings -> Focus).
+          IVALI_API_FOCUS_MODES_FILE = "/etc/ivali/focus-modes.json";
           # The public read-only status socket (issue #157).
           IVALI_API_PUBLIC_SOCKET = lib.mkIf publicOn publicSocket;
           # The app's origin on the tailnet (issue #151): browsers send it on
           # the app's module script, stylesheet and every POST.
           IVALI_API_ALLOWED_ORIGINS = lib.mkIf (cfg.tailscaleServe && config.ivali.tailscale.tailnetDomain != null)
             "https://${config.networking.hostName}.${config.ivali.tailscale.tailnetDomain}";
+          # Finished jobs are pushed to the phone through ntfy, as
+          # notify.sh's alerts are; a tap opens the app's Jobs section.
+          IVALI_API_NTFY_FILE = lib.mkIf config.ivali.services.ntfy.enable "/etc/ivali/ntfy";
+          IVALI_API_NTFY_TOKEN_FILE = lib.mkIf config.ivali.services.ntfy.enable config.sops.secrets.ntfy_publish_token.path;
+          IVALI_API_APP_URL = lib.mkIf (cfg.tailscaleServe && config.ivali.tailscale.tailnetDomain != null)
+            "https://${config.networking.hostName}.${config.ivali.tailscale.tailnetDomain}/";
         };
 
         serviceConfig = {

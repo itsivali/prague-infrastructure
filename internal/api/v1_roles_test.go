@@ -67,7 +67,7 @@ func (a *recordingAudit) all() []operations.AuditEntry {
 func rolesDo(t *testing.T, s *Server, method, path, token string) *httptest.ResponseRecorder {
 	t.Helper()
 	var body *strings.Reader
-	if method == http.MethodPost {
+	if method == http.MethodPost || method == http.MethodPatch {
 		body = strings.NewReader(`{}`)
 	} else {
 		body = strings.NewReader("")
@@ -75,7 +75,7 @@ func rolesDo(t *testing.T, s *Server, method, path, token string) *httptest.Resp
 	req := httptest.NewRequest(method, path, body)
 	req.RemoteAddr = "127.0.0.1:40000"
 	req.Header.Set("Authorization", "Bearer "+token)
-	if method == http.MethodPost {
+	if method != http.MethodGet {
 		req.Header.Set("Content-Type", "application/json")
 		if key := map[string]string{v1TestToken: v1TestHMAC, operatorToken: ottoSigningKey}[token]; key != "" {
 			signRequest(t, req, key)
@@ -127,6 +127,16 @@ var wantRouteRoles = map[string]Role{
 	"POST /api/v1/shell":                           RoleAdmin,
 	"GET /api/v1/routines":                         RoleViewer,
 	"POST /api/v1/routines/{name}/run":             RoleOperator,
+	"GET /api/v1/focus":                            RoleViewer,
+	"POST /api/v1/focus":                           RoleOperator,
+	"DELETE /api/v1/focus":                         RoleOperator,
+	"POST /api/v1/focus/shortcut":                  RoleNone,
+	"POST /api/v1/focus/shortcut-token":            RoleAdmin,
+	"DELETE /api/v1/focus/shortcut-token":          RoleAdmin,
+	"GET /api/v1/schedules":                        RoleViewer,
+	"POST /api/v1/schedules":                       RoleOperator,
+	"PATCH /api/v1/schedules/{id}":                 RoleOperator,
+	"DELETE /api/v1/schedules/{id}":                RoleOperator,
 	"GET /api/v1/repo":                             RoleViewer,
 	"POST /api/v1/repo/fetch":                      RoleOperator,
 	"POST /api/v1/repo/pull":                       RoleAdmin,

@@ -175,3 +175,24 @@ func TestCollectJobs_NewestFirst(t *testing.T) {
 		t.Errorf("a missing directory is known: %+v", c)
 	}
 }
+
+func TestCollectFocus_LabelAndExpiry(t *testing.T) {
+	dir := t.TempDir()
+	state, modes := filepath.Join(dir, "focus.json"), filepath.Join(dir, "modes.json")
+	now := time.Date(2026, 12, 31, 20, 0, 0, 0, time.UTC)
+	if err := os.WriteFile(state, []byte(`{"mode":"sleep","until":"2027-01-01T07:00:00Z"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(modes, []byte(`[{"name":"sleep","label":"Sleep"}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if label, until := collectFocus(state, modes, now); label != "Sleep" || until == nil || until.Hour() != 7 {
+		t.Errorf("active: %q %v", label, until)
+	}
+	if label, _ := collectFocus(state, modes, now.Add(12*time.Hour)); label != "" {
+		t.Errorf("after its end: %q", label)
+	}
+	if label, _ := collectFocus(filepath.Join(dir, "none.json"), modes, now); label != "" {
+		t.Errorf("no state: %q", label)
+	}
+}

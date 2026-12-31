@@ -1,6 +1,7 @@
 import { Play, TerminalSquare, Zap } from "lucide-react";
 import { useState } from "react";
 import { Empty, Row, Section } from "@/components/parts";
+import { SchedulesCard } from "@/components/panels/SchedulesCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { type Act, canOperate } from "@/lib/act";
@@ -57,6 +58,7 @@ export function AutomatePanel({ index, act, jobs }: { index: number; act: Act; j
         ))}
       </div>
       {routines.data?.length === 0 && <Empty>No routines yet: declare them in ivali.services.webUI.routines.</Empty>}
+      <SchedulesCard act={act} routines={routines.data ?? []} />
 
       <form onSubmit={run} className="mt-10">
         <p className="eyebrow">Shell</p>

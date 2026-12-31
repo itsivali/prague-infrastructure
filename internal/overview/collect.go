@@ -43,6 +43,10 @@ type Snapshot struct {
 type Control struct {
 	Known bool
 	Jobs  []JobLine // newest first, at most 3
+	// Focus is the active Focus mode's label ("" when none), until
+	// FocusUntil (nil: until turned off).
+	Focus      string
+	FocusUntil *time.Time
 }
 
 // JobLine is one job as the overview shows it.
@@ -108,6 +112,8 @@ type Sources struct {
 	ProcDir       string // /proc
 	SysDir        string // /sys
 	JobsDir       string // /var/lib/ivali-api/jobs
+	FocusState    string // /var/lib/ivali-api/focus.json
+	FocusModes    string // /etc/ivali/focus-modes.json
 	RepoDir       string // the working directory
 	Units         []string
 	Run           Runner
@@ -123,6 +129,8 @@ func Default(repoDir string, units []string) Sources {
 		ProcDir:       "/proc",
 		SysDir:        "/sys",
 		JobsDir:       "/var/lib/ivali-api/jobs",
+		FocusState:    "/var/lib/ivali-api/focus.json",
+		FocusModes:    "/etc/ivali/focus-modes.json",
 		RepoDir:       repoDir,
 		Units:         units,
 		Run: func(ctx context.Context, name string, args ...string) ([]byte, error) {
@@ -155,6 +163,7 @@ func Collect(ctx context.Context, src Sources) Snapshot {
 		s.System.TempC = *t
 	}
 	s.Control = collectJobs(src.JobsDir, 3)
+	s.Control.Focus, s.Control.FocusUntil = collectFocus(src.FocusState, src.FocusModes, time.Now())
 	return s
 }
 
@@ -409,4 +418,35 @@ func collectSystem(proc, root string) System {
 		s.DiskUsedPct = 100 * used / (used + float64(fs.Bavail))
 	}
 	return s
+}
+
+// collectFocus reads the active Focus (operations/focus.go's state file)
+// and its mode's label; a mode past its until counts as off.
+func collectFocus(statePath, modesPath string, now time.Time) (string, *time.Time) {
+	if statePath == "" {
+		return "", nil
+	}
+	b, err := os.ReadFile(statePath) // #nosec G304 -- the Focus state file
+	if err != nil {
+		return "", nil
+	}
+	var st struct {
+		Mode  string     `json:"mode"`
+		Until *time.Time `json:"until"`
+	}
+	if json.Unmarshal(b, &st) != nil || st.Mode == "" || (st.Until != nil && !now.Before(*st.Until)) {
+		return "", nil
+	}
+	label := st.Mode
+	if mb, err := os.ReadFile(modesPath); err == nil { // #nosec G304 -- Nix-declared modes
+		var modes []struct{ Name, Label string }
+		if json.Unmarshal(mb, &modes) == nil {
+			for _, m := range modes {
+				if m.Name == st.Mode && m.Label != "" {
+					label = m.Label
+				}
+			}
+		}
+	}
+	return label, st.Until
 }

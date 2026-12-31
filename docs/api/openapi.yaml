@@ -252,7 +252,8 @@ paths:
     post:
       x-ivali-role: operator
       summary: The screen as a JPEG (issue #154)
-      description: Returned directly, never stored (Cache-Control no-store); every capture is audited. 503 when no graphical session runs.
+      description: >-
+        Returned directly, never stored (Cache-Control no-store); every capture is audited. Body {"preview": true} is a frame of the phone's live view: half size and lower quality, audited once per caller every 5 minutes (failures always). 503 when no graphical session runs.
       responses:
         "200":
           description: The screenshot.
@@ -813,6 +814,175 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/focus:
+    get:
+      x-ivali-role: viewer
+      summary: Focus modes and the active one
+      description: >-
+        The modes declared in ivali.desktop.focus.modes (name, label, icon, colour, what each silences and changes), the active Focus (mode, since, until, by, source) and whether an iOS Shortcuts token is set up.
+      responses:
+        "200":
+          description: Focus.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      x-ivali-role: operator
+      summary: Turn a Focus mode on
+      description: >-
+        Body {mode, minutes?, until?}: for minutes (1 to 10080), until an RFC 3339 time within a week, or with neither until turned off. Another active mode is turned off first; what a mode changes is put back when it ends.
+      responses:
+        "200":
+          description: Focus after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    delete:
+      x-ivali-role: operator
+      summary: Turn the active Focus off
+      responses:
+        "200":
+          description: Focus after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/focus/shortcut:
+    post:
+      x-ivali-role: none
+      summary: Focus from an iOS Shortcuts automation
+      description: >-
+        Body {focus, state} with state "on" or "off"; focus is a mode's name, label or one of its shortcut_names. Authenticated by the X-Ivali-Focus-Token header (no PIN), and on the tailnet also by an operator's Tailscale identity. "off" ends the laptop's Focus only when it is that mode.
+      security: []
+      responses:
+        "200":
+          description: Focus after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/focus/shortcut-token:
+    post:
+      x-ivali-role: admin
+      summary: A new Focus token for iOS Shortcuts
+      description: Returned once (Cache-Control no-store) and stored as its SHA-256; the previous token stops working.
+      responses:
+        "201":
+          description: The token and the header it goes in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+    delete:
+      x-ivali-role: admin
+      summary: Revoke the Focus token
+      responses:
+        "204":
+          description: Revoked.
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+  /api/v1/schedules:
+    get:
+      x-ivali-role: viewer
+      summary: Routine schedules
+      description: >-
+        Each schedule runs a declared routine at a time of day (HH:MM, the laptop's local time) on chosen weekdays (0 Sunday to 6 Saturday; none means every day), with its last run, last job and next run.
+      responses:
+        "200":
+          description: Schedules.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      x-ivali-role: operator
+      summary: Schedule a routine
+      description: >-
+        Body {routine, time, days?} or {focus, time, end, days?}: a Focus schedule turns the mode on at time until end (the next day when end is not after time), and still starts late while its window lasts. The scheduler runs a routine on the task lane as a routine job whose params carry the schedule's id; a busy lane is retried for up to 5 minutes, then that run is skipped. At most 50 schedules (409).
+      responses:
+        "201":
+          description: The new schedule.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /api/v1/schedules/{id}:
+    patch:
+      x-ivali-role: operator
+      summary: Turn a schedule on or off
+      description: Body {enabled}.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{12}$" }
+      responses:
+        "200":
+          description: The schedule.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    delete:
+      x-ivali-role: operator
+      summary: Delete a schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{12}$" }
+      responses:
+        "204":
+          description: Deleted.
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/Internal" }
         "503": { $ref: "#/components/responses/Unavailable" }
