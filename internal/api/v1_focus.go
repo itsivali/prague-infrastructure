@@ -1,15 +1,20 @@
 package api
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -187,26 +192,119 @@ func (s *Server) v1FocusShortcut(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, http.StatusUnauthorized, "unauthorized", "a valid "+shortcutTokenHeader+" is required")
 		return
 	}
-	var body struct {
-		Focus string `json:"focus"`
-		State string `json:"state"`
+	focus, state, problem := readShortcutBody(w, r)
+	if problem != "" {
+		s.v1Error(w, r, http.StatusBadRequest, "invalid", problem)
+		return
 	}
-	if !s.decodeStrict(w, r, &body) || !s.focusReady(w, r) {
+	if !s.focusReady(w, r) {
+		return
+	}
+	if _, ok := s.focus.Mode(focus); !ok {
+		var labels []string
+		for _, m := range s.focus.Modes() {
+			labels = append(labels, m.Label)
+		}
+		s.v1Error(w, r, http.StatusBadRequest, "invalid", fmt.Sprintf("no laptop Focus mode %q; known: %s", truncate(focus, 60), strings.Join(labels, ", ")))
 		return
 	}
 	r = withCaller(r, identity{Name: "iphone", Role: RoleOperator})
-	switch strings.ToLower(body.State) {
-	case "on":
-		s.focusChange(w, r, "focus-on", body.Focus, "shortcut", func() (*operations.FocusStatus, error) {
-			return s.focus.On(r.Context(), body.Focus, nil, "iphone", "shortcut")
+	if state == "on" {
+		s.focusChange(w, r, "focus-on", focus, "shortcut", func() (*operations.FocusStatus, error) {
+			return s.focus.On(r.Context(), focus, nil, "iphone", "shortcut")
 		})
-	case "off":
-		s.focusChange(w, r, "focus-off", body.Focus, "shortcut", func() (*operations.FocusStatus, error) {
-			return s.focus.Off(r.Context(), body.Focus)
-		})
-	default:
-		s.v1Error(w, r, http.StatusBadRequest, "invalid", `state must be "on" or "off"`)
+		return
 	}
+	s.focusChange(w, r, "focus-off", focus, "shortcut", func() (*operations.FocusStatus, error) {
+		return s.focus.Off(r.Context(), focus)
+	})
+}
+
+// readShortcutBody reads {focus, state} as iOS Shortcuts sends it, which
+// varies with how the shortcut was built: a JSON object (keys in any case,
+// values as text, booleans or numbers, extra keys ignored), a form body, or
+// URL query parameters. state "on"/"off" also comes as true/false, 1/0,
+// yes/no, enabled/disabled or "turning on". problem says what is wrong,
+// quoting what arrived, so the phone's error points at the cause.
+func readShortcutBody(w http.ResponseWriter, r *http.Request) (focus, state, problem string) {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<10))
+	if err != nil {
+		return "", "", "request body too large or unreadable"
+	}
+	fields := map[string]string{}
+	for k, v := range r.URL.Query() {
+		if len(v) > 0 {
+			fields[strings.ToLower(k)] = v[0]
+		}
+	}
+	trimmed := bytes.TrimSpace(raw)
+	switch {
+	case len(trimmed) == 0:
+	case trimmed[0] == '{':
+		var obj map[string]json.RawMessage
+		if err := json.Unmarshal(trimmed, &obj); err != nil {
+			return "", "", "the body is not valid JSON: " + err.Error()
+		}
+		for k, v := range obj {
+			fields[strings.ToLower(strings.TrimSpace(k))] = shortcutText(v)
+		}
+	default:
+		vals, err := url.ParseQuery(string(trimmed))
+		if err != nil {
+			return "", "", fmt.Sprintf("expected a JSON body like {\"focus\":\"Work\",\"state\":\"on\"}, got %q", truncate(string(trimmed), 80))
+		}
+		for k, v := range vals {
+			if len(v) > 0 {
+				fields[strings.ToLower(k)] = v[0]
+			}
+		}
+	}
+
+	focus = strings.TrimSpace(fields["focus"])
+	rawState, hasState := fields["state"]
+	switch {
+	case focus == "":
+		return "", "", fmt.Sprintf("focus is missing or empty; send the Focus name as text, e.g. \"Work\" (got keys: %s)", keyList(fields))
+	case strings.HasPrefix(focus, "{") || strings.HasPrefix(focus, "["):
+		return "", "", fmt.Sprintf("focus should be text like \"Work\", got %s: use Get Dictionary Value for the key", truncate(focus, 80))
+	case !hasState || strings.TrimSpace(rawState) == "":
+		return "", "", "state is missing or empty; send \"on\" or \"off\" as text"
+	}
+	switch strings.Join(strings.Fields(strings.ToLower(rawState)), " ") {
+	case "on", "true", "1", "yes", "enabled", "enable", "start", "started", "turning on", "turned on", "turn on":
+		state = "on"
+	case "off", "false", "0", "no", "disabled", "disable", "stop", "stopped", "turning off", "turned off", "turn off":
+		state = "off"
+	default:
+		return "", "", fmt.Sprintf("state was %q; use \"on\" or \"off\"", truncate(rawState, 80))
+	}
+	return focus, state, ""
+}
+
+// shortcutText is a JSON value as text: strings as they are, booleans as
+// on/off, numbers as written, anything else as its JSON.
+func shortcutText(v json.RawMessage) string {
+	var str string
+	if json.Unmarshal(v, &str) == nil {
+		return str
+	}
+	var b bool
+	if json.Unmarshal(v, &b) == nil {
+		return map[bool]string{true: "on", false: "off"}[b]
+	}
+	return string(bytes.TrimSpace(v))
+}
+
+func keyList(m map[string]string) string {
+	if len(m) == 0 {
+		return "none"
+	}
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return strings.Join(keys, ", ")
 }
 
 // POST /api/v1/focus/shortcut-token — a new Focus token, shown once; the

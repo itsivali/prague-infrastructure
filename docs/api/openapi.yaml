@@ -871,7 +871,7 @@ paths:
       x-ivali-role: none
       summary: Focus from an iOS Shortcuts automation
       description: >-
-        Body {focus, state} with state "on" or "off"; focus is a mode's name, label or one of its shortcut_names. Authenticated by the X-Ivali-Focus-Token header (no PIN), and on the tailnet also by an operator's Tailscale identity. "off" ends the laptop's Focus only when it is that mode.
+        Body {focus, state}: JSON (keys in any case; values as text, booleans or numbers; extra keys ignored), a form body, or the same as query parameters. state is "on" or "off" (also true/false, 1/0, yes/no, enabled/disabled, "turning on"); focus is a mode's name, label or one of its shortcut_names. A 400 says what arrived and what was expected. Authenticated by the X-Ivali-Focus-Token header (no PIN), and on the tailnet also by an operator's Tailscale identity. "off" ends the laptop's Focus only when it is that mode.
       security: []
       responses:
         "200":

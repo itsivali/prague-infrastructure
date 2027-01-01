@@ -197,3 +197,67 @@ func TestSchedules_FocusWindowAcrossMidnight(t *testing.T) {
 		t.Errorf("did not start the next night")
 	}
 }
+
+// iOS Shortcuts sends {focus, state} in many shapes, depending on how the
+// shortcut was built; each is accepted, and each mistake is named.
+func TestFocus_ShortcutBodyShapes(t *testing.T) {
+	s, f := newFocusServer(t)
+	w := tailnetBody(t, s, v1Prefix+"/focus/shortcut-token", `{}`, adminLogin, testPIN)
+	var created struct {
+		Data struct{ Token string } `json:"data"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &created)
+	tok := created.Data.Token
+
+	for _, c := range []struct {
+		body   string
+		active string // "" when it should be off afterwards
+	}{
+		{`{"focus":"Work","state":"on"}`, "work"},
+		{`{"Focus":" Work ","State":"On "}`, "work"},
+		{`{"focus":"work","state":false}`, ""},
+		{`{"focus":"Sleep","state":true,"extra":"ignored"}`, "sleep"},
+		{`{"focus":"Sleep","state":0}`, ""},
+		{`{"focus":"Bedtime","state":"Turning On"}`, "sleep"},
+		{`focus=Sleep&state=off`, ""},
+	} {
+		if w := shortcut(t, s, tok, c.body); w.Code != http.StatusOK {
+			t.Errorf("%s: %d %s", c.body, w.Code, w.Body.String())
+			continue
+		}
+		got := ""
+		if f.active != nil {
+			got = f.active.Mode
+		}
+		if got != c.active {
+			t.Errorf("%s: active %q, want %q", c.body, got, c.active)
+		}
+	}
+
+	for _, c := range []struct{ body, want string }{
+		{`{"focus":"Work"}`, "state is missing or empty"},
+		{`{"focus":"Work","state":""}`, "state is missing or empty"},
+		{`{"focus":"Work","state":"maybe"}`, `state was \"maybe\"`},
+		{`{"focus":"Work","state":{"focus":"Work","state":"on"}}`, `state was \"{`},
+		{`{"state":"on"}`, "focus is missing or empty"},
+		{`{"focus":{"focus":"Work"},"state":"on"}`, "use Get Dictionary Value"},
+		{`{"focus":"Driving","state":"on"}`, `no laptop Focus mode \"Driving\"; known: Work, Sleep`},
+		{`{"focus":`, "not valid JSON"},
+	} {
+		w := shortcut(t, s, tok, c.body)
+		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), c.want) {
+			t.Errorf("%s: %d %s, want 400 containing %s", c.body, w.Code, w.Body.String(), c.want)
+		}
+	}
+
+	// Query parameters work too (a Shortcut that only sets the URL).
+	req := httptest.NewRequest(http.MethodPost, v1Prefix+"/focus/shortcut?focus=Work&state=on", nil)
+	req.RemoteAddr = "@"
+	req.Header.Set("Tailscale-User-Login", adminLogin)
+	req.Header.Set(shortcutTokenHeader, tok)
+	rw := httptest.NewRecorder()
+	s.TailnetHandler().ServeHTTP(rw, req)
+	if rw.Code != http.StatusOK || f.active == nil || f.active.Mode != "work" {
+		t.Errorf("query parameters: %d %s", rw.Code, rw.Body.String())
+	}
+}
