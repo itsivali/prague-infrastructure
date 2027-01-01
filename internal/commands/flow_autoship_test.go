@@ -1,0 +1,298 @@
+package commands
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// fakeShip is an autoship over a real temporary checkout, with GitLab, the
+// checks and the deploy faked.
+type fakeShip struct {
+	*autoship
+	ran       []string // commands run (not git)
+	said      []string
+	mrs       map[string]*fakeMR // by branch
+	fail      map[string]string  // command name -> output of a failure
+	autoMerge []string
+}
+
+type fakeMR struct{ iid, state, pipeline string }
+
+func newFakeShip(t *testing.T) *fakeShip {
+	t.Helper()
+	repo := initTestRepo(t)
+	now := time.Now()
+	fs := &fakeShip{mrs: map[string]*fakeMR{}, fail: map[string]string{}}
+	git := func(args ...string) (string, error) {
+		out, err := exec.Command("git", append([]string{"-C", repo}, args...)...).CombinedOutput()
+		return string(out), err
+	}
+	fs.autoship = &autoship{
+		repo: repo, remote: "origin", host: "prague",
+		stateDir: t.TempDir(), quiet: 2 * time.Minute,
+		now: func() time.Time { return now },
+		git: git,
+		run: func(_ time.Duration, name string, args ...string) (string, error) {
+			fs.ran = append(fs.ran, name+" "+strings.Join(args, " "))
+			if out, ok := fs.fail[name]; ok {
+				return out, fmt.Errorf("exit status 1")
+			}
+			return "", nil
+		},
+		commit: func(msg string) error {
+			_, err := gitCommit(repo, msg)
+			return err
+		},
+		mr: func(branch string) (string, string, string) {
+			if m := fs.mrs[branch]; m != nil {
+				return m.iid, m.state, m.pipeline
+			}
+			return "", "", ""
+		},
+		createMR: func(branch, title, _ string) (string, error) {
+			fs.mrs[branch] = &fakeMR{iid: "42", state: "opened", pipeline: "running"}
+			fs.ran = append(fs.ran, "create MR "+title)
+			return "42", nil
+		},
+		autoMerge: func(iid string) error { fs.autoMerge = append(fs.autoMerge, iid); return nil },
+		say:       func(title, body string, bad bool) { fs.said = append(fs.said, title) },
+	}
+	return fs
+}
+
+// edit writes a file and dates it age ago.
+func (fs *fakeShip) edit(t *testing.T, path, content string, age time.Duration) {
+	t.Helper()
+	full := filepath.Join(fs.repo, path)
+	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	at := fs.now().Add(-age)
+	if err := os.Chtimes(full, at, at); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (fs *fakeShip) branch(t *testing.T) string {
+	t.Helper()
+	out, _ := fs.git("rev-parse", "--abbrev-ref", "HEAD")
+	return strings.TrimSpace(out)
+}
+
+func TestAutoship_AddingAPackageShipsIt(t *testing.T) {
+	fs := newFakeShip(t)
+	fs.edit(t, "packages/gui/notes.nix", "{ pkgs, ... }:\n{\n  ivali.apps.gui = [ pkgs.obsidian ];\n}\n", time.Minute)
+
+	// Saved a minute ago: still being edited.
+	if msg, err := fs.tick(); err != nil || msg != "" || fs.branch(t) != "main" {
+		t.Fatalf("shipped mid-edit: %q %v", msg, err)
+	}
+
+	// Quiet for three minutes: formatted, checked, committed, pushed, MR
+	// opened with auto-merge.
+	fs.edit(t, "packages/gui/notes.nix", "{ pkgs, ... }:\n{\n  ivali.apps.gui = [ pkgs.obsidian ];\n}\n", 3*time.Minute)
+	msg, err := fs.tick()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if msg != "!42: feat(packages): add obsidian" {
+		t.Errorf("msg = %q", msg)
+	}
+	b := fs.branch(t)
+	if !strings.HasPrefix(b, "auto/") || !strings.Contains(b, "add-obsidian") {
+		t.Errorf("branch = %q", b)
+	}
+	ran := strings.Join(fs.ran, "\n")
+	for _, want := range []string{"ivali-fmt packages/gui/notes.nix", "gitleaks git --pre-commit --staged", "nix eval --raw .#nixosConfigurations.prague", "create MR feat(packages): add obsidian"} {
+		if !strings.Contains(ran, want) {
+			t.Errorf("did not run %q:\n%s", want, ran)
+		}
+	}
+	if len(fs.autoMerge) != 1 || fs.autoMerge[0] != "42" {
+		t.Errorf("auto-merge = %v", fs.autoMerge)
+	}
+	if out, _ := fs.git("ls-remote", "origin", b); !strings.Contains(out, b) {
+		t.Errorf("branch not pushed: %q", out)
+	}
+	if out, _ := fs.git("log", "-1", "--format=%an <%ae>%n%s"); !strings.Contains(out, "Willis Ivali <itsivali@outlook.com>\nfeat(packages): add obsidian") {
+		t.Errorf("commit = %q", out)
+	}
+
+	// A second change while the MR is open joins it.
+	fs.edit(t, "packages/gui/notes.nix", "{ pkgs, ... }:\n{\n  ivali.apps.gui = [ pkgs.obsidian pkgs.anki ];\n}\n", 3*time.Minute)
+	if msg, err := fs.tick(); err != nil || msg != "!42: feat(packages): add anki" || fs.branch(t) != b {
+		t.Errorf("follow-up: %q %v on %s", msg, err, fs.branch(t))
+	}
+	if n := strings.Count(strings.Join(fs.ran, "\n"), "create MR"); n != 1 {
+		t.Errorf("%d MRs opened, want 1", n)
+	}
+
+	// GitLab merged it: back to main, branch gone, deploy started.
+	if _, err := fs.git("push", "-q", "origin", b+":main"); err != nil {
+		t.Fatal(err)
+	}
+	fs.mrs[b].state, fs.mrs[b].pipeline = "merged", "success"
+	if msg, err := fs.tick(); err != nil || msg != "!42 merged; deploying" {
+		t.Fatalf("merged: %q %v", msg, err)
+	}
+	if fs.branch(t) != "main" {
+		t.Errorf("branch after merge = %q", fs.branch(t))
+	}
+	if out, _ := fs.git("branch", "--list", b); strings.TrimSpace(out) != "" {
+		t.Errorf("auto branch not deleted")
+	}
+	if !strings.Contains(strings.Join(fs.ran, "\n"), "systemctl start --no-block gitops-reconciler.service") {
+		t.Errorf("deploy not started:\n%s", strings.Join(fs.ran, "\n"))
+	}
+	if data, _ := os.ReadFile(filepath.Join(fs.repo, "packages/gui/notes.nix")); !strings.Contains(string(data), "pkgs.anki") {
+		t.Errorf("main lacks the shipped change")
+	}
+}
+
+func TestAutoship_LeavesWorkingBranchesAndPausesAlone(t *testing.T) {
+	fs := newFakeShip(t)
+	fs.edit(t, "security/hardening.nix", "{ }\n", 10*time.Minute)
+
+	if err := os.WriteFile(fs.offPath(), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if msg, _ := fs.tick(); msg != "" || len(fs.ran) != 0 {
+		t.Errorf("shipped while paused: %q %v", msg, fs.ran)
+	}
+	_ = os.Remove(fs.offPath())
+
+	if _, err := fs.git("switch", "-q", "-c", "feature/wip"); err != nil {
+		t.Fatal(err)
+	}
+	if msg, _ := fs.tick(); msg != "" || len(fs.ran) != 0 {
+		t.Errorf("shipped a working branch: %q %v", msg, fs.ran)
+	}
+}
+
+func TestAutoship_RefusesASecretOnce(t *testing.T) {
+	fs := newFakeShip(t)
+	fs.fail["gitleaks"] = "Finding: token=ghp_REDACTED\nRuleID: github-pat"
+	fs.edit(t, "hosts/prague/profile.nix", "{ token = \"x\"; }\n", 5*time.Minute)
+
+	for range 2 {
+		if msg, err := fs.tick(); err != nil || msg != "refused: gitleaks" {
+			t.Fatalf("tick: %q %v", msg, err)
+		}
+	}
+	if len(fs.said) != 1 || fs.said[0] != "Not shipped: possible secret" {
+		t.Errorf("said = %v, want one warning", fs.said)
+	}
+	if fs.branch(t) != "main" {
+		t.Errorf("branched for a refused change")
+	}
+	if out, _ := fs.git("diff", "--cached", "--name-only"); strings.TrimSpace(out) != "" {
+		t.Errorf("refused change left staged: %q", out)
+	}
+	if out, _ := fs.git("status", "--porcelain", "--untracked-files=all"); !strings.Contains(out, "hosts/prague/profile.nix") {
+		t.Errorf("refused change lost: %q", out)
+	}
+}
+
+func TestAutoship_ReportsAFailedPipelineOnce(t *testing.T) {
+	fs := newFakeShip(t)
+	fs.edit(t, "packages/cli/tools.nix", "{ pkgs, ... }: { ivali.apps.cli = [ pkgs.jq ]; }\n", 5*time.Minute)
+	if _, err := fs.tick(); err != nil {
+		t.Fatal(err)
+	}
+	b := fs.branch(t)
+	fs.mrs[b].pipeline = "failed"
+	fs.said = nil
+	for range 3 {
+		if _, err := fs.tick(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(fs.said) != 1 || fs.said[0] != "CI failed" {
+		t.Errorf("said = %v", fs.said)
+	}
+}
+
+func TestAutoshipSubject(t *testing.T) {
+	diff := `diff --git a/packages/gui/media.nix b/packages/gui/media.nix
+--- a/packages/gui/media.nix
++++ b/packages/gui/media.nix
+@@ -1,3 +1,3 @@
+-  ivali.apps.gui = [ pkgs.vlc pkgs.zoom-us ];
++  ivali.apps.gui = [ pkgs.vlc pkgs.mpv ]; # pkgs.notthis in a comment
+-  ivali.apps.homeManaged = [ "zed-editor" ];
+`
+	for _, c := range []struct {
+		files []string
+		diff  string
+		want  string
+	}{
+		{[]string{"packages/gui/media.nix"}, diff, "feat(packages): add mpv; remove zed-editor, zoom-us"},
+		{[]string{"security/hardening.nix", "packages/gui/media.nix"}, "", "security: update packages/gui/media.nix, security/hardening.nix"},
+		{[]string{"hosts/prague/profile.nix"}, "", "feat(hosts): update hosts/prague/profile.nix"},
+		{[]string{"docs/a.md", "README.md"}, "", "docs: update README.md, docs/a.md"},
+		{[]string{"a.go", "b.go", "c.go", "d.go", "e.go"}, "", "chore: update a.go, b.go, c.go and 2 more"},
+	} {
+		if got := autoshipSubject(c.files, c.diff); got != c.want {
+			t.Errorf("%v: %q, want %q", c.files, got, c.want)
+		}
+	}
+}
+
+func TestChangedFiles(t *testing.T) {
+	got := changedFiles(" M a.nix\x00?? new dir/b.sh\x00R  new.nix\x00old.nix\x00 D gone.go\x00")
+	if strings.Join(got, "|") != "a.nix|new dir/b.sh|new.nix|gone.go" {
+		t.Errorf("changedFiles = %q", got)
+	}
+}
+
+func TestMRTitleCap(t *testing.T) {
+	long := strings.Repeat("é", 300)
+	if got := mrTitle(long); len([]rune(got)) != maxMRTitle || !strings.HasSuffix(got, "…") {
+		t.Errorf("mrTitle: %d runes", len([]rune(got)))
+	}
+	if mrTitle(" short ") != "short" {
+		t.Errorf("short title changed")
+	}
+}
+
+// Auto-merge is set only once the MR has a pipeline: on an MR with none yet
+// it could merge at once, before CI ran. A failed pipeline is refused.
+func TestFlowAutoMerge_WaitsForThePipeline(t *testing.T) {
+	autoMergePoll = 10 * time.Millisecond
+	defer func() { autoMergePoll = 5 * time.Second }()
+	log := filepath.Join(t.TempDir(), "glab.log")
+	for _, c := range []struct {
+		pipeline string // what the pipeline endpoints answer
+		wantErr  string
+		merged   bool
+	}{
+		{`{"status":"running"}`, "", true},
+		{`[]`, "no pipeline", false},
+		{`{"status":"failed"}`, "pipeline failed", false},
+	} {
+		_ = os.Remove(log)
+		writeFakeGlab(t, fmt.Sprintf(`echo "$*" >> %s
+case "$*" in
+  *"/pipeline") echo '%s'; if [ '%s' = '[]' ]; then exit 1; fi ;;
+  *"/pipelines") echo '[]' ;;
+  *) echo merged ;;
+esac
+`, log, c.pipeline, c.pipeline))
+		err := flowAutoMerge(&flowCtx{repoDir: t.TempDir()}, "7", 50*time.Millisecond)
+		if (c.wantErr == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.wantErr)) {
+			t.Errorf("%s: err = %v, want %q", c.pipeline, err, c.wantErr)
+		}
+		calls, _ := os.ReadFile(log)
+		if got := strings.Contains(string(calls), "mr merge 7 --auto-merge --remove-source-branch --yes"); got != c.merged {
+			t.Errorf("%s: merge called = %v:\n%s", c.pipeline, got, calls)
+		}
+	}
+}
