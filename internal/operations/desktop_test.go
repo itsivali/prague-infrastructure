@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/user"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -383,5 +384,29 @@ func TestSession_OutputWithoutTerminalEscapes(t *testing.T) {
 		if got := stripEscapes(in); got != want {
 			t.Errorf("stripEscapes(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+// systemd-run finds commands in its own PATH: the API's has only the
+// system's tools, so the user's profile must come first (caelestia lives
+// there), keeping what the API had.
+func TestSession_PathFindsUserProfileTools(t *testing.T) {
+	t.Setenv("PATH", "/run/current-system/sw/bin")
+	u, err := user.Current()
+	if err != nil {
+		t.Skip(err)
+	}
+	var path string
+	for _, kv := range (&Session{runtimeDir: "/run/user/1000"}).env() {
+		if strings.HasPrefix(kv, "PATH=") {
+			if path != "" {
+				t.Fatalf("PATH set twice")
+			}
+			path = strings.TrimPrefix(kv, "PATH=")
+		}
+	}
+	want := "/etc/profiles/per-user/" + u.Username + "/bin:" + u.HomeDir + "/.nix-profile/bin:/run/wrappers/bin:/run/current-system/sw/bin"
+	if path != want {
+		t.Errorf("PATH = %q, want %q", path, want)
 	}
 }
