@@ -31,7 +31,7 @@ other="$store/0123456789abcdfghijklmnpqrsvwxy0-nixos-system-tuscany-26.11"
 nobin="$store/0123456789abcdfghijklmnpqrsvwx00-nixos-system-prague-26.11"
 mkdir -p "$good/bin" "$other/bin" "$nobin"
 for t in "$good" "$other"; do
-  printf '#!/bin/sh\n' > "$t/bin/switch-to-configuration"
+  printf '#!/bin/sh\n' >"$t/bin/switch-to-configuration"
   chmod +x "$t/bin/switch-to-configuration"
 done
 export GITOPS_STORE_DIR="$store"

@@ -9,7 +9,7 @@
 set -Eeuo pipefail
 
 LOCK_FILE="/run/deploy.lock"
-LOCK_MAX_AGE=1800  # 30 min — if lock is older, assume crash and remove
+LOCK_MAX_AGE=1800 # 30 min — if lock is older, assume crash and remove
 HOST="${HOST_NAME:-prague}"
 REPO_DIR="${GITOPS_WORKTREE:-/var/lib/gitops}"
 SCRIPTS_DIR="${REPO_DIR}/scripts"
@@ -38,7 +38,7 @@ if ! flock -n 9; then
   if [[ -f "$LOCK_FILE" ]]; then
     now="$(date +%s)"
     mtime="$(stat -c %Y "$LOCK_FILE" 2>/dev/null || echo 0)"
-    lock_age=$(( now - mtime ))
+    lock_age=$((now - mtime))
   fi
 
   if [[ "$lock_age" -gt "$LOCK_MAX_AGE" ]]; then

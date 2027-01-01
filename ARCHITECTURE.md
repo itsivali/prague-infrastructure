@@ -80,13 +80,13 @@ This document is the normative architecture specification for the repository.
 
 It describes:
 
-* architectural policy;
-* ownership;
-* boundaries;
-* capabilities;
-* trust relationships;
-* operational guarantees;
-* target-state architecture.
+- architectural policy;
+- ownership;
+- boundaries;
+- capabilities;
+- trust relationships;
+- operational guarantees;
+- target-state architecture.
 
 It does **not** attempt to reproduce every implementation detail in Nix,
 Go, shell, or CI configuration.
@@ -114,10 +114,10 @@ A current-state deviation is not automatically an architecture violation.
 
 It becomes an architecture violation when it is:
 
-* forbidden by a normative rule;
-* undocumented;
-* outside an approved exception;
-* or allowed to persist after its migration deadline.
+- forbidden by a normative rule;
+- undocumented;
+- outside an approved exception;
+- or allowed to persist after its migration deadline.
 
 ---
 
@@ -130,36 +130,36 @@ The ivali infrastructure is a:
 The architecture exists to prevent the repository from becoming an uncontrolled
 collection of:
 
-* NixOS modules;
-* Home Manager modules;
-* shell scripts;
-* Go packages;
-* systemd units;
-* services;
-* CI jobs;
-* security controls;
-* network rules;
-* automation;
-* automated modifications;
+- NixOS modules;
+- Home Manager modules;
+- shell scripts;
+- Go packages;
+- systemd units;
+- services;
+- CI jobs;
+- security controls;
+- network rules;
+- automation;
+- automated modifications;
 
 that happen to work together without explicit ownership.
 
 The architecture MUST provide:
 
-* clear ownership;
-* explicit boundaries;
-* controlled dependencies;
-* predictable composition;
-* reproducibility;
-* testability;
-* observability;
-* least privilege;
-* controlled state;
-* secure secret handling;
-* operational clarity;
-* reliability;
-* recoverability;
-* safe automated engineering.
+- clear ownership;
+- explicit boundaries;
+- controlled dependencies;
+- predictable composition;
+- reproducibility;
+- testability;
+- observability;
+- least privilege;
+- controlled state;
+- secure secret handling;
+- operational clarity;
+- reliability;
+- recoverability;
+- safe automated engineering.
 
 The architecture is not documentation-only.
 
@@ -180,15 +180,15 @@ The repository and runtime environment establish:
 
 This includes:
 
-* files;
-* modules;
-* imports;
-* hosts;
-* services;
-* package declarations;
-* systemd units;
-* runtime state;
-* deployed generations.
+- files;
+- modules;
+- imports;
+- hosts;
+- services;
+- package declarations;
+- systemd units;
+- runtime state;
+- deployed generations.
 
 Current reality MUST NOT automatically override architectural policy.
 
@@ -325,13 +325,13 @@ Domains MUST communicate through explicit boundaries.
 
 A domain MUST NOT directly consume another domain's:
 
-* private implementation;
-* private filesystem state;
-* secrets;
-* database;
-* locks;
-* mutable caches;
-* generated internal files;
+- private implementation;
+- private filesystem state;
+- secrets;
+- database;
+- locks;
+- mutable caches;
+- generated internal files;
 
 unless the access is explicitly permitted.
 
@@ -351,19 +351,19 @@ NixOS and Home Manager configuration are declarative.
 
 Configuration MUST NOT be silently duplicated in:
 
-* shell scripts;
-* Go code;
-* generated files;
-* undocumented systemd overrides;
-* manual operator procedures.
+- shell scripts;
+- Go code;
+- generated files;
+- undocumented systemd overrides;
+- manual operator procedures.
 
 Imperative code MAY exist for:
 
-* operational actions;
-* migration;
-* runtime orchestration;
-* external API integration;
-* recovery tasks;
+- operational actions;
+- migration;
+- runtime orchestration;
+- external API integration;
+- recovery tasks;
 
 but it MUST NOT become a competing configuration authority.
 
@@ -396,12 +396,12 @@ Literal RED/GREEN TDD SHOULD be used where a meaningful executable test exists.
 Where a literal failing test is not meaningful, the change MUST have another
 explicit verification mechanism such as:
 
-* static validation;
-* schema validation;
-* architecture test;
-* Nix assertion;
-* integration test;
-* generated artifact comparison.
+- static validation;
+- schema validation;
+- architecture test;
+- Nix assertion;
+- integration test;
+- generated artifact comparison.
 
 ---
 
@@ -411,11 +411,11 @@ Equivalent declared inputs SHOULD produce equivalent intended system behavior.
 
 The system MUST minimize dependence on:
 
-* mutable host state;
-* undeclared filesystem data;
-* manual setup;
-* user-specific hidden state;
-* undocumented network assumptions.
+- mutable host state;
+- undeclared filesystem data;
+- manual setup;
+- user-specific hidden state;
+- undocumented network assumptions.
 
 ---
 
@@ -433,10 +433,10 @@ requires them.
 
 Examples include:
 
-* exit-node capability;
-* public ingress;
-* privileged services;
-* unrestricted command execution.
+- exit-node capability;
+- public ingress;
+- privileged services;
+- unrestricted command execution.
 
 An intentional exception exists for capabilities that are **architectural
 invariants of a specific host**, such as Prague's exit-node role.
@@ -447,11 +447,11 @@ invariants of a specific host**, such as Prague's exit-node role.
 
 A capability is incomplete if operators cannot determine:
 
-* whether it is working;
-* what failed;
-* why it failed;
-* what changed;
-* how to recover it.
+- whether it is working;
+- what failed;
+- why it failed;
+- what changed;
+- how to recover it.
 
 ---
 
@@ -676,13 +676,13 @@ capabilities:
 
 A capability MUST have:
 
-* owner;
-* purpose;
-* dependencies;
-* security boundary;
-* observability requirements;
-* activation rules;
-* test strategy.
+- owner;
+- purpose;
+- dependencies;
+- security boundary;
+- observability requirements;
+- activation rules;
+- test strategy.
 
 ---
 
@@ -741,12 +741,12 @@ Every physical host MUST have a host-appropriate hardware declaration.
 
 A physical host MUST NOT silently inherit another physical host's:
 
-* disk UUID;
-* filesystem layout;
-* swap device;
-* GPU configuration;
-* firmware configuration;
-* device-specific hardware settings.
+- disk UUID;
+- filesystem layout;
+- swap device;
+- GPU configuration;
+- firmware configuration;
+- device-specific hardware settings.
 
 Fallbacks that point to actual physical hardware MUST NOT be used as generic
 host defaults.
@@ -759,11 +759,11 @@ host defaults.
 
 Owns:
 
-* composition;
-* host-specific values;
-* capability selection;
-* host-level assertions;
-* hardware linkage.
+- composition;
+- host-specific values;
+- capability selection;
+- host-level assertions;
+- hardware linkage.
 
 Does not own reusable implementation.
 
@@ -773,11 +773,11 @@ Does not own reusable implementation.
 
 Owns:
 
-* bootloader;
-* kernel;
-* initrd;
-* early-boot security;
-* boot-time recovery dependencies.
+- bootloader;
+- kernel;
+- initrd;
+- early-boot security;
+- boot-time recovery dependencies.
 
 Does not own applications.
 
@@ -787,11 +787,11 @@ Does not own applications.
 
 Owns:
 
-* GPU;
-* audio hardware;
-* Bluetooth hardware;
-* device-specific drivers;
-* machine-specific hardware quirks.
+- GPU;
+- audio hardware;
+- Bluetooth hardware;
+- device-specific drivers;
+- machine-specific hardware quirks.
 
 Hardware-specific behavior SHOULD remain isolated from generic platform policy.
 
@@ -801,13 +801,13 @@ Hardware-specific behavior SHOULD remain isolated from generic platform policy.
 
 Owns:
 
-* network interfaces;
-* NetworkManager;
-* DNS integration;
-* routing;
-* Tailscale;
-* forwarding;
-* network policy integration.
+- network interfaces;
+- NetworkManager;
+- DNS integration;
+- routing;
+- Tailscale;
+- forwarding;
+- network policy integration.
 
 Application-specific logic does not belong here.
 
@@ -817,14 +817,14 @@ Application-specific logic does not belong here.
 
 Owns:
 
-* hardening;
-* authentication policy;
-* authorization;
-* firewall;
-* sandboxing;
-* AppArmor;
-* security services;
-* security-related system policy.
+- hardening;
+- authentication policy;
+- authorization;
+- firewall;
+- sandboxing;
+- AppArmor;
+- security services;
+- security-related system policy.
 
 ---
 
@@ -832,11 +832,11 @@ Owns:
 
 Owns:
 
-* Hyprland/UWSM session and the Caelestia shell;
-* display manager;
-* portals;
-* graphical integration;
-* desktop-level services.
+- Hyprland/UWSM session and the Caelestia shell;
+- display manager;
+- portals;
+- graphical integration;
+- desktop-level services.
 
 Desktop policy MUST remain separable from headless server behavior.
 
@@ -846,12 +846,12 @@ Desktop policy MUST remain separable from headless server behavior.
 
 Owns:
 
-* telemetry;
-* metrics;
-* logs;
-* dashboards;
-* health aggregation;
-* alerts.
+- telemetry;
+- metrics;
+- logs;
+- dashboards;
+- health aggregation;
+- alerts.
 
 Observability observes other domains.
 
@@ -863,11 +863,11 @@ It does not become their state owner.
 
 Owns:
 
-* backup;
-* snapshot;
-* rollback;
-* disaster recovery;
-* recovery verification.
+- backup;
+- snapshot;
+- rollback;
+- disaster recovery;
+- recovery verification.
 
 Recovery dependencies SHOULD be minimized to avoid circular failure.
 
@@ -1104,9 +1104,9 @@ Management      Egress       Tailnet
 
 Contains:
 
-* SSH;
-* administrative APIs;
-* maintenance access.
+- SSH;
+- administrative APIs;
+- maintenance access.
 
 Management access SHOULD be protected by Tailscale wherever practical.
 
@@ -1116,10 +1116,10 @@ Management access SHOULD be protected by Tailscale wherever practical.
 
 Controls:
 
-* Internet access;
-* forwarding;
-* NAT;
-* exit-node behavior.
+- Internet access;
+- forwarding;
+- NAT;
+- exit-node behavior.
 
 ---
 
@@ -1251,11 +1251,11 @@ Do not introduce `grants`/`via` merely for stylistic modernization.
 
 A policy migration MUST include:
 
-* syntax verification;
-* policy validation;
-* client testing;
-* rollback;
-* explicit reason.
+- syntax verification;
+- policy validation;
+- client testing;
+- rollback;
+- explicit reason.
 
 ---
 
@@ -1357,9 +1357,9 @@ Safe for public disclosure.
 
 Examples:
 
-* public documentation;
-* public source code;
-* public architecture diagrams.
+- public documentation;
+- public source code;
+- public architecture diagrams.
 
 ---
 
@@ -1369,9 +1369,9 @@ Not intended for public disclosure but not inherently secret.
 
 Examples:
 
-* internal service metadata;
-* operational topology;
-* non-sensitive metrics.
+- internal service metadata;
+- operational topology;
+- non-sensitive metrics.
 
 ---
 
@@ -1381,9 +1381,9 @@ Disclosure could materially aid misuse or expose private information.
 
 Examples:
 
-* detailed internal network metadata;
-* operational logs containing private information;
-* system inventories.
+- detailed internal network metadata;
+- operational logs containing private information;
+- system inventories.
 
 ---
 
@@ -1393,11 +1393,11 @@ Material that MUST NOT be committed or exposed.
 
 Examples:
 
-* passwords;
-* tokens;
-* API keys;
-* private credentials;
-* age keys.
+- passwords;
+- tokens;
+- API keys;
+- private credentials;
+- age keys.
 
 ---
 
@@ -1407,16 +1407,16 @@ Secrets whose compromise can result in infrastructure-wide compromise.
 
 Examples:
 
-* root/deployment signing material;
-* master recovery credentials;
-* unrestricted infrastructure decryption keys.
+- root/deployment signing material;
+- master recovery credentials;
+- unrestricted infrastructure decryption keys.
 
 Critical secrets require stronger:
 
-* access control;
-* backup protection;
-* rotation procedures;
-* compromise procedures.
+- access control;
+- backup protection;
+- rotation procedures;
+- compromise procedures.
 
 ---
 
@@ -1518,15 +1518,15 @@ host path does not automatically destroy recovery capability.
 
 Secrets MUST NOT appear in:
 
-* Git;
-* architecture manifests;
-* CI logs;
-* command output;
-* application logs;
-* debug dumps;
-* system status output;
-* screenshots;
-* generated documentation.
+- Git;
+- architecture manifests;
+- CI logs;
+- command output;
+- application logs;
+- debug dumps;
+- system status output;
+- screenshots;
+- generated documentation.
 
 ---
 
@@ -1536,17 +1536,17 @@ Every long-running process MUST have an identified owner.
 
 The owner is responsible for:
 
-* service definition;
-* startup;
-* dependencies;
-* restart policy;
-* resource limits;
-* privilege;
-* filesystem access;
-* network access;
-* logging;
-* health;
-* shutdown.
+- service definition;
+- startup;
+- dependencies;
+- restart policy;
+- resource limits;
+- privilege;
+- filesystem access;
+- network access;
+- logging;
+- health;
+- shutdown.
 
 ---
 
@@ -1602,9 +1602,9 @@ Provide centralized operational notification.
 
 Consumers can:
 
-* send alerts;
-* send deployment outcomes;
-* send health events.
+- send alerts;
+- send deployment outcomes;
+- send health events.
 
 Consumers MUST NOT silently create competing notification mechanisms.
 
@@ -1620,10 +1620,10 @@ Own backup operations.
 
 Consumers can:
 
-* trigger backup;
-* query status;
-* enumerate snapshots;
-* query last successful run.
+- trigger backup;
+- query status;
+- enumerate snapshots;
+- query last successful run.
 
 Consumers MUST NOT directly manipulate backup-repository internals.
 
@@ -1701,12 +1701,12 @@ ALERTING
 
 Metrics SHOULD cover:
 
-* service health;
-* resource usage;
-* deployment state;
-* gateway state;
-* backup freshness;
-* critical error counters.
+- service health;
+- resource usage;
+- deployment state;
+- gateway state;
+- backup freshness;
+- critical error counters.
 
 ---
 
@@ -1714,10 +1714,10 @@ Metrics SHOULD cover:
 
 Logs SHOULD provide enough information to diagnose:
 
-* failure cause;
-* sequence of events;
-* operator action;
-* recovery outcome.
+- failure cause;
+- sequence of events;
+- operator action;
+- recovery outcome.
 
 Logs MUST respect data classification.
 
@@ -1835,16 +1835,16 @@ Health gate
 
 GitOps owns:
 
-* desired configuration state;
-* reconciliation;
-* deployment intent;
-* deployment status.
+- desired configuration state;
+- reconciliation;
+- deployment intent;
+- deployment status.
 
 It does not own:
 
-* backup internals;
-* monitoring backend internals;
-* application data.
+- backup internals;
+- monitoring backend internals;
+- application data.
 
 ---
 
@@ -1874,10 +1874,10 @@ Concurrent deployment operations MUST be serialized.
 
 A single authoritative deployment lock MUST cover:
 
-* automatic deployment;
-* manual deployment;
-* rollback;
-* relevant recovery actions.
+- automatic deployment;
+- manual deployment;
+- rollback;
+- relevant recovery actions.
 
 ---
 
@@ -1930,10 +1930,10 @@ CI execution MUST NOT automatically receive broader authority than necessary.
 
 A build runner SHOULD:
 
-* build;
-* test;
-* scan;
-* publish artifacts;
+- build;
+- test;
+- scan;
+- publish artifacts;
 
 but SHOULD NOT automatically become a trusted infrastructure administrator.
 
@@ -1943,10 +1943,10 @@ but SHOULD NOT automatically become a trusted infrastructure administrator.
 
 External dependencies MUST be:
 
-* pinned where practical;
-* reviewable;
-* updated deliberately;
-* attributable.
+- pinned where practical;
+- reviewable;
+- updated deliberately;
+- attributable.
 
 Lockfile changes SHOULD receive heightened review.
 
@@ -1956,11 +1956,11 @@ Lockfile changes SHOULD receive heightened review.
 
 Binary caches MUST have:
 
-* explicit trust configuration;
-* signing keys;
-* ownership;
-* availability policy;
-* recovery behavior.
+- explicit trust configuration;
+- signing keys;
+- ownership;
+- availability policy;
+- recovery behavior.
 
 A binary cache is part of the supply chain, not merely a performance feature.
 
@@ -2056,10 +2056,10 @@ Verify individual code behavior.
 
 Verify:
 
-* options;
-* assertions;
-* evaluation;
-* generated configuration.
+- options;
+- assertions;
+- evaluation;
+- generated configuration.
 
 ---
 
@@ -2067,13 +2067,13 @@ Verify:
 
 Verify:
 
-* domains;
-* dependencies;
-* ownership;
-* exceptions;
-* capability rules;
-* filesystem ownership;
-* configuration ownership.
+- domains;
+- dependencies;
+- ownership;
+- exceptions;
+- capability rules;
+- filesystem ownership;
+- configuration ownership.
 
 ---
 
@@ -2165,10 +2165,10 @@ provides equivalent coverage.
 
 The validator SHOULD detect:
 
-* undeclared domains;
-* stale domains;
-* paths belonging to multiple domains;
-* missing owners.
+- undeclared domains;
+- stale domains;
+- paths belonging to multiple domains;
+- missing owners.
 
 ---
 
@@ -2176,11 +2176,11 @@ The validator SHOULD detect:
 
 The validator SHOULD detect:
 
-* forbidden dependencies;
-* undeclared dependencies;
-* cycles;
-* host-to-domain violations;
-* direct private-state access where statically detectable.
+- forbidden dependencies;
+- undeclared dependencies;
+- cycles;
+- host-to-domain violations;
+- direct private-state access where statically detectable.
 
 ---
 
@@ -2188,11 +2188,11 @@ The validator SHOULD detect:
 
 The validator SHOULD detect:
 
-* duplicate configuration ownership;
-* duplicate port ownership;
-* duplicate filesystem ownership;
-* duplicate service ownership;
-* conflicting capability definitions.
+- duplicate configuration ownership;
+- duplicate port ownership;
+- duplicate filesystem ownership;
+- duplicate service ownership;
+- conflicting capability definitions.
 
 ---
 
@@ -2200,11 +2200,11 @@ The validator SHOULD detect:
 
 The validator MUST detect:
 
-* missing owner;
-* missing review date;
-* expired exception;
-* malformed exception;
-* inactive exception still being relied upon.
+- missing owner;
+- missing review date;
+- expired exception;
+- malformed exception;
+- inactive exception still being relied upon.
 
 ---
 
@@ -2417,10 +2417,10 @@ Move consumers from old implementation to approved ownership boundary.
 
 After consumers have migrated:
 
-* remove duplicate implementation;
-* remove obsolete configuration;
-* remove old tests;
-* update architecture manifests.
+- remove duplicate implementation;
+- remove obsolete configuration;
+- remove old tests;
+- update architecture manifests.
 
 ---
 
@@ -2540,20 +2540,20 @@ Before modifying architecture, a contributor MUST:
 
 Contributors MUST NOT:
 
-* invent architectural authority;
-* create a new domain without justification;
-* duplicate capabilities;
-* bypass contracts;
-* weaken architecture tests;
-* suppress security failures;
-* hide cross-domain dependencies;
-* introduce hardcoded secrets;
-* invent unsupported Nix options;
-* infer runtime success from static evaluation;
-* silently alter host capabilities;
-* bypass the approved Git workflow;
-* silently change architecture schema;
-* remove a failing test to make CI pass.
+- invent architectural authority;
+- create a new domain without justification;
+- duplicate capabilities;
+- bypass contracts;
+- weaken architecture tests;
+- suppress security failures;
+- hide cross-domain dependencies;
+- introduce hardcoded secrets;
+- invent unsupported Nix options;
+- infer runtime success from static evaluation;
+- silently alter host capabilities;
+- bypass the approved Git workflow;
+- silently change architecture schema;
+- remove a failing test to make CI pass.
 
 ---
 
@@ -2658,71 +2658,71 @@ A material architectural change is complete only when:
 
 ## Architecture
 
-* [ ] Domain ownership is explicit.
-* [ ] Capability ownership is explicit.
-* [ ] Dependencies are explicit.
-* [ ] No undocumented boundary violation exists.
-* [ ] No circular dependency was introduced.
-* [ ] Exceptions are documented where required.
-* [ ] Machine-readable architecture metadata is updated.
+- [ ] Domain ownership is explicit.
+- [ ] Capability ownership is explicit.
+- [ ] Dependencies are explicit.
+- [ ] No undocumented boundary violation exists.
+- [ ] No circular dependency was introduced.
+- [ ] Exceptions are documented where required.
+- [ ] Machine-readable architecture metadata is updated.
 
 ## Configuration
 
-* [ ] Configuration has one authoritative source.
-* [ ] No duplicate ownership exists.
-* [ ] Host-specific configuration is scoped correctly.
+- [ ] Configuration has one authoritative source.
+- [ ] No duplicate ownership exists.
+- [ ] Host-specific configuration is scoped correctly.
 
 ## Security
 
-* [ ] Least privilege is maintained.
-* [ ] Secret access is minimized.
-* [ ] Network exposure is intentional.
-* [ ] Filesystem access is intentional.
-* [ ] Security controls are tested.
+- [ ] Least privilege is maintained.
+- [ ] Secret access is minimized.
+- [ ] Network exposure is intentional.
+- [ ] Filesystem access is intentional.
+- [ ] Security controls are tested.
 
 ## Reliability
 
-* [ ] Failure modes are understood.
-* [ ] Health checks exist where appropriate.
-* [ ] Recovery behavior is defined.
-* [ ] Rollback behavior is defined.
-* [ ] RPO/RTO/SLO implications are understood.
+- [ ] Failure modes are understood.
+- [ ] Health checks exist where appropriate.
+- [ ] Recovery behavior is defined.
+- [ ] Rollback behavior is defined.
+- [ ] RPO/RTO/SLO implications are understood.
 
 ## TDD / Verification
 
-* [ ] Behavior was defined first.
-* [ ] Verification was written or updated first where practical.
-* [ ] Tests pass.
-* [ ] Negative behavior is tested where appropriate.
-* [ ] Regression coverage exists.
+- [ ] Behavior was defined first.
+- [ ] Verification was written or updated first where practical.
+- [ ] Tests pass.
+- [ ] Negative behavior is tested where appropriate.
+- [ ] Regression coverage exists.
 
 ## Operations
 
-* [ ] Logs exist.
-* [ ] Metrics exist where useful.
-* [ ] Health status is exposed.
-* [ ] Alerts exist for actionable failures.
+- [ ] Logs exist.
+- [ ] Metrics exist where useful.
+- [ ] Health status is exposed.
+- [ ] Alerts exist for actionable failures.
 
 ## Supply chain
 
-* [ ] Dependencies are pinned/reviewable.
-* [ ] CI trust is appropriate.
-* [ ] Artifact provenance is preserved where required.
-* [ ] Deployment source is attributable.
+- [ ] Dependencies are pinned/reviewable.
+- [ ] CI trust is appropriate.
+- [ ] Artifact provenance is preserved where required.
+- [ ] Deployment source is attributable.
 
 ## Documentation
 
-* [ ] `ARCHITECTURE.md` reflects the target architecture.
-* [ ] Relevant manifests are updated.
-* [ ] ADR created or updated where warranted.
-* [ ] Exceptions updated where relevant.
+- [ ] `ARCHITECTURE.md` reflects the target architecture.
+- [ ] Relevant manifests are updated.
+- [ ] ADR created or updated where warranted.
+- [ ] Exceptions updated where relevant.
 
 ## Delivery
 
-* [ ] `ivali flow` followed.
-* [ ] CI passes.
-* [ ] Deployment is verified.
-* [ ] Runtime behavior is verified where possible.
+- [ ] `ivali flow` followed.
+- [ ] CI passes.
+- [ ] Deployment is verified.
+- [ ] Runtime behavior is verified where possible.
 
 ---
 

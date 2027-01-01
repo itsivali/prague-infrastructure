@@ -99,7 +99,9 @@ function render(s) {
 
   const when = document.getElementById("status-checked");
   if (when) {
-    when.textContent = s.checkedAt ? `checked ${new Date(s.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "no answer from prague";
+    when.textContent = s.checkedAt
+      ? `checked ${new Date(s.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+      : "no answer from prague";
   }
 
   const list = document.getElementById("status-list");

@@ -28,7 +28,7 @@ flake_inputs="$(number "$(jq '.nodes | length' "$FLAKE_LOCK" 2>/dev/null)")"
 
 mkdir -p "$(dirname "$CACHE_FILE")"
 tmp="$(mktemp "${CACHE_FILE}.XXXXXX")"
-cat > "$tmp" <<EOF
+cat >"$tmp" <<EOF
 # HELP nixos_store_size_bytes Total NAR size of valid /nix/store paths, from the Nix daemon (updated hourly)
 # TYPE nixos_store_size_bytes gauge
 nixos_store_size_bytes ${store_size}

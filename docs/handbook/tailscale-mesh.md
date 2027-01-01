@@ -93,13 +93,13 @@ This document describes how to set up a multi-host Tailscale mesh for the prague
 
 ### Tag Hierarchy
 
-| Tag | Purpose | Usage |
-|-----|---------|-------|
-| `tag:admin` | Full admin access | Primary management host |
-| `tag:infra` | Infrastructure services | Servers running critical services |
-| `tag:server` | Server-only access | Dedicated servers |
-| `tag:personal` | Personal devices | Laptops, phones |
-| `tag:exit-node` | Exit node capability | Auto-added when advertising exit node |
+| Tag             | Purpose                 | Usage                                 |
+| --------------- | ----------------------- | ------------------------------------- |
+| `tag:admin`     | Full admin access       | Primary management host               |
+| `tag:infra`     | Infrastructure services | Servers running critical services     |
+| `tag:server`    | Server-only access      | Dedicated servers                     |
+| `tag:personal`  | Personal devices        | Laptops, phones                       |
+| `tag:exit-node` | Exit node capability    | Auto-added when advertising exit node |
 
 ### ACL Policy Example
 
@@ -238,28 +238,28 @@ tailscale up --reset
 
 ### Services
 
-| Service | Interval | Purpose |
-|---------|----------|---------|
-| `tailscale-key-check` | Daily | Check key expiry |
-| `tailscale-magicdns-check` | Hourly | Verify MagicDNS resolution |
-| `tailscale-metrics` | 60s | Prometheus metrics |
+| Service                    | Interval | Purpose                    |
+| -------------------------- | -------- | -------------------------- |
+| `tailscale-key-check`      | Daily    | Check key expiry           |
+| `tailscale-magicdns-check` | Hourly   | Verify MagicDNS resolution |
+| `tailscale-metrics`        | 60s      | Prometheus metrics         |
 
 ### Prometheus Metrics
 
-| Metric | Description |
-|--------|-------------|
-| `tailscale_connected` | Connection status (1=connected, 0=disconnected) |
-| `tailscale_key_expiry_days` | Days until key expires |
-| `tailscale_magicdns_status` | MagicDNS resolution status (1=ok, 0=failed) |
+| Metric                      | Description                                     |
+| --------------------------- | ----------------------------------------------- |
+| `tailscale_connected`       | Connection status (1=connected, 0=disconnected) |
+| `tailscale_key_expiry_days` | Days until key expires                          |
+| `tailscale_magicdns_status` | MagicDNS resolution status (1=ok, 0=failed)     |
 
 ### Alerting Rules
 
-| Alert | Condition | Severity |
-|-------|-----------|----------|
-| `TailscaleServiceDown` | tailscaled not active | critical |
-| `TailscaleKeyExpiryWarning` | Key expires in <14 days | warning |
-| `TailscaleKeyExpired` | Key has expired | critical |
-| `TailscaleMagicDNSFailed` | MagicDNS resolution fails | warning |
+| Alert                       | Condition                 | Severity |
+| --------------------------- | ------------------------- | -------- |
+| `TailscaleServiceDown`      | tailscaled not active     | critical |
+| `TailscaleKeyExpiryWarning` | Key expires in <14 days   | warning  |
+| `TailscaleKeyExpired`       | Key has expired           | critical |
+| `TailscaleMagicDNSFailed`   | MagicDNS resolution fails | warning  |
 
 ## Troubleshooting
 

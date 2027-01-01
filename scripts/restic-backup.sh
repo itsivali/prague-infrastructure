@@ -43,7 +43,10 @@ restic backup --one-file-system --exclude-caches \
   --tag "${BACKUP_TAG:-scheduled}"
 
 if [[ -n "$probe" ]]; then
-  [[ -f "$probe" ]] || { log "restore probe $probe is not a file"; exit 1; }
+  [[ -f "$probe" ]] || {
+    log "restore probe $probe is not a file"
+    exit 1
+  }
   out="$(mktemp -d)"
   trap 'rm -rf "$out"' EXIT
   restic restore latest --target "$out" --include "$probe" >/dev/null

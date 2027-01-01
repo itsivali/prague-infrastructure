@@ -28,7 +28,7 @@ check() { # check <desc> <expected> <actual>
 
 # A fake curl records its argv and the header files it was given (-H @file).
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/curl" <<EOF
+cat >"$tmp/bin/curl" <<EOF
 #!${BASH}
 printf '%s\n' "\$*" >> "$tmp/curl.argv"
 prev=""
@@ -38,14 +38,14 @@ for a in "\$@"; do
 done
 [[ -z "\${CURL_FAIL:-}" ]] || exit 7
 EOF
-printf '#!/bin/sh\ncat > "%s/mail"\n' "$tmp" > "$tmp/bin/sendmail"
-printf '#!/bin/sh\necho prague\n' > "$tmp/bin/hostname"
+printf '#!/bin/sh\ncat > "%s/mail"\n' "$tmp" >"$tmp/bin/sendmail"
+printf '#!/bin/sh\necho prague\n' >"$tmp/bin/hostname"
 chmod +x "$tmp/bin"/*
 
-printf 'url=http://127.0.0.1:2586\ntopic=prague\n' > "$tmp/ntfy"
+printf 'url=http://127.0.0.1:2586\ntopic=prague\n' >"$tmp/ntfy"
 token="tk_$(printf 'q%.0s' $(seq 29))"
-printf '%s\n' "$token" > "$tmp/token"
-printf 'itsivali@outlook.com\n' > "$tmp/notify-to"
+printf '%s\n' "$token" >"$tmp/token"
+printf 'itsivali@outlook.com\n' >"$tmp/notify-to"
 
 send() { # send <message> [env...]: one notify.sh run
   local msg="$1"
@@ -53,13 +53,13 @@ send() { # send <message> [env...]: one notify.sh run
   rm -f "$tmp/curl.argv" "$tmp/curl.headers" "$tmp/mail"
   env PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$(mktemp -d -p "$tmp")" NOTIFY_TO_FILE="$tmp/notify-to" \
     NOTIFY_NTFY_FILE="$tmp/ntfy" NOTIFY_NTFY_TOKEN_FILE="$tmp/token" NOTIFY_FASTFETCH=/nonexistent "$@" \
-    bash "$notify" "$msg" > "$tmp/out.log" 2>&1 || echo "exit $?" >> "$tmp/out.log"
+    bash "$notify" "$msg" >"$tmp/out.log" 2>&1 || echo "exit $?" >>"$tmp/out.log"
 }
 
 header() { sed -n "s/^$1: //p" "$tmp/curl.headers" 2>/dev/null | head -1; }
 
 send "❌ Build failed on prague (50d2f9df) $RANDOM"
-check "a configured channel publishes once" 1 "$(wc -l < "$tmp/curl.argv" 2>/dev/null || echo 0)"
+check "a configured channel publishes once" 1 "$(wc -l <"$tmp/curl.argv" 2>/dev/null || echo 0)"
 check "to the declared topic" yes "$(grep -q 'http://127.0.0.1:2586/prague' "$tmp/curl.argv" 2>/dev/null && echo yes || echo no)"
 check "the token is sent as a bearer header" "Bearer $token" "$(header Authorization)"
 check "the token is never on curl's argv" no "$(grep -q "$token" "$tmp/curl.argv" 2>/dev/null && echo yes || echo no)"
@@ -81,11 +81,11 @@ send "⚠️ GitOps skipped: dirty tree on prague $RANDOM"
 check "a warning is high priority" 4 "$(header Priority)"
 
 send "❌ not configured $RANDOM" NOTIFY_NTFY_FILE="$tmp/missing"
-check "not configured: no push" 0 "$(wc -l < "$tmp/curl.argv" 2>/dev/null || echo 0)"
+check "not configured: no push" 0 "$(wc -l <"$tmp/curl.argv" 2>/dev/null || echo 0)"
 check "not configured: the email is still sent" yes "$([[ -s "$tmp/mail" ]] && echo yes || echo no)"
 
 send "❌ no token $RANDOM" NOTIFY_NTFY_TOKEN_FILE="$tmp/missing"
-check "no token: no push" 0 "$(wc -l < "$tmp/curl.argv" 2>/dev/null || echo 0)"
+check "no token: no push" 0 "$(wc -l <"$tmp/curl.argv" 2>/dev/null || echo 0)"
 check "no token: said on stderr" yes "$(grep -q 'ntfy token' "$tmp/out.log" && echo yes || echo no)"
 
 send "❌ curl fails $RANDOM" CURL_FAIL=1
@@ -103,7 +103,7 @@ rm -f "$tmp/curl.argv" "$tmp/curl.headers"
 env PATH="$narrow" XDG_RUNTIME_DIR="$(mktemp -d -p "$tmp")" NOTIFY_TO_FILE="$tmp/notify-to" \
   NOTIFY_NTFY_FILE="$tmp/ntfy" NOTIFY_NTFY_TOKEN_FILE="$tmp/token" NOTIFY_FASTFETCH=/nonexistent \
   NOTIFY_SYSTEM_SENDMAIL="$tmp/sys/sendmail" NOTIFY_SYSTEM_CURL="$tmp/sys/curl" \
-  "$BASH" "$notify" "❌ narrow $RANDOM" > "$tmp/narrow.log" 2>&1 || true
-check "curl off PATH: the system curl publishes" 1 "$(wc -l < "$tmp/curl.argv" 2>/dev/null || echo 0)"
+  "$BASH" "$notify" "❌ narrow $RANDOM" >"$tmp/narrow.log" 2>&1 || true
+check "curl off PATH: the system curl publishes" 1 "$(wc -l <"$tmp/curl.argv" 2>/dev/null || echo 0)"
 
 exit "$fail"

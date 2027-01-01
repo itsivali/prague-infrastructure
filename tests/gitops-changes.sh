@@ -21,7 +21,10 @@ source "$lib"
 
 fail=0
 expect() { # expect <desc> <want> <got>
-  if [[ "$3" == "$2" ]]; then echo "ok   - $1"; else printf 'FAIL - %s\n  want: %s\n  got:  %s\n' "$1" "$2" "$3"; fail=1; fi
+  if [[ "$3" == "$2" ]]; then echo "ok   - $1"; else
+    printf 'FAIL - %s\n  want: %s\n  got:  %s\n' "$1" "$2" "$3"
+    fail=1
+  fi
 }
 
 repo="$tmp/repo"
@@ -55,8 +58,8 @@ want="• ntfy: any topic for ivali (#7) (!7)
 • docs: a direct commit on main
 • bw-tui: explain a stale vault after a password change (#6) (!6)"
 expect "changes are listed by MR title and number, newest first" "$want" "$got"
-expect "no merge-commit branch names" no "$(grep -q "Merge branch" <<< "$got" && echo yes || echo no)"
-expect "the branch commits inside an MR are not listed separately" no "$(grep -q "the change itself" <<< "$got" && echo yes || echo no)"
+expect "no merge-commit branch names" no "$(grep -q "Merge branch" <<<"$got" && echo yes || echo no)"
+expect "the branch commits inside an MR are not listed separately" no "$(grep -q "the change itself" <<<"$got" && echo yes || echo no)"
 
 head="$(gitops_success_headline prague 69 70 "$(cd "$repo" && git rev-parse --short "$new")" "$got")"
 expect "the first line names the newest change" \

@@ -47,30 +47,30 @@ It is an **infrastructure platform**.
 
 The platform combines:
 
-* NixOS
-* Nix Flakes
-* Home Manager
-* KDE Plasma
-* Linux/systemd
-* Tailscale
-* nftables
-* SOPS/age
-* AppArmor
-* Fail2Ban
-* Blocky
-* Prometheus
-* Grafana
-* Loki
-* Alloy
-* GitLab/GitOps
-* Go services
-* shell automation
-* automated health checks
-* automated rollback
-* backups
-* architecture enforcement
-* TDD
-* SRE practices
+- NixOS
+- Nix Flakes
+- Home Manager
+- KDE Plasma
+- Linux/systemd
+- Tailscale
+- nftables
+- SOPS/age
+- AppArmor
+- Fail2Ban
+- Blocky
+- Prometheus
+- Grafana
+- Loki
+- Alloy
+- GitLab/GitOps
+- Go services
+- shell automation
+- automated health checks
+- automated rollback
+- backups
+- architecture enforcement
+- TDD
+- SRE practices
 
 The architecture is governed by four fundamental rules:
 
@@ -81,16 +81,16 @@ The architecture is governed by four fundamental rules:
 
 The system therefore aims to avoid:
 
-* undocumented coupling
-* duplicated ownership
-* hidden dependencies
-* imperative configuration drift
-* manually maintained service state
-* insecure secret handling
-* untested changes
-* opaque deployment mechanisms
-* single points of failure where practical
-* changes that bypass engineering controls
+- undocumented coupling
+- duplicated ownership
+- hidden dependencies
+- imperative configuration drift
+- manually maintained service state
+- insecure secret handling
+- untested changes
+- opaque deployment mechanisms
+- single points of failure where practical
+- changes that bypass engineering controls
 
 ---
 
@@ -163,28 +163,28 @@ The repository is organized around architectural domains rather than arbitrary c
 
 Major domains include:
 
-* `boot`
-* `hardware`
-* `hosts`
-* `home`
-* `desktop`
-* `developer`
-* `networking`
-* `security`
-* `observability`
-* `recovery`
-* `services`
-* `storage`
-* `ssh`
-* `system`
-* `virtualization`
-* `packages`
-* `shared`
-* `internal`
-* `architecture`
-* `automation`
-* `scripts`
-* `ci`
+- `boot`
+- `hardware`
+- `hosts`
+- `home`
+- `desktop`
+- `developer`
+- `networking`
+- `security`
+- `observability`
+- `recovery`
+- `services`
+- `storage`
+- `ssh`
+- `system`
+- `virtualization`
+- `packages`
+- `shared`
+- `internal`
+- `architecture`
+- `automation`
+- `scripts`
+- `ci`
 
 The exact implementation structure is defined by the repository itself and must not be inferred from historical documentation.
 
@@ -225,13 +225,13 @@ They should not become owners of domain logic.
 
 A Nix Flake provides a reproducible interface for defining:
 
-* inputs
-* packages
-* applications
-* NixOS configurations
-* checks
-* development shells
-* other reproducible outputs
+- inputs
+- packages
+- applications
+- NixOS configurations
+- checks
+- development shells
+- other reproducible outputs
 
 The Ivali flake is the primary composition point for the infrastructure.
 
@@ -267,15 +267,15 @@ Host definitions are centrally registered and composed into `nixosConfigurations
 
 The host layer determines things such as:
 
-* hostname
-* architecture
-* hardware profile
-* username
-* enabled capabilities
-* host-specific features
-* Tailscale configuration
-* desktop requirements
-* service selections
+- hostname
+- architecture
+- hardware profile
+- username
+- enabled capabilities
+- host-specific features
+- Tailscale configuration
+- desktop requirements
+- service selections
 
 The host itself should remain a composition layer.
 
@@ -305,22 +305,22 @@ NixOS is the foundation of the infrastructure.
 
 It provides declarative control over:
 
-* kernel
-* bootloader
-* system packages
-* systemd
-* networking
-* firewall
-* users
-* groups
-* SSH
-* security
-* services
-* hardware
-* storage
-* desktop integration
-* virtualization
-* system configuration
+- kernel
+- bootloader
+- system packages
+- systemd
+- networking
+- firewall
+- users
+- groups
+- SSH
+- security
+- services
+- hardware
+- storage
+- desktop integration
+- virtualization
+- system configuration
 
 ---
 
@@ -330,16 +330,16 @@ It provides declarative control over:
 
 It combines:
 
-* NixOS
-* AMD hardware
-* KDE Plasma
-* developer tooling
-* Tailscale
-* security stack
-* observability
-* GitOps
-* infrastructure control-plane services
-* backup/recovery mechanisms
+- NixOS
+- AMD hardware
+- KDE Plasma
+- developer tooling
+- Tailscale
+- security stack
+- observability
+- GitOps
+- infrastructure control-plane services
+- backup/recovery mechanisms
 
 Prague is both:
 
@@ -348,11 +348,11 @@ Prague is both:
 
 This dual role requires particularly strong isolation between:
 
-* desktop concerns
-* infrastructure services
-* privileged operations
-* secrets
-* deployment automation
+- desktop concerns
+- infrastructure services
+- privileged operations
+- secrets
+- deployment automation
 
 ---
 
@@ -369,13 +369,13 @@ Reusable host capabilities should be expressed through reusable modules/template
 
 Examples include:
 
-* laptop configuration
-* hardware configuration
-* networking
-* desktop
-* security
-* observability
-* development environment
+- laptop configuration
+- hardware configuration
+- networking
+- desktop
+- security
+- observability
+- development environment
 
 This allows hosts to remain small composition files.
 
@@ -417,13 +417,13 @@ Home Manager
 
 Home Manager configuration should be:
 
-* declarative
-* reproducible
-* modular
-* idempotent
-* composable
-* host-aware where necessary
-* free from unnecessary imperative scripts
+- declarative
+- reproducible
+- modular
+- idempotent
+- composable
+- host-aware where necessary
+- free from unnecessary imperative scripts
 
 ---
 
@@ -431,24 +431,24 @@ Home Manager configuration should be:
 
 The user environment includes infrastructure development tools such as:
 
-* Zsh
-* Git
-* Git LFS
-* delta
-* fzf
-* zoxide
-* direnv
-* Atuin
-* eza
-* bat
-* btop
-* fastfetch
-* Go
-* Node.js
-* PHP
-* Nix tooling
-* container tooling
-* infrastructure CLI tools
+- Zsh
+- Git
+- Git LFS
+- delta
+- fzf
+- zoxide
+- direnv
+- Atuin
+- eza
+- bat
+- btop
+- fastfetch
+- Go
+- Node.js
+- PHP
+- Nix tooling
+- container tooling
+- infrastructure CLI tools
 
 The exact package set must follow the current Home Manager configuration.
 
@@ -466,22 +466,22 @@ KDE is treated as an integrated desktop platform rather than a collection of app
 
 The desktop architecture includes:
 
-* KDE Plasma
-* KWin
-* Wayland
-* XWayland
-* KDE portals
-* PipeWire
-* WirePlumber
-* NetworkManager integration
-* Bluetooth integration
-* display management
-* power management
-* notifications
-* clipboard
-* file associations
-* application launching
-* remote desktop capabilities
+- KDE Plasma
+- KWin
+- Wayland
+- XWayland
+- KDE portals
+- PipeWire
+- WirePlumber
+- NetworkManager integration
+- Bluetooth integration
+- display management
+- power management
+- notifications
+- clipboard
+- file associations
+- application launching
+- remote desktop capabilities
 
 ---
 
@@ -491,15 +491,15 @@ The desktop targets a cohesive, polished Linux workstation experience.
 
 The current design direction includes:
 
-* KDE Plasma
-* Garuda Mokka-inspired visual styling
-* consistent GTK/Qt theming
-* clean typography
-* coherent iconography
-* minimal visual duplication
-* sensible panel/dock configuration
-* efficient application launcher
-* keyboard-first workflows
+- KDE Plasma
+- Garuda Mokka-inspired visual styling
+- consistent GTK/Qt theming
+- clean typography
+- coherent iconography
+- minimal visual duplication
+- sensible panel/dock configuration
+- efficient application launcher
+- keyboard-first workflows
 
 The Garuda Mokka theme is treated as a presentation layer, not as an architectural dependency.
 
@@ -511,12 +511,12 @@ Firefox remains the primary browser.
 
 The browser environment includes:
 
-* Sidebery
-* vertical tabs
-* privacy controls
-* developer tooling
-* web applications
-* productivity integrations
+- Sidebery
+- vertical tabs
+- privacy controls
+- developer tooling
+- web applications
+- productivity integrations
 
 Firefox configuration should remain reproducible through Home Manager where practical.
 
@@ -538,18 +538,18 @@ Desktop infrastructure is subject to the same engineering standards as server in
 
 Critical desktop capabilities include:
 
-* audio
-* microphone
-* Bluetooth
-* Wi-Fi
-* screen sharing
-* cameras
-* external displays
-* suspend/resume
-* portals
-* notifications
-* application launching
-* remote GUI access
+- audio
+- microphone
+- Bluetooth
+- Wi-Fi
+- screen sharing
+- cameras
+- external displays
+- suspend/resume
+- portals
+- notifications
+- application launching
+- remote GUI access
 
 These are operational capabilities, not cosmetic features.
 
@@ -565,24 +565,24 @@ The infrastructure therefore requires Linux-level understanding.
 
 The platform includes:
 
-* Linux kernel
-* systemd
-* udev
-* procfs
-* sysfs
-* cgroups
-* namespaces
-* capabilities
-* sockets
-* nftables
-* NetworkManager
-* PipeWire
-* WirePlumber
-* storage/filesystems
-* PCI/USB devices
-* ACPI
-* firmware
-* kernel modules
+- Linux kernel
+- systemd
+- udev
+- procfs
+- sysfs
+- cgroups
+- namespaces
+- capabilities
+- sockets
+- nftables
+- NetworkManager
+- PipeWire
+- WirePlumber
+- storage/filesystems
+- PCI/USB devices
+- ACPI
+- firmware
+- kernel modules
 
 ---
 
@@ -592,18 +592,18 @@ systemd is the primary service supervisor.
 
 Services should define:
 
-* ownership
-* purpose
-* dependencies
-* privileges
-* state directories
-* configuration
-* restart policy
-* timeout behavior
-* sandboxing
-* health checks
-* logs
-* recovery behavior
+- ownership
+- purpose
+- dependencies
+- privileges
+- state directories
+- configuration
+- restart policy
+- timeout behavior
+- sandboxing
+- health checks
+- logs
+- recovery behavior
 
 A systemd unit is part of the operational architecture, not merely an implementation detail.
 
@@ -613,12 +613,12 @@ A systemd unit is part of the operational architecture, not merely an implementa
 
 Resource-sensitive services should explicitly consider:
 
-* CPU
-* memory
-* disk I/O
-* network bandwidth
-* process count
-* file descriptors
+- CPU
+- memory
+- disk I/O
+- network bandwidth
+- process count
+- file descriptors
 
 The infrastructure favors predictable resource behavior over uncontrolled background workloads.
 
@@ -672,15 +672,15 @@ Security is not delegated to one tool.
 
 The infrastructure follows:
 
-* least privilege
-* defense in depth
-* deny by default where practical
-* identity-based access
-* encrypted secrets
-* explicit network exposure
-* observable security controls
-* recoverable security failures
-* reproducible security configuration
+- least privilege
+- defense in depth
+- deny by default where practical
+- identity-based access
+- encrypted secrets
+- explicit network exposure
+- observable security controls
+- recoverable security failures
+- reproducible security configuration
 
 ---
 
@@ -719,12 +719,12 @@ Encrypted Git Repository
 
 Secrets should not be copied into:
 
-* Git history
-* shell scripts
-* logs
-* generated configuration
-* public artifacts
-* application source
+- Git history
+- shell scripts
+- logs
+- generated configuration
+- public artifacts
+- application source
 
 ---
 
@@ -734,13 +734,13 @@ Rotation must be deliberate and auditable.
 
 Important credentials include:
 
-* Tailscale credentials
-* GitLab credentials
-* SMTP credentials
-* application secrets
-* infrastructure tokens
-* backup credentials
-* host-specific secrets
+- Tailscale credentials
+- GitLab credentials
+- SMTP credentials
+- application secrets
+- infrastructure tokens
+- backup credentials
+- host-specific secrets
 
 The infrastructure should support detection of aging credentials and provide operator guidance for rotation.
 
@@ -752,11 +752,11 @@ Tailscale is the primary private networking fabric.
 
 The design follows Zero Trust principles:
 
-* identity before access
-* encrypted transport
-* explicit authorization
-* no assumption that LAN access equals trust
-* minimized public exposure
+- identity before access
+- encrypted transport
+- explicit authorization
+- no assumption that LAN access equals trust
+- minimized public exposure
 
 ---
 
@@ -770,14 +770,14 @@ codlet-trench.ts.net
 
 The tailnet provides:
 
-* secure host-to-host connectivity
-* MagicDNS
-* SSH access
-* administrative access
-* service access
-* mobile connectivity
-* exit-node capability
-* private control-plane access
+- secure host-to-host connectivity
+- MagicDNS
+- SSH access
+- administrative access
+- service access
+- mobile connectivity
+- exit-node capability
+- private control-plane access
 
 ---
 
@@ -801,11 +801,11 @@ Phone / Remote Device
 
 Exit-node operation requires:
 
-* IP forwarding
-* correct nftables behavior
-* correct reverse-path filtering
-* Tailscale route advertisement
-* health validation
+- IP forwarding
+- correct nftables behavior
+- correct reverse-path filtering
+- Tailscale route advertisement
+- health validation
 
 The exit-node path must never be broken by generic egress filtering.
 
@@ -817,10 +817,10 @@ Tailscale SSH may be used where explicitly enabled.
 
 Otherwise, standard SSH can remain available over the Tailscale interface using:
 
-* key authentication
-* disabled password authentication
-* disabled root login
-* restrictive firewall rules
+- key authentication
+- disabled password authentication
+- disabled root login
+- restrictive firewall rules
 
 ---
 
@@ -840,7 +840,7 @@ Potential exposed services include:
 | ----- | -------- | ----------------------------------------- |
 | 41641 | UDP      | Tailscale WireGuard                       |
 | 3478  | UDP      | STUN where required                       |
-| 53317 | TCP/UDP  | LocalSend — Tailscale-only (not LAN)        |
+| 53317 | TCP/UDP  | LocalSend — Tailscale-only (not LAN)      |
 | 53    | TCP/UDP  | Blocky, restricted to intended interfaces |
 
 Actual ports must be verified against current Nix configuration.
@@ -851,21 +851,21 @@ Actual ports must be verified against current Nix configuration.
 
 Egress filtering is optional because aggressive default-deny egress can break:
 
-* Nix
-* Git
-* Tailscale
-* DNS
-* time synchronization
-* updates
-* exit-node forwarding
+- Nix
+- Git
+- Tailscale
+- DNS
+- time synchronization
+- updates
+- exit-node forwarding
 
 Where enabled, egress policy must be:
 
-* declarative
-* observable
-* idempotent
-* dynamically refreshed where necessary
-* compatible with Tailscale
+- declarative
+- observable
+- idempotent
+- dynamically refreshed where necessary
+- compatible with Tailscale
 
 ---
 
@@ -892,12 +892,12 @@ Blocky provides local DNS filtering.
 
 Its responsibilities include:
 
-* ad blocking
-* tracker blocking
-* malware-domain filtering
-* DNS forwarding
-* metrics
-* tailnet DNS service
+- ad blocking
+- tracker blocking
+- malware-domain filtering
+- DNS forwarding
+- metrics
+- tailnet DNS service
 
 ---
 
@@ -937,12 +937,12 @@ Blocky is a suitable candidate for AppArmor confinement because its responsibili
 
 Its profile should allow only:
 
-* required libraries
-* configuration
-* state
-* network access
-* metrics
-* required runtime resources
+- required libraries
+- configuration
+- state
+- network access
+- metrics
+- required runtime resources
 
 ---
 
@@ -952,15 +952,15 @@ Observability is an architectural capability, not an optional add-on.
 
 The platform uses:
 
-* Prometheus
-* Grafana
-* Loki
-* Alloy
-* application metrics
-* system metrics
-* structured health results
-* service status
-* logs
+- Prometheus
+- Grafana
+- Loki
+- Alloy
+- application metrics
+- system metrics
+- structured health results
+- service status
+- logs
 
 ---
 
@@ -1009,17 +1009,17 @@ Security → reads observability internals
 
 Metrics should expose operational facts such as:
 
-* service health
-* deployment status
-* Tailscale state
-* key expiry
-* disk utilization
-* CPU
-* memory
-* network
-* backup status
-* system generation
-* security scanner results
+- service health
+- deployment status
+- Tailscale state
+- key expiry
+- disk utilization
+- CPU
+- memory
+- network
+- backup status
+- system generation
+- security scanner results
 
 ---
 
@@ -1162,36 +1162,36 @@ Deployment health evaluates:
 
 ### System
 
-* systemd
-* boot state
-* generation
-* NTP
+- systemd
+- boot state
+- generation
+- NTP
 
 ### Network
 
-* interfaces
-* DNS
-* Tailscale
-* connectivity
+- interfaces
+- DNS
+- Tailscale
+- connectivity
 
 ### Services
 
-* critical systemd units
-* required infrastructure services
-* application health
+- critical systemd units
+- required infrastructure services
+- application health
 
 ### Storage
 
-* filesystem availability
-* disk utilization
-* backup availability
+- filesystem availability
+- disk utilization
+- backup availability
 
 ### Configuration
 
-* Git repository
-* flake evaluation
-* worktree state
-* expected generation
+- Git repository
+- flake evaluation
+- worktree state
+- expected generation
 
 ---
 
@@ -1203,12 +1203,12 @@ A failed deployment must not leave the machine permanently in an unhealthy gener
 
 The rollback design uses:
 
-* concurrency control
-* health revalidation
-* hysteresis
-* generation tracking
-* a single authoritative rollback mechanism
-* post-rollback health verification
+- concurrency control
+- health revalidation
+- hysteresis
+- generation tracking
+- a single authoritative rollback mechanism
+- post-rollback health verification
 
 The system should prefer:
 
@@ -1236,11 +1236,11 @@ Backups are part of reliability engineering.
 
 The infrastructure distinguishes:
 
-* configuration recovery
-* machine recovery
-* application-data recovery
-* secret recovery
-* disaster recovery
+- configuration recovery
+- machine recovery
+- application-data recovery
+- secret recovery
+- disaster recovery
 
 ---
 
@@ -1274,11 +1274,11 @@ A backup is not considered valid merely because it exists.
 
 It must be:
 
-* encrypted
-* accessible
-* restorable
-* periodically verified
-* documented
+- encrypted
+- accessible
+- restorable
+- periodically verified
+- documented
 
 > **A backup that has never been restored is an assumption, not proof of recoverability.**
 
@@ -1290,15 +1290,15 @@ SRE principles govern the infrastructure.
 
 The system is operated around:
 
-* reliability
-* availability
-* observability
-* capacity
-* performance
-* recovery
-* change safety
-* automation
-* incident response
+- reliability
+- availability
+- observability
+- capacity
+- performance
+- recovery
+- change safety
+- automation
+- incident response
 
 ---
 
@@ -1308,13 +1308,13 @@ Reliability means the system behaves correctly over time.
 
 Reliability work includes:
 
-* health checks
-* automated recovery
-* rollback
-* dependency management
-* resource controls
-* backup validation
-* failure testing
+- health checks
+- automated recovery
+- rollback
+- dependency management
+- resource controls
+- backup validation
+- failure testing
 
 ---
 
@@ -1324,12 +1324,12 @@ Where appropriate, reliability should be expressed through measurable objectives
 
 Examples:
 
-* deployment success rate
-* service availability
-* backup success rate
-* recovery time
-* health-check failure rate
-* mean time to recovery
+- deployment success rate
+- service availability
+- backup success rate
+- recovery time
+- health-check failure rate
+- mean time to recovery
 
 The infrastructure should avoid inventing SLOs where no meaningful measurement exists.
 
@@ -1367,11 +1367,11 @@ The objective is to reduce the probability of recurrence.
 
 Every new service creates:
 
-* another failure mode
-* another security boundary
-* another configuration surface
-* another dependency
-* another monitoring requirement
+- another failure mode
+- another security boundary
+- another configuration surface
+- another dependency
+- another monitoring requirement
 
 Therefore:
 
@@ -1425,14 +1425,14 @@ Regression Verification
 
 This applies to:
 
-* Go
-* Nix
-* shell
-* networking
-* systemd
-* security
-* desktop integration
-* deployment logic
+- Go
+- Nix
+- shell
+- networking
+- systemd
+- security
+- desktop integration
+- deployment logic
 
 ---
 
@@ -1468,19 +1468,19 @@ The exact commands are determined by the current repository.
 
 KDE changes should verify:
 
-* Plasma starts
-* KWin starts
-* Wayland session works
-* applications launch
-* audio works
-* microphone works
-* Bluetooth works
-* Wi-Fi works
-* portals work
-* screen sharing works
-* external displays work
-* suspend/resume works
-* remote GUI access works where configured
+- Plasma starts
+- KWin starts
+- Wayland session works
+- applications launch
+- audio works
+- microphone works
+- Bluetooth works
+- Wi-Fi works
+- portals work
+- screen sharing works
+- external displays work
+- suspend/resume works
+- remote GUI access works where configured
 
 ---
 
@@ -1552,13 +1552,13 @@ Exceptions are explicit and documented.
 
 They must include:
 
-* identifier
-* justification
-* affected components
-* owner
-* scope
-* status
-* review requirements
+- identifier
+- justification
+- affected components
+- owner
+- scope
+- status
+- review requirements
 
 An exception is not permission to ignore architecture indefinitely.
 
@@ -1587,16 +1587,16 @@ The tailnet is the private communication plane.
 
 The tailnet may provide access to:
 
-* SSH
-* infrastructure APIs
-* dashboards
-* health endpoints
-* Grafana
-* Prometheus
-* administrative interfaces
-* Blocky DNS
-* remote desktop
-* emergency management
+- SSH
+- infrastructure APIs
+- dashboards
+- health endpoints
+- Grafana
+- Prometheus
+- administrative interfaces
+- Blocky DNS
+- remote desktop
+- emergency management
 
 Services should not be exposed publicly when Tailscale can provide the required access boundary.
 
@@ -1636,17 +1636,17 @@ Primary purpose: infrastructure edge/control plane
 
 The node is intended to provide lightweight always-on capabilities such as:
 
-* Tailscale
-* SSH emergency access
-* external monitoring
-* watchdog services
-* backup exit-node capability
-* encrypted backup storage
-* age/SOPS emergency recovery material
-* webhook reception
-* API gateway
-* alerting
-* always-on infrastructure web UI
+- Tailscale
+- SSH emergency access
+- external monitoring
+- watchdog services
+- backup exit-node capability
+- encrypted backup storage
+- age/SOPS emergency recovery material
+- webhook reception
+- API gateway
+- alerting
+- always-on infrastructure web UI
 
 ---
 
@@ -1680,17 +1680,17 @@ Oracle Edge provides independence from Prague so that a failure of the primary w
 
 Oracle Edge should have:
 
-* no desktop environment
-* minimal packages
-* minimal listening ports
-* Tailscale-first access
-* SSH hardening
-* encrypted backups
-* strict firewall
-* systemd sandboxing
-* monitoring
-* alerting
-* immutable/declarative configuration where practical
+- no desktop environment
+- minimal packages
+- minimal listening ports
+- Tailscale-first access
+- SSH hardening
+- encrypted backups
+- strict firewall
+- systemd sandboxing
+- monitoring
+- alerting
+- immutable/declarative configuration where practical
 
 ---
 
@@ -1742,21 +1742,21 @@ The infrastructure is designed as an autonomous control loop.
 
 The system may automatically:
 
-* reconcile configuration
-* evaluate Nix
-* build generations
-* activate configurations
-* run health checks
-* restart failed services
-* perform safe rollback
-* monitor certificates/keys
-* monitor security
-* collect metrics
-* collect logs
-* perform backups
-* clean resources
-* detect configuration drift
-* notify operators
+- reconcile configuration
+- evaluate Nix
+- build generations
+- activate configurations
+- run health checks
+- restart failed services
+- perform safe rollback
+- monitor certificates/keys
+- monitor security
+- collect metrics
+- collect logs
+- perform backups
+- clean resources
+- detect configuration drift
+- notify operators
 
 ---
 
@@ -1764,14 +1764,14 @@ The system may automatically:
 
 Human authorization remains appropriate for:
 
-* major architecture changes
-* security-policy weakening
-* destructive data operations
-* credential revocation/rotation with external impact
-* new production trust relationships
-* accepting significant architecture exceptions
-* irreversible migrations
-* changes with substantial availability risk
+- major architecture changes
+- security-policy weakening
+- destructive data operations
+- credential revocation/rotation with external impact
+- new production trust relationships
+- accepting significant architecture exceptions
+- irreversible migrations
+- changes with substantial availability risk
 
 Automation should reduce routine operational work without removing human control over consequential decisions.
 
@@ -1805,12 +1805,12 @@ The exact current command set must be verified against the implementation.
 
 The CLI is intended to provide:
 
-* operator visibility
-* health information
-* diagnostics
-* controlled infrastructure actions
-* machine-readable output
-* consistent operational workflows
+- operator visibility
+- health information
+- diagnostics
+- controlled infrastructure actions
+- machine-readable output
+- consistent operational workflows
 
 ---
 
@@ -1818,13 +1818,13 @@ The CLI is intended to provide:
 
 The infrastructure may expose a web control plane for:
 
-* status
-* health
-* deployments
-* service state
-* observability
-* diagnostics
-* recovery actions
+- status
+- health
+- deployments
+- service state
+- observability
+- diagnostics
+- recovery actions
 
 The web interface must not bypass the same authorization and architecture boundaries as the CLI.
 
@@ -1834,11 +1834,11 @@ The web interface must not bypass the same authorization and architecture bounda
 
 The system is designed to support secure remote administration through:
 
-* Tailscale
-* SSH
-* mobile Tailscale clients
-* secure GUI remote access
-* emergency Oracle Edge access
+- Tailscale
+- SSH
+- mobile Tailscale clients
+- secure GUI remote access
+- emergency Oracle Edge access
 
 Remote access should never require opening unnecessary services to the public internet.
 
@@ -1854,9 +1854,9 @@ Infrastructure failures are classified rather than treated uniformly.
 
 Examples:
 
-* invalid Nix expression
-* broken module option
-* architecture violation
+- invalid Nix expression
+- broken module option
+- architecture violation
 
 Response:
 
@@ -1870,9 +1870,9 @@ Test → reject change
 
 Examples:
 
-* dependency failure
-* package failure
-* evaluation failure
+- dependency failure
+- package failure
+- evaluation failure
 
 Response:
 
@@ -1886,10 +1886,10 @@ CI/build gate → reject deployment
 
 Examples:
 
-* service fails after activation
-* network breaks
-* KDE session breaks
-* required service fails
+- service fails after activation
+- network breaks
+- KDE session breaks
+- required service fails
 
 Response:
 
@@ -1907,10 +1907,10 @@ Rollback if required
 
 Examples:
 
-* service crash
-* disk exhaustion
-* network failure
-* DNS failure
+- service crash
+- disk exhaustion
+- network failure
+- DNS failure
 
 Response:
 
@@ -1930,9 +1930,9 @@ operator notification if unresolved
 
 Examples:
 
-* disk failure
-* hardware failure
-* unrecoverable OS state
+- disk failure
+- hardware failure
+- unrecoverable OS state
 
 Response:
 
@@ -1994,20 +1994,20 @@ Every infrastructure change follows a controlled lifecycle.
 
 Contributors operating on this infrastructure must:
 
-* read repository guidance first
-* understand architecture before editing
-* inspect actual files
-* never invent repository state
-* never claim tests passed without running them
-* never claim deployment succeeded without evidence
-* use TDD for behavior changes
-* preserve architecture boundaries
-* avoid unnecessary dependencies
-* avoid unnecessary services
-* avoid secret exposure
-* avoid destructive operations without authorization
-* use the Ivali Flow for Git lifecycle
-* document meaningful architectural changes
+- read repository guidance first
+- understand architecture before editing
+- inspect actual files
+- never invent repository state
+- never claim tests passed without running them
+- never claim deployment succeeded without evidence
+- use TDD for behavior changes
+- preserve architecture boundaries
+- avoid unnecessary dependencies
+- avoid unnecessary services
+- avoid secret exposure
+- avoid destructive operations without authorization
+- use the Ivali Flow for Git lifecycle
+- document meaningful architectural changes
 
 Every contributor is treated as an engineering participant, not as an unrestricted code generator.
 
@@ -2142,12 +2142,11 @@ The ultimate objective is not merely to have a working NixOS machine.
 
 It is to have an infrastructure platform that can:
 
-* explain itself
-* test itself
-* monitor itself
-* recover itself
-* reproduce itself
-* secure itself
-* evolve safely
-* and remain understandable to its operator.
-
+- explain itself
+- test itself
+- monitor itself
+- recover itself
+- reproduce itself
+- secure itself
+- evolve safely
+- and remain understandable to its operator.

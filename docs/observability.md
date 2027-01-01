@@ -19,19 +19,19 @@
 
 The observability subsystem provides visibility into:
 
-* system health;
-* NixOS state;
-* service availability;
-* deployment state;
-* resource utilization;
-* security-relevant events;
-* networking;
-* Tailscale;
-* storage;
-* backups;
-* GitOps reconciliation;
-* system failures;
-* application/service errors.
+- system health;
+- NixOS state;
+- service availability;
+- deployment state;
+- resource utilization;
+- security-relevant events;
+- networking;
+- Tailscale;
+- storage;
+- backups;
+- GitOps reconciliation;
+- system failures;
+- application/service errors.
 
 The observability subsystem is intentionally **local-first**.
 
@@ -92,12 +92,12 @@ The observability subsystem follows the platform invariant:
 
 For example:
 
-* Prometheus does not own service configuration.
-* Grafana does not own deployment state.
-* Loki does not own systemd state.
-* Alloy does not own journald.
-* Alertmanager does not own notification credentials.
-* Dashboards do not become configuration authorities.
+- Prometheus does not own service configuration.
+- Grafana does not own deployment state.
+- Loki does not own systemd state.
+- Alloy does not own journald.
+- Alertmanager does not own notification credentials.
+- Dashboards do not become configuration authorities.
 
 Observability must never become a hidden dependency required for the core system to boot.
 
@@ -183,17 +183,17 @@ If Prometheus is unavailable, the system itself should remain functional.
 
 # 5. Service Inventory
 
-| Component       | Bind                 | Purpose                                  | Target Budget       |
-| --------------- | -------------------- | ---------------------------------------- | ------------------- |
-| Prometheus      | `127.0.0.1:9090`     | Metrics collection, queries, alert rules | ~48 MB / ~1% CPU    |
-| Grafana         | `127.0.0.1:3000`     | Dashboards and exploration               | ~48 MB / ~1% CPU    |
-| Loki            | `127.0.0.1:3100`     | Local log aggregation                    | ~32 MB / ~0.5% CPU  |
-| Alloy           | local/system service | Journal/log collection                   | ~24 MB / ~0.5% CPU  |
-| Alertmanager    | `127.0.0.1:9093`     | Alert grouping/routing                   | ~16 MB / ~0.5% CPU  |
-| Node Exporter   | `127.0.0.1:9100`     | Host metrics                             | ~8 MB / ~0.5% CPU   |
-| NixOS Exporter  | `127.0.0.1:9101`     | NixOS-specific metrics                   | ≤32 MB / ≤5% CPU    |
-| Health Endpoint | `127.0.0.1:9102`     | System health contract                   | ~8 MB / ~0.25% CPU  |
-| OTel Collector  | `127.0.0.1:8888`     | OpenTelemetry telemetry                  | ~24 MB / ~0.5% CPU  |
+| Component       | Bind                 | Purpose                                  | Target Budget      |
+| --------------- | -------------------- | ---------------------------------------- | ------------------ |
+| Prometheus      | `127.0.0.1:9090`     | Metrics collection, queries, alert rules | ~48 MB / ~1% CPU   |
+| Grafana         | `127.0.0.1:3000`     | Dashboards and exploration               | ~48 MB / ~1% CPU   |
+| Loki            | `127.0.0.1:3100`     | Local log aggregation                    | ~32 MB / ~0.5% CPU |
+| Alloy           | local/system service | Journal/log collection                   | ~24 MB / ~0.5% CPU |
+| Alertmanager    | `127.0.0.1:9093`     | Alert grouping/routing                   | ~16 MB / ~0.5% CPU |
+| Node Exporter   | `127.0.0.1:9100`     | Host metrics                             | ~8 MB / ~0.5% CPU  |
+| NixOS Exporter  | `127.0.0.1:9101`     | NixOS-specific metrics                   | ≤32 MB / ≤5% CPU   |
+| Health Endpoint | `127.0.0.1:9102`     | System health contract                   | ~8 MB / ~0.25% CPU |
+| OTel Collector  | `127.0.0.1:8888`     | OpenTelemetry telemetry                  | ~24 MB / ~0.5% CPU |
 
 **Approximate intended budget:** ~280 MB RAM / ~4% CPU.
 
@@ -233,11 +233,11 @@ Tailscale provides network transport and identity context.
 
 It does not replace:
 
-* application authentication;
-* service authorization;
-* host firewall policy;
-* Grafana authentication;
-* secret management.
+- application authentication;
+- service authorization;
+- host firewall policy;
+- Grafana authentication;
+- secret management.
 
 ---
 
@@ -253,12 +253,12 @@ http://127.0.0.1:9090
 
 Primary responsibilities:
 
-* scrape exporters;
-* store time-series metrics;
-* evaluate alert rules;
-* provide PromQL;
-* expose target health;
-* provide metrics to Grafana.
+- scrape exporters;
+- store time-series metrics;
+- evaluate alert rules;
+- provide PromQL;
+- expose target health;
+- provide metrics to Grafana.
 
 Prometheus must not become a general-purpose event database.
 
@@ -293,10 +293,10 @@ A target being reachable is not sufficient to establish service health.
 
 The target's:
 
-* scrape health;
-* scrape latency;
-* error state;
-* metric freshness
+- scrape health;
+- scrape latency;
+- error state;
+- metric freshness
 
 should be considered.
 
@@ -431,13 +431,13 @@ curl -s \
 
 Health information may include:
 
-* system generation;
-* disk state;
-* memory state;
-* service state;
-* deployment state;
-* secret availability;
-* recovery state.
+- system generation;
+- disk state;
+- memory state;
+- service state;
+- deployment state;
+- secret availability;
+- recovery state.
 
 The health endpoint should consume authoritative service contracts rather than duplicate subsystem logic.
 
@@ -500,10 +500,10 @@ The current design intentionally collects **error-level journal entries**, rathe
 
 This reduces:
 
-* disk consumption;
-* CPU usage;
-* memory pressure;
-* query noise.
+- disk consumption;
+- CPU usage;
+- memory pressure;
+- query noise.
 
 The system journal remains the authoritative local log source.
 
@@ -613,13 +613,13 @@ http://127.0.0.1:3000/grafana/
 
 Grafana provides:
 
-* dashboards;
-* PromQL exploration;
-* LogQL exploration;
-* alert visibility;
-* annotations;
-* deployment correlation;
-* system overview.
+- dashboards;
+- PromQL exploration;
+- LogQL exploration;
+- alert visibility;
+- annotations;
+- deployment correlation;
+- system overview.
 
 Grafana is a **presentation and exploration layer**.
 
@@ -648,12 +648,12 @@ Credentials must never be committed in plaintext.
 
 Do not place credentials in:
 
-* shell history;
-* dashboards;
-* Git;
-* documentation;
-* command output captured in CI;
-* public issue trackers.
+- shell history;
+- dashboards;
+- Git;
+- documentation;
+- command output captured in CI;
+- public issue trackers.
 
 To inspect the secret interactively:
 
@@ -677,48 +677,48 @@ The dashboard hierarchy should prioritize:
 
 ### System Overview
 
-* CPU;
-* memory;
-* disk;
-* load;
-* uptime;
-* system generation.
+- CPU;
+- memory;
+- disk;
+- load;
+- uptime;
+- system generation.
 
 ### Services
 
-* systemd service health;
-* restart frequency;
-* resource consumption;
-* failed units.
+- systemd service health;
+- restart frequency;
+- resource consumption;
+- failed units.
 
 ### Deployment
 
-* current generation;
-* deployment state;
-* reconciliation;
-* health checks;
-* rollback events.
+- current generation;
+- deployment state;
+- reconciliation;
+- health checks;
+- rollback events.
 
 ### Networking
 
-* NetworkManager;
-* Tailscale;
-* connectivity;
-* route state.
+- NetworkManager;
+- Tailscale;
+- connectivity;
+- route state.
 
 ### Storage
 
-* filesystem utilization;
-* I/O;
-* backup state;
-* available space.
+- filesystem utilization;
+- I/O;
+- backup state;
+- available space.
 
 ### Security
 
-* authentication failures;
-* AppArmor events;
-* security scanner findings;
-* unusual service failures.
+- authentication failures;
+- AppArmor events;
+- security scanner findings;
+- unusual service failures.
 
 ---
 
@@ -756,13 +756,13 @@ Observability should correlate system changes with runtime behavior.
 
 Useful deployment annotations include:
 
-* Git commit;
-* generation;
-* deployment start;
-* deployment completion;
-* health result;
-* rollback;
-* reconciliation event.
+- Git commit;
+- generation;
+- deployment start;
+- deployment completion;
+- health result;
+- rollback;
+- reconciliation event.
 
 The ideal operational view is:
 
@@ -794,12 +794,12 @@ http://127.0.0.1:9093
 
 Responsibilities:
 
-* grouping;
-* deduplication;
-* routing;
-* severity handling;
-* silencing;
-* notification integration.
+- grouping;
+- deduplication;
+- routing;
+- severity handling;
+- silencing;
+- notification integration.
 
 Alertmanager should not contain business logic that belongs in the service layer.
 
@@ -930,9 +930,9 @@ curl -X POST \
 
 Silences must have:
 
-* a reason;
-* an expiration;
-* an identifiable creator.
+- a reason;
+- an expiration;
+- an identifiable creator.
 
 Permanent silences should be avoided unless intentionally documented.
 
@@ -948,10 +948,10 @@ The OpenTelemetry collector is available at:
 
 Its role is to provide a path for future:
 
-* traces;
-* telemetry;
-* application metrics;
-* service instrumentation.
+- traces;
+- telemetry;
+- application metrics;
+- service instrumentation.
 
 OpenTelemetry is currently an extension point rather than a reason to increase collection volume indiscriminately.
 
@@ -1003,13 +1003,13 @@ Backup health must be observable.
 
 At minimum, operators should be able to determine:
 
-* whether backup is enabled;
-* last successful backup;
-* last failure;
-* repository availability;
-* storage pressure;
-* backup age;
-* recovery-test status where available.
+- whether backup is enabled;
+- last successful backup;
+- last failure;
+- repository availability;
+- storage pressure;
+- backup age;
+- recovery-test status where available.
 
 A backup process that reports:
 
@@ -1055,12 +1055,12 @@ This should correlate with deployment annotations and system logs.
 
 Tailscale state should include, where supported:
 
-* connection status;
-* peer availability;
-* exit-node state;
-* route state;
-* key expiry;
-* relevant service reachability.
+- connection status;
+- peer availability;
+- exit-node state;
+- route state;
+- key expiry;
+- relevant service reachability.
 
 Example:
 
@@ -1078,10 +1078,10 @@ Tailscale telemetry is diagnostic.
 
 Authorization remains governed by:
 
-* Tailscale policy;
-* host firewall;
-* service authentication;
-* application authorization.
+- Tailscale policy;
+- host firewall;
+- service authentication;
+- application authorization.
 
 ---
 
@@ -1091,13 +1091,13 @@ Security telemetry should cover useful operational signals without generating ex
 
 Potential sources include:
 
-* failed authentication;
-* SSH failures;
-* AppArmor denials;
-* unexpected service failures;
-* security scanner findings;
-* privilege escalation events;
-* unusual network behavior.
+- failed authentication;
+- SSH failures;
+- AppArmor denials;
+- unexpected service failures;
+- security scanner findings;
+- privilege escalation events;
+- unusual network behavior.
 
 Security observability must not replace preventative controls.
 
@@ -1380,13 +1380,13 @@ OTel Collector
 
 Monitor:
 
-* resident memory;
-* CPU;
-* disk usage;
-* restart count;
-* scrape failures;
-* log ingestion;
-* retention pressure.
+- resident memory;
+- CPU;
+- disk usage;
+- restart count;
+- scrape failures;
+- log ingestion;
+- retention pressure.
 
 The observability stack must remain subordinate to core system workloads.
 
@@ -1428,13 +1428,13 @@ If observability storage becomes constrained:
 
 Do not allow telemetry retention to consume storage required by:
 
-* NixOS generations;
-* `/`;
-* `/nix`;
-* secrets;
-* Git repositories;
-* backups;
-* recovery mechanisms.
+- NixOS generations;
+- `/`;
+- `/nix`;
+- secrets;
+- Git repositories;
+- backups;
+- recovery mechanisms.
 
 ---
 
@@ -1514,10 +1514,10 @@ Secret rotation must use a controlled SOPS workflow.
 
 Do not use fragile shell pipelines that can accidentally:
 
-* corrupt YAML;
-* expose plaintext;
-* overwrite the wrong key;
-* write secrets to shell history.
+- corrupt YAML;
+- expose plaintext;
+- overwrite the wrong key;
+- write secrets to shell history.
 
 For example, credential rotation should be performed through:
 
@@ -1535,12 +1535,12 @@ Observability should collect only what is operationally necessary.
 
 Avoid collecting:
 
-* credentials;
-* access tokens;
-* private keys;
-* full request bodies;
-* unnecessary personal data;
-* sensitive application payloads.
+- credentials;
+- access tokens;
+- private keys;
+- full request bodies;
+- unnecessary personal data;
+- sensitive application payloads.
 
 Logs should be treated as potentially sensitive operational data.
 
@@ -1714,13 +1714,13 @@ Local Prague
 
 The planned `oracle-edge` ARM64 node can eventually provide:
 
-* external monitoring;
-* watchdog functionality;
-* backup alert routing;
-* always-on web UI;
-* webhook ingestion;
-* remote health observation;
-* cross-host monitoring.
+- external monitoring;
+- watchdog functionality;
+- backup alert routing;
+- always-on web UI;
+- webhook ingestion;
+- remote health observation;
+- cross-host monitoring.
 
 This must remain separate from the current `prague` stabilization baseline until implemented and verified.
 
@@ -1776,25 +1776,25 @@ The migration must not create an observability blind spot.
 
 The observability subsystem is considered operational when:
 
-* [ ] Prometheus is running.
-* [ ] Prometheus targets are healthy.
-* [ ] Node metrics are available.
-* [ ] NixOS metrics are available.
-* [ ] Health metrics are available.
-* [ ] Loki is ready.
-* [ ] Alloy is forwarding intended logs.
-* [ ] Grafana is reachable locally.
-* [ ] Grafana can query Prometheus.
-* [ ] Grafana can query Loki.
-* [ ] Alertmanager is ready.
-* [ ] Alert rules load successfully.
-* [ ] Notifications route through the configured notification contract.
-* [ ] Health endpoint returns valid status.
-* [ ] Core services remain operational if observability is stopped.
-* [ ] Resource usage remains within the intended budget.
-* [ ] No credentials appear in telemetry.
-* [ ] Deployment events can be correlated with runtime evidence.
-* [ ] The observability stack passes the standard Ivali Flow validation gates.
+- [ ] Prometheus is running.
+- [ ] Prometheus targets are healthy.
+- [ ] Node metrics are available.
+- [ ] NixOS metrics are available.
+- [ ] Health metrics are available.
+- [ ] Loki is ready.
+- [ ] Alloy is forwarding intended logs.
+- [ ] Grafana is reachable locally.
+- [ ] Grafana can query Prometheus.
+- [ ] Grafana can query Loki.
+- [ ] Alertmanager is ready.
+- [ ] Alert rules load successfully.
+- [ ] Notifications route through the configured notification contract.
+- [ ] Health endpoint returns valid status.
+- [ ] Core services remain operational if observability is stopped.
+- [ ] Resource usage remains within the intended budget.
+- [ ] No credentials appear in telemetry.
+- [ ] Deployment events can be correlated with runtime evidence.
+- [ ] The observability stack passes the standard Ivali Flow validation gates.
 
 ---
 
@@ -1877,13 +1877,13 @@ Operator action
 
 Observability therefore supports:
 
-* stabilization;
-* deployment;
-* incident response;
-* rollback;
-* recovery;
-* KDE migration;
-* future Elixir/OTP migration.
+- stabilization;
+- deployment;
+- incident response;
+- rollback;
+- recovery;
+- KDE migration;
+- future Elixir/OTP migration.
 
 ---
 
@@ -1926,16 +1926,15 @@ The system remains operational even when any individual observability component 
 
 That property is a core part of the `prague-infrastructure` reliability model.
 
-
 ## Alert email (Resend)
 
 All alert email goes through one relay: Resend SMTP (`smtp.resend.com:465`,
 implicit TLS, user `resend`). There are two senders:
 
-| Sender | Path | Key |
-|---|---|---|
-| `scripts/notify.sh` (GitOps reconciler, deployment health, token rotation) | `sendmail` → msmtp (`services/msmtp`) | `/run/secrets/resend_api_key`, read at send time |
-| Alertmanager | its own SMTP client | the same secret, handed over as a systemd credential (`LoadCredential`) |
+| Sender                                                                     | Path                                  | Key                                                                     |
+| -------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
+| `scripts/notify.sh` (GitOps reconciler, deployment health, token rotation) | `sendmail` → msmtp (`services/msmtp`) | `/run/secrets/resend_api_key`, read at send time                        |
+| Alertmanager                                                               | its own SMTP client                   | the same secret, handed over as a systemd credential (`LoadCredential`) |
 
 - **From:** `onboarding@resend.dev` (`fleet.notifications.resend.from`). msmtp rewrites
   the header, because Resend rejects any other sender. This shared sender only
@@ -1969,6 +1968,7 @@ implicit TLS, user `resend`). There are two senders:
   The replaced key is deleted one rotation later, so there is no outage. Run it
   once by hand with `sudo systemctl start resend-key-rotate`, and follow it with
   `journalctl -fu resend-key-rotate`.
+
 - **Test after deploying:**
   `echo test | ./scripts/notify.sh "Resend test from prague"`, then check
   `journalctl -t msmtp -n 5`.

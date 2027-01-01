@@ -22,7 +22,7 @@ HOST="${HOST:-prague}"
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 QUIET="${1:-}"
 
-log()  { [[ "$QUIET" == "--quiet" ]] || echo "[hw-check] $*"; }
+log() { [[ "$QUIET" == "--quiet" ]] || echo "[hw-check] $*"; }
 fail() { echo "[hw-check] ❌ $*" >&2; }
 
 ###########################################################################

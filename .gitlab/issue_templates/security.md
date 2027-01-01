@@ -18,7 +18,7 @@ labels: security
 - [ ] Secrets management
 - [ ] Service hardening
 - [ ] User permissions
-- [ ] Other: 
+- [ ] Other:
 
 ## Risk Level
 

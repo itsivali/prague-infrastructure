@@ -8,9 +8,7 @@ import { ApiError, api } from "./api";
 
 function respond(status: number, body: unknown, headers: Record<string, string> = {}) {
   const text = typeof body === "string" ? body : JSON.stringify(body);
-  return vi.fn().mockResolvedValue(
-    new Response(text, { status, headers: { "Content-Type": "application/json", ...headers } }),
-  );
+  return vi.fn().mockResolvedValue(new Response(text, { status, headers: { "Content-Type": "application/json", ...headers } }));
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -33,10 +31,7 @@ describe("api.get", () => {
   });
 
   it("throws the API's error code, message and request id", async () => {
-    vi.stubGlobal(
-      "fetch",
-      respond(401, { error: { code: "unauthorized", message: "this tailnet user is not an operator", request_id: "r2" } }),
-    );
+    vi.stubGlobal("fetch", respond(401, { error: { code: "unauthorized", message: "this tailnet user is not an operator", request_id: "r2" } }));
     const err = await api.get("/status").catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status: 401, code: "unauthorized", message: "this tailnet user is not an operator", requestId: "r2" });
@@ -75,10 +70,7 @@ describe("api.post", () => {
   });
 
   it("reports the PIN lockout", async () => {
-    vi.stubGlobal(
-      "fetch",
-      respond(429, { error: { code: "pin_locked", message: "too many wrong PINs; try again later", request_id: "r5" } }),
-    );
+    vi.stubGlobal("fetch", respond(429, { error: { code: "pin_locked", message: "too many wrong PINs; try again later", request_id: "r5" } }));
     await expect(api.post("/deployments", undefined, "4321")).rejects.toMatchObject({ status: 429, code: "pin_locked" });
   });
 });
@@ -103,10 +95,7 @@ describe("api.postBlob", () => {
   });
 
   it("throws the API's error", async () => {
-    vi.stubGlobal(
-      "fetch",
-      respond(503, { error: { code: "unavailable", message: "no graphical session is running on the laptop", request_id: "r6" } }),
-    );
+    vi.stubGlobal("fetch", respond(503, { error: { code: "unavailable", message: "no graphical session is running on the laptop", request_id: "r6" } }));
     await expect(api.postBlob("/laptop/screenshot", "4321")).rejects.toMatchObject({
       status: 503,
       code: "unavailable",

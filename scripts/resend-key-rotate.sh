@@ -71,7 +71,10 @@ persist_secret() {
 resend_rotate() {
   local current="$1" current_id="$2" previous_id="$3"
 
-  resend_call "$current" GET /api-keys >/dev/null || { log "current key rejected by Resend; not rotating"; return 1; }
+  resend_call "$current" GET /api-keys >/dev/null || {
+    log "current key rejected by Resend; not rotating"
+    return 1
+  }
 
   if [[ -n "$previous_id" ]]; then
     if resend_call "$current" DELETE "/api-keys/${previous_id}" >/dev/null; then
@@ -82,10 +85,19 @@ resend_rotate() {
   fi
 
   local created new_token new_id
-  created="$(resend_call "$current" POST /api-keys "$(jq -cn --arg n "prague-alerts-$(date +%Y%m%d)" '{name: $n, permission: "full_access"}')")" \
-    || { log "creating a new key failed"; return 1; }
-  new_token="$(jq -er '.token' <<<"$created")" || { log "no token in create response"; return 1; }
-  new_id="$(jq -er '.id' <<<"$created")" || { log "no id in create response"; return 1; }
+  created="$(resend_call "$current" POST /api-keys "$(jq -cn --arg n "prague-alerts-$(date +%Y%m%d)" '{name: $n, permission: "full_access"}')")" ||
+    {
+      log "creating a new key failed"
+      return 1
+    }
+  new_token="$(jq -er '.token' <<<"$created")" || {
+    log "no token in create response"
+    return 1
+  }
+  new_id="$(jq -er '.id' <<<"$created")" || {
+    log "no id in create response"
+    return 1
+  }
 
   if ! resend_call "$new_token" GET /api-keys >/dev/null; then
     log "new key ${new_id} does not authenticate; deleting it"
@@ -111,7 +123,10 @@ secret_dir="${RESEND_SECRET_DIR:-/run/secrets}"
 read_secret() { [[ -r "$secret_dir/$1" ]] && cat "$secret_dir/$1" || true; }
 
 current="$(read_secret resend_api_key)"
-[[ -n "$current" ]] || { log "no current key at ${secret_dir}/resend_api_key"; exit 1; }
+[[ -n "$current" ]] || {
+  log "no current key at ${secret_dir}/resend_api_key"
+  exit 1
+}
 
 if resend_rotate "$current" "$(read_secret resend_api_key_id)" "$(read_secret resend_api_key_previous_id)"; then
   "${NOTIFY_SCRIPT:-/var/lib/gitops/scripts/notify.sh}" "🔑 Resend API key rotated; the reconciler deploys it on its next run." || true

@@ -25,22 +25,22 @@ The Ivali NixOS Infrastructure repository is a **declarative, reproducible, secu
 
 It combines:
 
-* NixOS declarative system configuration;
-* Home Manager;
-* domain-oriented module architecture;
-* automatic module discovery;
-* multi-host composition;
-* a Go control plane and CLI;
-* GitOps reconciliation;
-* deployment health validation;
-* rollback and recovery;
-* security hardening;
-* SOPS/age secret management;
-* Tailscale networking;
-* observability;
-* infrastructure testing;
-* architecture enforcement;
-* KDE Plasma desktop integration.
+- NixOS declarative system configuration;
+- Home Manager;
+- domain-oriented module architecture;
+- automatic module discovery;
+- multi-host composition;
+- a Go control plane and CLI;
+- GitOps reconciliation;
+- deployment health validation;
+- rollback and recovery;
+- security hardening;
+- SOPS/age secret management;
+- Tailscale networking;
+- observability;
+- infrastructure testing;
+- architecture enforcement;
+- KDE Plasma desktop integration.
 
 The system is designed around a fundamental principle:
 
@@ -106,16 +106,16 @@ when the behavior can be represented in Nix.
 
 Before adding functionality, determine:
 
-* ownership;
-* domain;
-* dependencies;
-* state;
-* filesystem access;
-* network exposure;
-* secrets;
-* observability;
-* recovery;
-* testing.
+- ownership;
+- domain;
+- dependencies;
+- state;
+- filesystem access;
+- network exposure;
+- secrets;
+- observability;
+- recovery;
+- testing.
 
 The repository uses machine-readable architecture metadata and automated validation to prevent architectural drift.
 
@@ -200,11 +200,11 @@ Operating System / External System
 
 Examples include:
 
-* notification;
-* backup;
-* metrics;
-* health;
-* platform operations.
+- notification;
+- backup;
+- metrics;
+- health;
+- platform operations.
 
 ---
 
@@ -216,13 +216,13 @@ The repository follows the invariant:
 
 The same principle applies to:
 
-* ports;
-* configuration;
-* secrets;
-* systemd services;
-* persistent state;
-* firewall rules;
-* network policy.
+- ports;
+- configuration;
+- secrets;
+- systemd services;
+- persistent state;
+- firewall rules;
+- network policy.
 
 Duplicate ownership is architectural debt and should be detected rather than tolerated.
 
@@ -412,9 +412,9 @@ The repository is designed for multiple NixOS systems.
 
 Current and planned host concepts include:
 
-| Host          | Role                                          |
-| ------------- | --------------------------------------------- |
-| `prague`      | The only supported NixOS host                 |
+| Host     | Role                          |
+| -------- | ----------------------------- |
+| `prague` | The only supported NixOS host |
 
 Tuscany and TestVM were retired; `oracle-edge` is not part of the active flake.
 
@@ -482,20 +482,20 @@ desktop/
 
 The desktop stack is expected to integrate correctly with:
 
-* Wayland;
-* KDE Plasma;
-* KWin;
-* PipeWire;
-* WirePlumber;
-* portals;
-* NetworkManager;
-* Bluetooth;
-* AMD graphics;
-* external displays;
-* suspend/resume;
-* screen sharing;
-* microphone and camera access;
-* remote administration.
+- Wayland;
+- KDE Plasma;
+- KWin;
+- PipeWire;
+- WirePlumber;
+- portals;
+- NetworkManager;
+- Bluetooth;
+- AMD graphics;
+- external displays;
+- suspend/resume;
+- screen sharing;
+- microphone and camera access;
+- remote administration.
 
 Desktop configuration must be evaluated as a complete system.
 
@@ -507,29 +507,29 @@ The infrastructure treats Linux below the Nix abstraction as an explicit enginee
 
 The operator must understand:
 
-* Linux kernel behavior;
-* systemd;
-* journald;
-* udev;
-* procfs;
-* sysfs;
-* cgroups;
-* namespaces;
-* capabilities;
-* filesystems;
-* permissions;
-* ACLs;
-* sockets;
-* processes;
-* signals;
-* networking;
-* DNS;
-* routing;
-* nftables;
-* device management;
-* power management;
-* suspend/resume;
-* boot process.
+- Linux kernel behavior;
+- systemd;
+- journald;
+- udev;
+- procfs;
+- sysfs;
+- cgroups;
+- namespaces;
+- capabilities;
+- filesystems;
+- permissions;
+- ACLs;
+- sockets;
+- processes;
+- signals;
+- networking;
+- DNS;
+- routing;
+- nftables;
+- device management;
+- power management;
+- suspend/resume;
+- boot process.
 
 NixOS describes the desired configuration.
 
@@ -543,27 +543,27 @@ Both must be understood.
 
 The boot stack is responsible for:
 
-* bootloader;
-* kernel;
-* initrd;
-* kernel parameters;
-* zRAM;
-* sysctl;
-* hardware initialization;
-* TPM behavior;
-* early security controls.
+- bootloader;
+- kernel;
+- initrd;
+- kernel parameters;
+- zRAM;
+- sysctl;
+- hardware initialization;
+- TPM behavior;
+- early security controls.
 
 The exact current kernel configuration must always be verified from the repository rather than inferred from historical documentation.
 
 Kernel changes are considered high-impact changes because they can affect:
 
-* boot;
-* hardware compatibility;
-* graphics;
-* networking;
-* security;
-* power;
-* storage.
+- boot;
+- hardware compatibility;
+- graphics;
+- networking;
+- security;
+- power;
+- storage.
 
 ---
 
@@ -573,15 +573,15 @@ Hardware configuration is separated from generic system configuration.
 
 The hardware layer may cover:
 
-* AMD GPU;
-* Wi-Fi;
-* USB;
-* power management;
-* display hardware;
-* audio devices;
-* laptop-specific quirks;
-* kernel modules;
-* device initialization.
+- AMD GPU;
+- Wi-Fi;
+- USB;
+- power management;
+- display hardware;
+- audio devices;
+- laptop-specific quirks;
+- kernel modules;
+- device initialization.
 
 Hardware debugging should use actual Linux evidence:
 
@@ -606,14 +606,14 @@ The networking stack is built around Linux-native networking and NetworkManager.
 
 Core responsibilities include:
 
-* NetworkManager;
-* DNS;
-* systemd-resolved;
-* routing;
-* Tailscale;
-* firewall interaction;
-* time synchronization;
-* network diagnostics.
+- NetworkManager;
+- DNS;
+- systemd-resolved;
+- routing;
+- Tailscale;
+- firewall interaction;
+- time synchronization;
+- network diagnostics.
 
 Networking changes must consider interactions between:
 
@@ -637,12 +637,12 @@ Tailscale is a major component of the private network architecture.
 
 The design supports:
 
-* secure SSH;
-* remote administration;
-* private service access;
-* exit-node functionality;
-* infrastructure connectivity;
-* administrative segmentation.
+- secure SSH;
+- remote administration;
+- private service access;
+- exit-node functionality;
+- infrastructure connectivity;
+- administrative segmentation.
 
 Tailscale configuration must be considered together with:
 
@@ -708,21 +708,21 @@ Security is not represented by a single package or module.
 
 The security architecture covers:
 
-* host hardening;
-* kernel hardening;
-* sysctl policy;
-* firewall policy;
-* SSH;
-* AppArmor;
-* sudo;
-* secret management;
-* authentication;
-* authorization;
-* Tailscale;
-* service sandboxing;
-* dependency analysis;
-* security scanning;
-* auditability.
+- host hardening;
+- kernel hardening;
+- sysctl policy;
+- firewall policy;
+- SSH;
+- AppArmor;
+- sudo;
+- secret management;
+- authentication;
+- authorization;
+- Tailscale;
+- service sandboxing;
+- dependency analysis;
+- security scanning;
+- auditability.
 
 Security changes should consider:
 
@@ -760,11 +760,11 @@ Service
 
 Secrets must never be:
 
-* hard-coded;
-* committed in plaintext;
-* printed in logs;
-* exposed in diagnostics;
-* copied into unnecessary locations.
+- hard-coded;
+- committed in plaintext;
+- printed in logs;
+- exposed in diagnostics;
+- copied into unnecessary locations.
 
 Secret access should follow least privilege.
 
@@ -953,12 +953,12 @@ The authoritative command set must be derived from the current source tree.
 
 The CLI should provide:
 
-* actionable diagnostics;
-* machine-readable output where appropriate;
-* safe operational commands;
-* clear failure messages;
-* health information;
-* repository intelligence.
+- actionable diagnostics;
+- machine-readable output where appropriate;
+- safe operational commands;
+- clear failure messages;
+- health information;
+- repository intelligence.
 
 ---
 
@@ -1042,15 +1042,15 @@ Recovery is a first-class architecture domain.
 
 Recovery mechanisms should cover:
 
-* failed deployment;
-* failed generation;
-* failed service;
-* degraded system;
-* filesystem problems;
-* networking failure;
-* control-plane failure;
-* observability failure;
-* configuration regression.
+- failed deployment;
+- failed generation;
+- failed service;
+- degraded system;
+- filesystem problems;
+- networking failure;
+- control-plane failure;
+- observability failure;
+- configuration regression.
 
 The recovery philosophy is:
 
@@ -1064,14 +1064,14 @@ Backup is treated as an explicit platform capability rather than an incidental s
 
 Backup architecture should define:
 
-* what is backed up;
-* where it is stored;
-* encryption;
-* retention;
-* verification;
-* restoration;
-* ownership;
-* monitoring.
+- what is backed up;
+- where it is stored;
+- encryption;
+- retention;
+- verification;
+- restoration;
+- ownership;
+- monitoring.
 
 A backup that cannot be restored is not a reliable recovery mechanism.
 
@@ -1081,21 +1081,21 @@ A backup that cannot be restored is not a reliable recovery mechanism.
 
 Storage configuration covers:
 
-* filesystems;
-* mounts;
-* BTRFS where applicable;
-* snapshots;
-* capacity;
-* backup integration;
-* recovery.
+- filesystems;
+- mounts;
+- BTRFS where applicable;
+- snapshots;
+- capacity;
+- backup integration;
+- recovery.
 
 Storage changes are high-impact because they can affect:
 
-* boot;
-* data integrity;
-* services;
-* backups;
-* recovery.
+- boot;
+- data integrity;
+- services;
+- backups;
+- recovery.
 
 ---
 
@@ -1114,14 +1114,14 @@ msmtp
 
 Each service should have:
 
-* clear ownership;
-* configuration;
-* state;
-* dependencies;
-* security policy;
-* health checks;
-* logs;
-* recovery behavior.
+- clear ownership;
+- configuration;
+- state;
+- dependencies;
+- security policy;
+- health checks;
+- logs;
+- recovery behavior.
 
 ---
 
@@ -1225,16 +1225,16 @@ architecture/
 
 Architecture validation is intended to detect:
 
-* invalid domains;
-* circular dependencies;
-* forbidden imports;
-* filesystem boundary violations;
-* duplicate ownership;
-* undeclared dependencies;
-* internal API boundary violations;
-* state ownership violations;
-* invalid exceptions;
-* host/domain boundary violations.
+- invalid domains;
+- circular dependencies;
+- forbidden imports;
+- filesystem boundary violations;
+- duplicate ownership;
+- undeclared dependencies;
+- internal API boundary violations;
+- state ownership violations;
+- invalid exceptions;
+- host/domain boundary violations.
 
 The architecture should progressively move from:
 
@@ -1283,21 +1283,21 @@ rather than as a code autocomplete engine.
 
 Contributors must:
 
-* inspect before changing;
-* search before creating;
-* understand ownership;
-* respect architecture;
-* write tests before behavior changes;
-* prove failures before fixing bugs;
-* verify its changes;
-* never invent repository state;
-* never claim tests passed without running them;
-* never claim deployment succeeded without evidence;
-* never bypass architectural controls;
-* never weaken security merely to make a feature work;
-* never create duplicate configuration unnecessarily;
-* never introduce secrets into source;
-* never bypass Ivali Flow.
+- inspect before changing;
+- search before creating;
+- understand ownership;
+- respect architecture;
+- write tests before behavior changes;
+- prove failures before fixing bugs;
+- verify its changes;
+- never invent repository state;
+- never claim tests passed without running them;
+- never claim deployment succeeded without evidence;
+- never bypass architectural controls;
+- never weaken security merely to make a feature work;
+- never create duplicate configuration unnecessarily;
+- never introduce secrets into source;
+- never bypass Ivali Flow.
 
 ---
 
@@ -1385,12 +1385,12 @@ Remote administration is designed around secure private connectivity.
 
 Primary principles:
 
-* Tailscale-first access;
-* SSH hardening;
-* least privilege;
-* explicit firewall policy;
-* secure GUI access where required;
-* no unnecessary public exposure.
+- Tailscale-first access;
+- SSH hardening;
+- least privilege;
+- explicit firewall policy;
+- secure GUI access where required;
+- no unnecessary public exposure.
 
 Remote GUI access must preserve the security boundary established for SSH and Tailscale.
 
@@ -1419,11 +1419,11 @@ No desktop
 
 It should remain:
 
-* minimal;
-* hardened;
-* independently recoverable;
-* low resource;
-* remotely manageable.
+- minimal;
+- hardened;
+- independently recoverable;
+- low resource;
+- remotely manageable.
 
 The Oracle node must not become an uncontrolled dependency for `prague`.
 
@@ -1548,7 +1548,7 @@ The repository intentionally separates different types of documentation.
 | `ARCHITECTURE_PROGRESS.md` | Migration/progress tracking     |
 | `MODULES.md`               | NixOS module architecture       |
 | `IVALi_FLOW.md`            | Engineering/deployment workflow |
-| `ENGINEERING_CONTRACT.md`                | Repository contract             |
+| `ENGINEERING_CONTRACT.md`  | Repository contract             |
 | `ENGINEERING.md`           | Engineering standards           |
 | `CONTRIBUTING.md`          | Contribution process            |
 | `DOCS.md`                  | Generated documentation         |
@@ -1688,14 +1688,14 @@ Avoid optimizing based purely on intuition.
 
 The system should avoid unnecessary:
 
-* background services;
-* polling;
-* duplicated telemetry;
-* memory-heavy agents;
-* unnecessary containers;
-* unnecessary GUI components;
-* redundant databases;
-* excessive logging.
+- background services;
+- polling;
+- duplicated telemetry;
+- memory-heavy agents;
+- unnecessary containers;
+- unnecessary GUI components;
+- redundant databases;
+- excessive logging.
 
 Reliability and security must be balanced against laptop resource constraints.
 
@@ -1736,12 +1736,12 @@ Bootstrap scripts must be treated as production infrastructure.
 
 They should be:
 
-* deterministic;
-* safe to inspect;
-* fail-fast;
-* idempotent where practical;
-* explicit about destructive operations;
-* compatible with the current repository architecture.
+- deterministic;
+- safe to inspect;
+- fail-fast;
+- idempotent where practical;
+- explicit about destructive operations;
+- compatible with the current repository architecture.
 
 ---
 
@@ -1954,18 +1954,18 @@ rather than presenting all desired functionality as already implemented.
 
 Potential future areas include:
 
-* Oracle ARM64 infrastructure;
-* stronger fleet management;
-* backup/restore automation;
-* additional architecture enforcement;
-* SBOM and supply-chain security;
-* expanded NixOS VM testing;
-* container runtime alternatives;
-* improved remote GUI administration;
-* enhanced control-plane APIs;
-* richer web UI;
-* advanced recovery automation;
-* additional cloud integration.
+- Oracle ARM64 infrastructure;
+- stronger fleet management;
+- backup/restore automation;
+- additional architecture enforcement;
+- SBOM and supply-chain security;
+- expanded NixOS VM testing;
+- container runtime alternatives;
+- improved remote GUI administration;
+- enhanced control-plane APIs;
+- richer web UI;
+- advanced recovery automation;
+- additional cloud integration.
 
 Each roadmap item becomes “completed” only after implementation and verification evidence exist.
 
@@ -2105,4 +2105,3 @@ repository source + tests
 **Final authority:**
 
 > **If this summary says one thing and the executable repository proves another, the executable repository wins—and this document must be corrected.**
-

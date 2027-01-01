@@ -117,24 +117,24 @@ The audit answers:
 
 It evaluates:
 
-* domain ownership;
-* capability ownership;
-* host composition;
-* dependency direction;
-* state ownership;
-* filesystem ownership;
-* configuration ownership;
-* secrets;
-* network boundaries;
-* identity and access;
-* process isolation;
-* observability;
-* reliability;
-* deployment;
-* recovery;
-* testing;
-* architecture enforcement;
-* supply-chain integrity.
+- domain ownership;
+- capability ownership;
+- host composition;
+- dependency direction;
+- state ownership;
+- filesystem ownership;
+- configuration ownership;
+- secrets;
+- network boundaries;
+- identity and access;
+- process isolation;
+- observability;
+- reliability;
+- deployment;
+- recovery;
+- testing;
+- architecture enforcement;
+- supply-chain integrity.
 
 The audit MUST NOT silently redesign the architecture.
 
@@ -473,12 +473,12 @@ The audit MUST NOT label an UNVERIFIED item as a confirmed defect.
 
 Potential for:
 
-* infrastructure-wide compromise;
-* root compromise;
-* secret compromise;
-* catastrophic data loss;
-* unrecoverable deployment;
-* loss of primary management path.
+- infrastructure-wide compromise;
+- root compromise;
+- secret compromise;
+- catastrophic data loss;
+- unrecoverable deployment;
+- loss of primary management path.
 
 ---
 
@@ -486,11 +486,11 @@ Potential for:
 
 Potential for:
 
-* significant security boundary bypass;
-* unsafe deployment;
-* broken recovery;
-* major service disruption;
-* significant persistent-state corruption.
+- significant security boundary bypass;
+- unsafe deployment;
+- broken recovery;
+- major service disruption;
+- significant persistent-state corruption.
 
 ---
 
@@ -498,11 +498,11 @@ Potential for:
 
 Potential for:
 
-* operational instability;
-* maintainability failure;
-* moderate security weakness;
-* duplicated ownership;
-* significant architectural coupling.
+- operational instability;
+- maintainability failure;
+- moderate security weakness;
+- duplicated ownership;
+- significant architectural coupling.
 
 ---
 
@@ -639,9 +639,9 @@ secrets
 
 Minimum conceptual matrix:
 
-| Host          | Hardware | Profiles | Capabilities | Services | Build  | Runtime |
-| ------------- | -------- | -------- | ------------ | -------- | ------ | ------- |
-| `prague`      | verify   | verify   | verify       | verify   | verify | verify  |
+| Host     | Hardware | Profiles | Capabilities | Services | Build  | Runtime |
+| -------- | -------- | -------- | ------------ | -------- | ------ | ------- |
+| `prague` | verify   | verify   | verify       | verify   | verify | verify  |
 
 Prague is the only supported host (`tuscany` and `testvm` were retired;
 `oracle-edge` is not part of the active flake). The `prague-only` flake check
@@ -655,15 +655,15 @@ Only list hosts that actually exist in the current repository.
 
 Audit for accidental inheritance of:
 
-* disk UUIDs;
-* hardware configuration;
-* swap devices;
-* GPU settings;
-* hostnames;
-* IP addresses;
-* Tailscale roles;
-* secrets;
-* deployment targets.
+- disk UUIDs;
+- hardware configuration;
+- swap devices;
+- GPU settings;
+- hostnames;
+- IP addresses;
+- Tailscale roles;
+- secrets;
+- deployment targets.
 
 Physical hardware configuration MUST NOT silently become another host's
 fallback.
@@ -753,15 +753,15 @@ devShells
 
 Audit:
 
-* evaluation determinism;
-* host isolation;
-* module ownership;
-* automatic imports;
-* option typing;
-* duplicate definitions;
-* assertions;
-* unsupported assumptions;
-* mutable dependencies.
+- evaluation determinism;
+- host isolation;
+- module ownership;
+- automatic imports;
+- option typing;
+- duplicate definitions;
+- assertions;
+- unsupported assumptions;
+- mutable dependencies.
 
 ---
 
@@ -798,12 +798,12 @@ environment variables
 
 Audit for:
 
-* duplicated ownership with NixOS;
-* host leakage;
-* mutable user state assumptions;
-* obsolete desktop configuration;
-* user-level secrets;
-* conflicting package declarations.
+- duplicated ownership with NixOS;
+- host leakage;
+- mutable user state assumptions;
+- obsolete desktop configuration;
+- user-level secrets;
+- conflicting package declarations.
 
 ---
 
@@ -838,14 +838,14 @@ security boundary
 
 Audit for:
 
-* direct shell execution;
-* arbitrary command construction;
-* direct access to unrelated state;
-* duplicated Nix configuration;
-* hardcoded hostnames;
-* hardcoded ports;
-* bypassed service contracts;
-* excessive privileges.
+- direct shell execution;
+- arbitrary command construction;
+- direct access to unrelated state;
+- duplicated Nix configuration;
+- hardcoded hostnames;
+- hardcoded ports;
+- bypassed service contracts;
+- excessive privileges.
 
 ---
 
@@ -893,12 +893,12 @@ architecture manifests
 
 The audit must identify:
 
-* cycles;
-* undeclared dependencies;
-* forbidden dependencies;
-* host-to-domain dependencies;
-* domain-to-private-state dependencies;
-* service coupling.
+- cycles;
+- undeclared dependencies;
+- forbidden dependencies;
+- host-to-domain dependencies;
+- domain-to-private-state dependencies;
+- service coupling.
 
 ---
 
@@ -998,11 +998,11 @@ security class
 
 Audit for:
 
-* undeclared writes;
-* hidden state directories;
-* cross-domain reads;
-* cross-domain writes;
-* services writing outside declared paths.
+- undeclared writes;
+- hidden state directories;
+- cross-domain reads;
+- cross-domain writes;
+- services writing outside declared paths.
 
 ---
 
@@ -1118,14 +1118,14 @@ public/WAN plane
 
 Audit:
 
-* open ports;
-* bind addresses;
-* interface scope;
-* forwarding;
-* NAT;
-* DNS behavior;
-* VPN interaction;
-* IPv6 behavior.
+- open ports;
+- bind addresses;
+- interface scope;
+- forwarding;
+- NAT;
+- DNS behavior;
+- VPN interaction;
+- IPv6 behavior.
 
 ---
 
@@ -1440,12 +1440,12 @@ accepted / rollback
 
 Audit for:
 
-* unrestricted repository execution;
-* unnecessary root access;
-* ambiguous exit codes;
-* concurrent deployment;
-* deployment without health validation;
-* deployment state owned by multiple systems.
+- unrestricted repository execution;
+- unnecessary root access;
+- ambiguous exit codes;
+- concurrent deployment;
+- deployment without health validation;
+- deployment state owned by multiple systems.
 
 ---
 
@@ -1503,11 +1503,11 @@ runtime integration
 
 Audit whether tests:
 
-* fail for the right reason;
-* actually assert required behavior;
-* suppress failure;
-* test only file existence;
-* test both allowed and forbidden behavior.
+- fail for the right reason;
+- actually assert required behavior;
+- suppress failure;
+- test only file existence;
+- test both allowed and forbidden behavior.
 
 ---
 
@@ -1621,8 +1621,8 @@ All current confirmed findings belong here.
 
 ## Required format
 
-| ID | Severity | Confidence | Domain | Finding | Evidence | Owner | Remediation | Verification | Status |
-| -- | -------- | ---------- | ------ | ------- | -------- | ----- | ----------- | ------------ | ------ |
+| ID  | Severity | Confidence | Domain | Finding | Evidence | Owner | Remediation | Verification | Status |
+| --- | -------- | ---------- | ------ | ------- | -------- | ----- | ----------- | ------------ | ------ |
 
 Each finding MUST have:
 
@@ -1758,7 +1758,7 @@ At minimum evaluate:
 | Supply chain             | verify  | attributable         | verify |          |
 | Recovery                 | verify  | tested               | verify |          |
 | Architecture enforcement | verify  | CI-gated             | verify |          |
-| Change safety                | verify  | machine constrained  | verify |          |
+| Change safety            | verify  | machine constrained  | verify |          |
 
 Do not invent Current values.
 
@@ -1914,64 +1914,64 @@ An audit is complete only when:
 
 ## Identity
 
-* [ ] Audit commit recorded.
-* [ ] Architecture version recorded.
-* [ ] Tool/environment version recorded.
+- [ ] Audit commit recorded.
+- [ ] Architecture version recorded.
+- [ ] Tool/environment version recorded.
 
 ## Inventory
 
-* [ ] Repository inventory regenerated.
-* [ ] Host inventory regenerated.
-* [ ] Domain inventory regenerated.
-* [ ] Runtime inventory performed where possible.
+- [ ] Repository inventory regenerated.
+- [ ] Host inventory regenerated.
+- [ ] Domain inventory regenerated.
+- [ ] Runtime inventory performed where possible.
 
 ## Findings
 
-* [ ] Historical findings revalidated.
-* [ ] Active findings separated from resolved findings.
-* [ ] Confidence assigned.
-* [ ] Severity assigned.
-* [ ] Owner assigned.
-* [ ] Verification defined.
+- [ ] Historical findings revalidated.
+- [ ] Active findings separated from resolved findings.
+- [ ] Confidence assigned.
+- [ ] Severity assigned.
+- [ ] Owner assigned.
+- [ ] Verification defined.
 
 ## Ownership
 
-* [ ] State ownership audited.
-* [ ] Filesystem ownership audited.
-* [ ] Configuration ownership audited.
-* [ ] Port ownership audited.
-* [ ] Service ownership audited.
+- [ ] State ownership audited.
+- [ ] Filesystem ownership audited.
+- [ ] Configuration ownership audited.
+- [ ] Port ownership audited.
+- [ ] Service ownership audited.
 
 ## Security
 
-* [ ] Trust boundaries audited.
-* [ ] Privilege boundaries audited.
-* [ ] Secret lifecycle audited.
-* [ ] Network exposure audited.
-* [ ] Negative tests identified.
+- [ ] Trust boundaries audited.
+- [ ] Privilege boundaries audited.
+- [ ] Secret lifecycle audited.
+- [ ] Network exposure audited.
+- [ ] Negative tests identified.
 
 ## Reliability
 
-* [ ] Failure modes audited.
-* [ ] Recovery paths audited.
-* [ ] Backup reviewed.
-* [ ] Rollback reviewed.
-* [ ] Critical gateway behavior reviewed.
+- [ ] Failure modes audited.
+- [ ] Recovery paths audited.
+- [ ] Backup reviewed.
+- [ ] Rollback reviewed.
+- [ ] Critical gateway behavior reviewed.
 
 ## Enforcement
 
-* [ ] Architecture manifests audited.
-* [ ] Architecture tests audited.
-* [ ] Architecture linter audited.
-* [ ] CI enforcement audited.
-* [ ] Exceptions audited.
+- [ ] Architecture manifests audited.
+- [ ] Architecture tests audited.
+- [ ] Architecture linter audited.
+- [ ] CI enforcement audited.
+- [ ] Exceptions audited.
 
 ## Documentation
 
-* [ ] Architecture consistency checked.
-* [ ] ADR consistency checked.
-* [ ] Audit updated.
-* [ ] Progress document updated.
+- [ ] Architecture consistency checked.
+- [ ] ADR consistency checked.
+- [ ] Audit updated.
+- [ ] Progress document updated.
 
 ---
 

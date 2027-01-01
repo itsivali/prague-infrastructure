@@ -58,7 +58,7 @@ write_result() { # write_result <status> <toplevel> <mode> <commit> [error]
   tmp="$(mktemp "${ACTIVATE_DIR}/.result.XXXXXX")"
   jq -n --arg status "$1" --arg toplevel "$2" --arg mode "$3" --arg commit "$4" \
     --arg error "${5:-}" --arg finished "$(date -Iseconds)" \
-    '{status: $status, toplevel: $toplevel, mode: $mode, commit: $commit, error: $error, finished: $finished}' > "$tmp"
+    '{status: $status, toplevel: $toplevel, mode: $mode, commit: $commit, error: $error, finished: $finished}' >"$tmp"
   chmod 0644 "$tmp"
   mv -f "$tmp" "${ACTIVATE_DIR}/result.json"
 }
@@ -69,7 +69,10 @@ if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 request="${ACTIVATE_DIR}/request.json"
-[[ -f "$request" ]] || { log "No activation request."; exit 0; }
+[[ -f "$request" ]] || {
+  log "No activation request."
+  exit 0
+}
 
 exec 8>"$ACTIVATE_LOCK"
 flock 8
@@ -89,8 +92,8 @@ action="switch"
 [[ "$mode" == "boot" ]] && action="boot"
 
 log "Activating ${toplevel} (${mode}) for ${commit}"
-if nix-env -p "$SYSTEM_PROFILE" --set "$toplevel" \
-  && "$toplevel/bin/switch-to-configuration" "$action"; then
+if nix-env -p "$SYSTEM_PROFILE" --set "$toplevel" &&
+  "$toplevel/bin/switch-to-configuration" "$action"; then
   write_result ok "$toplevel" "$mode" "$commit"
   log "Activation complete (${mode})."
 else

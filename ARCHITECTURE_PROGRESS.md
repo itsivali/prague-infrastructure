@@ -13,24 +13,24 @@
 
 It answers:
 
-* What architectural work has been completed?
-* What remains to be migrated?
-* Which audit findings have been resolved?
-* Which findings remain open?
-* Which architecture controls are already enforced?
-* What verification has passed?
-* What is the next architectural action?
+- What architectural work has been completed?
+- What remains to be migrated?
+- Which audit findings have been resolved?
+- Which findings remain open?
+- Which architecture controls are already enforced?
+- What verification has passed?
+- What is the next architectural action?
 
 It does **not** define the architecture itself.
 
 The repository architecture is defined by:
 
-* `ARCHITECTURE.md` — target architecture and architectural rules
-* `ARCHITECTURE_AUDIT.md` — current-state evidence and conformance assessment
-* `architecture/domains.yaml` — domain declarations
-* `architecture/dependencies.yaml` — dependency declarations
-* `architecture/exceptions.yaml` — explicitly approved exceptions
-* Architecture tests and linter — executable architectural enforcement
+- `ARCHITECTURE.md` — target architecture and architectural rules
+- `ARCHITECTURE_AUDIT.md` — current-state evidence and conformance assessment
+- `architecture/domains.yaml` — domain declarations
+- `architecture/dependencies.yaml` — dependency declarations
+- `architecture/exceptions.yaml` — explicitly approved exceptions
+- Architecture tests and linter — executable architectural enforcement
 
 ---
 
@@ -126,25 +126,25 @@ Ensure architectural decisions and historical findings remain accurate against t
 
 ## Completed
 
-* [x] Repository structure audited.
-* [x] Domain boundaries documented.
-* [x] Dependency relationships identified.
-* [x] State ownership reviewed.
-* [x] Filesystem boundaries reviewed.
-* [x] Service contracts identified.
-* [x] Historical architectural violations catalogued.
-* [x] Historical exceptions reviewed.
-* [x] Architecture linter introduced.
-* [x] Architecture tests introduced.
+- [x] Repository structure audited.
+- [x] Domain boundaries documented.
+- [x] Dependency relationships identified.
+- [x] State ownership reviewed.
+- [x] Filesystem boundaries reviewed.
+- [x] Service contracts identified.
+- [x] Historical architectural violations catalogued.
+- [x] Historical exceptions reviewed.
+- [x] Architecture linter introduced.
+- [x] Architecture tests introduced.
 
 ## Ongoing
 
-* [ ] Revalidate every historical violation against the current tree.
-* [ ] Remove findings that no longer exist.
-* [ ] Convert unresolved findings into explicit migration tasks.
-* [ ] Ensure every exception still has a valid owner and reason.
-* [ ] Ensure audit evidence references current repository paths.
-* [ ] Periodically rerun the complete architectural inventory.
+- [ ] Revalidate every historical violation against the current tree.
+- [ ] Remove findings that no longer exist.
+- [ ] Convert unresolved findings into explicit migration tasks.
+- [ ] Ensure every exception still has a valid owner and reason.
+- [ ] Ensure audit evidence references current repository paths.
+- [ ] Periodically rerun the complete architectural inventory.
 
 ### Rule
 
@@ -169,15 +169,15 @@ Move architectural rules from prose into machine-readable declarations and execu
 
 ## Completed
 
-* [x] `architecture/domains.yaml`
-* [x] `architecture/dependencies.yaml`
-* [x] `architecture/exceptions.yaml`
-* [x] Domain declarations introduced.
-* [x] Dependency declarations introduced.
-* [x] Exception declarations introduced.
-* [x] Architecture linter integrated into validation.
-* [x] Architecture tests introduced.
-* [x] CI enforcement integrated.
+- [x] `architecture/domains.yaml`
+- [x] `architecture/dependencies.yaml`
+- [x] `architecture/exceptions.yaml`
+- [x] Domain declarations introduced.
+- [x] Dependency declarations introduced.
+- [x] Exception declarations introduced.
+- [x] Architecture linter integrated into validation.
+- [x] Architecture tests introduced.
+- [x] CI enforcement integrated.
 
 ## Current State
 
@@ -195,10 +195,10 @@ Architecture linter
 
 ## Remaining
 
-* [ ] Continue expanding machine-readable ownership metadata where useful.
-* [ ] Ensure every new domain is explicitly declared.
-* [ ] Ensure every cross-domain dependency is declared.
-* [ ] Prevent undocumented exceptions from entering the repository.
+- [ ] Continue expanding machine-readable ownership metadata where useful.
+- [ ] Ensure every new domain is explicitly declared.
+- [ ] Ensure every cross-domain dependency is declared.
+- [ ] Prevent undocumented exceptions from entering the repository.
 
 ---
 
@@ -210,38 +210,38 @@ Establish clear ownership for persistent state and prevent implicit cross-domain
 
 ## Completed
 
-* [x] `/var/lib/gitops` ownership formalized.
-* [x] GitOps state ownership documented.
-* [x] Filesystem boundary violations identified.
-* [x] Existing filesystem exceptions documented.
-* [x] `service_state_ownership` architecture rule enabled.
-* [x] P0 state ownership violation resolved.
-* [x] CI/automation shared-state behavior explicitly documented through an architecture exception.
+- [x] `/var/lib/gitops` ownership formalized.
+- [x] GitOps state ownership documented.
+- [x] Filesystem boundary violations identified.
+- [x] Existing filesystem exceptions documented.
+- [x] `service_state_ownership` architecture rule enabled.
+- [x] P0 state ownership violation resolved.
+- [x] CI/automation shared-state behavior explicitly documented through an architecture exception.
 
 ## Historical Findings Addressed
 
 The following areas were identified during the audit:
 
-* `/var/lib/gitops`
-* `/var/lib/observability`
-* `/var/lib/health-endpoint`
-* `/var/lib/prometheus`
-* `/var/lib/loki`
-* `/var/lib/attic`
-* `/var/lib/tailscale-metrics`
-* `/var/lib/gitlab-runner-health`
-* `/var/lib/deployment-health`
-* `/var/lib/security-scanner`
-* `/var/lib/valkey`
+- `/var/lib/gitops`
+- `/var/lib/observability`
+- `/var/lib/health-endpoint`
+- `/var/lib/prometheus`
+- `/var/lib/loki`
+- `/var/lib/attic`
+- `/var/lib/tailscale-metrics`
+- `/var/lib/gitlab-runner-health`
+- `/var/lib/deployment-health`
+- `/var/lib/security-scanner`
+- `/var/lib/valkey`
 
 These must continue to be treated as ownership boundaries rather than arbitrary filesystem locations.
 
 ## Remaining
 
-* [ ] Revalidate every historical state path.
-* [ ] Ensure systemd `StateDirectory` is used where appropriate.
-* [ ] Replace implicit consumers with explicit service contracts where practical.
-* [ ] Remove obsolete filesystem exceptions when migrations complete.
+- [ ] Revalidate every historical state path.
+- [ ] Ensure systemd `StateDirectory` is used where appropriate.
+- [ ] Replace implicit consumers with explicit service contracts where practical.
+- [ ] Remove obsolete filesystem exceptions when migrations complete.
 
 ---
 
@@ -253,19 +253,19 @@ Ensure each architectural concern has one authoritative configuration source.
 
 ## Completed
 
-* [x] Duplicate `allowUnfree` configuration reviewed.
-* [x] Tailscale SSH firewall ownership consolidated.
-* [x] AppArmor bot paths parameterized.
-* [x] GitOps-related configuration coupling reduced.
-* [x] CI notification configuration decoupled from unrelated feature flags.
-* [x] Deployment-health configuration decoupled from GitOps option ownership.
-* [x] GitLab Runner configuration decoupled from GitOps option ownership.
+- [x] Duplicate `allowUnfree` configuration reviewed.
+- [x] Tailscale SSH firewall ownership consolidated.
+- [x] AppArmor bot paths parameterized.
+- [x] GitOps-related configuration coupling reduced.
+- [x] CI notification configuration decoupled from unrelated feature flags.
+- [x] Deployment-health configuration decoupled from GitOps option ownership.
+- [x] GitLab Runner configuration decoupled from GitOps option ownership.
 
 ## Remaining Known Issue
 
-| ID | Severity | Area              | Description                                                                                                        | Status |
-| -- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
-| 11 | LOW      | Nix configuration | `nix.settings.substituters` remains split between `system/nix.nix`, `caching/default.nix`, and `cache/default.nix` | Open   |
+| ID  | Severity | Area              | Description                                                                                                        | Status |
+| --- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
+| 11  | LOW      | Nix configuration | `nix.settings.substituters` remains split between `system/nix.nix`, `caching/default.nix`, and `cache/default.nix` | Open   |
 
 This remains acceptable while explicitly tracked, but should eventually be consolidated into one authoritative configuration path.
 
@@ -273,15 +273,15 @@ This remains acceptable while explicitly tracked, but should eventually be conso
 
 The audit should continue checking for:
 
-* duplicate resource limits
-* duplicate package declarations
-* duplicate firewall rules
-* duplicate service configuration
-* duplicate environment variables
-* duplicate systemd settings
-* duplicate observability configuration
-* duplicate network configuration
-* duplicate secret configuration
+- duplicate resource limits
+- duplicate package declarations
+- duplicate firewall rules
+- duplicate service configuration
+- duplicate environment variables
+- duplicate systemd settings
+- duplicate observability configuration
+- duplicate network configuration
+- duplicate secret configuration
 
 ---
 
@@ -299,46 +299,46 @@ The control plane has defined the following service contracts:
 
 Responsible for:
 
-* alerts
-* deployment results
-* health alerts
+- alerts
+- deployment results
+- health alerts
 
 ### `BackupService`
 
 Responsible for:
 
-* triggering backups
-* backup status
-* snapshot listing
-* latest snapshot
-* latest run information
+- triggering backups
+- backup status
+- snapshot listing
+- latest snapshot
+- latest run information
 
 ### `MetricsProvider`
 
 Responsible for:
 
-* metrics queries
-* service status
-* system metrics
+- metrics queries
+- service status
+- system metrics
 
 ### `HealthChecker`
 
 Responsible for:
 
-* system health
-* service health
-* network health
-* disk health
+- system health
+- service health
+- network health
+- disk health
 
 ### `PlatformService`
 
 Responsible for:
 
-* health
-* status
-* doctor
-* rebuild
-* rollback
+- health
+- status
+- doctor
+- rebuild
+- rollback
 
 ## Implementations
 
@@ -350,11 +350,11 @@ internal/services/impl/
 
 including:
 
-* `ResticBackup`
-* `PrometheusMetrics`
-* `SystemHealthChecker`
-* `NixOSPlatform`
-* `Notification`
+- `ResticBackup`
+- `PrometheusMetrics`
+- `SystemHealthChecker`
+- `NixOSPlatform`
+- `Notification`
 
 ## Registry
 
@@ -368,11 +368,11 @@ and the application entrypoint.
 
 ## Remaining
 
-* [ ] Continue migrating consumers away from direct infrastructure access.
-* [ ] Remove redundant implementations.
-* [ ] Replace remaining shell-script service coupling with explicit interfaces where appropriate.
-* [ ] Verify every service has a documented owner and lifecycle.
-* [ ] Add contract-level tests for critical services.
+- [ ] Continue migrating consumers away from direct infrastructure access.
+- [ ] Remove redundant implementations.
+- [ ] Replace remaining shell-script service coupling with explicit interfaces where appropriate.
+- [ ] Verify every service has a documented owner and lifecycle.
+- [ ] Add contract-level tests for critical services.
 
 ---
 
@@ -384,11 +384,11 @@ Move consumers from implementation-specific dependencies toward declared contrac
 
 ## Completed
 
-* [x] Major service boundaries identified.
-* [x] Runtime service contracts established.
-* [x] Service implementations separated from interfaces.
-* [x] Several cross-domain dependencies decoupled.
-* [x] Hardcoded hostname assumptions removed from production code.
+- [x] Major service boundaries identified.
+- [x] Runtime service contracts established.
+- [x] Service implementations separated from interfaces.
+- [x] Several cross-domain dependencies decoupled.
+- [x] Hardcoded hostname assumptions removed from production code.
 
 ## Completed Boundary Fixes
 
@@ -432,11 +432,11 @@ Duplicate Tailscale SSH port ownership was removed.
 
 ## Remaining
 
-* [ ] Identify remaining direct cross-domain imports.
-* [ ] Replace implicit filesystem reads with explicit contracts where practical.
-* [ ] Remove direct service-name assumptions where an API/contract is more appropriate.
-* [ ] Remove unnecessary shell-to-shell coupling.
-* [ ] Ensure all dependencies are represented in `architecture/dependencies.yaml`.
+- [ ] Identify remaining direct cross-domain imports.
+- [ ] Replace implicit filesystem reads with explicit contracts where practical.
+- [ ] Remove direct service-name assumptions where an API/contract is more appropriate.
+- [ ] Remove unnecessary shell-to-shell coupling.
+- [ ] Ensure all dependencies are represented in `architecture/dependencies.yaml`.
 
 ---
 
@@ -450,32 +450,32 @@ Remove architectural mechanisms that have been replaced by the target architectu
 
 The migration has identified:
 
-* `notify.sh` embedding
-* hardcoded hostnames
-* direct GitOps state consumers
-* duplicate configuration
-* implicit service dependencies
-* direct filesystem reads across domain boundaries
-* duplicated ownership
-* undocumented network dependencies
-* legacy deployment-health coupling
+- `notify.sh` embedding
+- hardcoded hostnames
+- direct GitOps state consumers
+- duplicate configuration
+- implicit service dependencies
+- direct filesystem reads across domain boundaries
+- duplicated ownership
+- undocumented network dependencies
+- legacy deployment-health coupling
 
 ## Completed
 
-* [x] Hardcoded `prague` references removed from identified production files.
-* [x] CI failure suppression removed.
-* [x] Architecture false positives for standard external tools reduced.
-* [x] Filesystem boundary exceptions documented.
-* [x] GitOps ownership formalized.
-* [x] Several direct option dependencies removed.
+- [x] Hardcoded `prague` references removed from identified production files.
+- [x] CI failure suppression removed.
+- [x] Architecture false positives for standard external tools reduced.
+- [x] Filesystem boundary exceptions documented.
+- [x] GitOps ownership formalized.
+- [x] Several direct option dependencies removed.
 
 ## Remaining
 
-* [ ] Remove obsolete compatibility paths.
-* [ ] Remove obsolete exceptions after successful migration.
-* [ ] Remove legacy shell-based implementations once contract replacements are verified.
-* [ ] Delete dead code identified during audits.
-* [ ] Re-run architecture tests after each removal.
+- [ ] Remove obsolete compatibility paths.
+- [ ] Remove obsolete exceptions after successful migration.
+- [ ] Remove legacy shell-based implementations once contract replacements are verified.
+- [ ] Delete dead code identified during audits.
+- [ ] Re-run architecture tests after each removal.
 
 ---
 
@@ -551,24 +551,24 @@ Security work is considered part of architecture because security boundaries mus
 
 ## Completed
 
-* [x] Hardcoded Grafana credentials removed.
-* [x] SOPS-based secret management enforced.
-* [x] `.gitignore` hardened.
-* [x] Web UI attack surface reduced.
-* [x] Nginx restricted to Tailscale access.
-* [x] OTel exposure restricted to loopback.
-* [x] Scanner/exporter public exposure removed.
-* [x] `ivali-api` AppArmor profile added.
-* [x] Web UI AppArmor confinement added.
-* [x] AppArmor paths parameterized.
-* [x] Tailscale SSH firewall ownership consolidated.
+- [x] Hardcoded Grafana credentials removed.
+- [x] SOPS-based secret management enforced.
+- [x] `.gitignore` hardened.
+- [x] Web UI attack surface reduced.
+- [x] Nginx restricted to Tailscale access.
+- [x] OTel exposure restricted to loopback.
+- [x] Scanner/exporter public exposure removed.
+- [x] `ivali-api` AppArmor profile added.
+- [x] Web UI AppArmor confinement added.
+- [x] AppArmor paths parameterized.
+- [x] Tailscale SSH firewall ownership consolidated.
 
 ## Remaining
 
-* [ ] Continue security architecture regression tests.
-* [ ] Revalidate AppArmor profiles after service changes.
-* [ ] Verify all secret consumers against declared ownership.
-* [ ] Ensure no new public listeners are introduced without explicit architectural ownership.
+- [ ] Continue security architecture regression tests.
+- [ ] Revalidate AppArmor profiles after service changes.
+- [ ] Verify all secret consumers against declared ownership.
+- [ ] Ensure no new public listeners are introduced without explicit architectural ownership.
 
 ---
 
@@ -578,30 +578,30 @@ These changes are implementation work supporting the architectural target and ar
 
 ## Hardware
 
-* [x] `hardware/` domain established.
-* [x] USB power-management configuration added.
+- [x] `hardware/` domain established.
+- [x] USB power-management configuration added.
 
 ## Boot
 
-* [x] TPM-related boot issues addressed.
-* [x] Serial ports disabled where unnecessary.
-* [x] Boot time significantly reduced.
-* [x] GRUB adopted.
-* [x] NixOS snowflake boot theme configured.
+- [x] TPM-related boot issues addressed.
+- [x] Serial ports disabled where unnecessary.
+- [x] Boot time significantly reduced.
+- [x] GRUB adopted.
+- [x] NixOS snowflake boot theme configured.
 
 ## Audio
 
-* [x] ALSA mixer initialization addressed.
-* [x] WirePlumber rules added for consistent ALC236 behavior.
-* [x] Audio behavior verified against the current desktop configuration.
+- [x] ALSA mixer initialization addressed.
+- [x] WirePlumber rules added for consistent ALC236 behavior.
+- [x] Audio behavior verified against the current desktop configuration.
 
 ## Desktop
 
-* [x] GNOME architecture documented.
-* [x] Legacy XFCE documentation references removed.
-* [x] GNOME Remote Desktop configuration verified.
-* [x] Remote desktop firewall integration verified.
-* [x] Remote desktop helper tooling verified.
+- [x] GNOME architecture documented.
+- [x] Legacy XFCE documentation references removed.
+- [x] GNOME Remote Desktop configuration verified.
+- [x] Remote desktop firewall integration verified.
+- [x] Remote desktop helper tooling verified.
 
 ---
 
@@ -609,16 +609,16 @@ These changes are implementation work supporting the architectural target and ar
 
 ## Completed
 
-* [x] Observability enabled on `prague`.
-* [x] Observability documentation created.
-* [x] Health observer dependencies validated.
-* [x] Dashboard health information verified.
-* [x] GitOps reconciler status added to dashboard.
-* [x] Deployment health status added to dashboard.
-* [x] Scrape-target validation added.
-* [x] Blocky validation added.
-* [x] Exit-node validation added.
-* [x] CI registration completed for these checks.
+- [x] Observability enabled on `prague`.
+- [x] Observability documentation created.
+- [x] Health observer dependencies validated.
+- [x] Dashboard health information verified.
+- [x] GitOps reconciler status added to dashboard.
+- [x] Deployment health status added to dashboard.
+- [x] Scrape-target validation added.
+- [x] Blocky validation added.
+- [x] Exit-node validation added.
+- [x] CI registration completed for these checks.
 
 ## Architectural Rule
 
@@ -642,14 +642,14 @@ rather than directly taking ownership of the observed domain's persistent state.
 
 ## Completed
 
-* [x] GitLab CI architecture validation.
-* [x] GitHub Actions architecture validation.
-* [x] `golangci-lint` v2 integration.
-* [x] Scrape-target check.
-* [x] Blocky validation.
-* [x] Exit-node validation.
-* [x] CI failure suppression removed.
-* [x] Architecture linter registered in verification.
+- [x] GitLab CI architecture validation.
+- [x] GitHub Actions architecture validation.
+- [x] `golangci-lint` v2 integration.
+- [x] Scrape-target check.
+- [x] Blocky validation.
+- [x] Exit-node validation.
+- [x] CI failure suppression removed.
+- [x] Architecture linter registered in verification.
 
 ## Current Required Verification
 
@@ -791,28 +791,28 @@ It remains tracked because duplicate ownership increases the risk of configurati
 
 The earlier session-based architecture program produced the following major outcomes:
 
-* [x] Full architectural audit.
-* [x] Dependency graph.
-* [x] Domain design.
-* [x] State ownership model.
-* [x] Architecture manifests.
-* [x] Architecture linter.
-* [x] Architecture tests.
-* [x] CI integration.
-* [x] High-severity violation remediation.
-* [x] Medium-severity violation remediation.
-* [x] Service contracts.
-* [x] Service implementations.
-* [x] Service registry.
-* [x] Security hardening.
-* [x] Observability integration.
-* [x] Hardware domain.
-* [x] Boot improvements.
-* [x] Audio improvements.
-* [x] GNOME documentation alignment.
-* [x] GNOME Remote Desktop integration.
-* [x] CI security and infrastructure checks.
-* [x] Documentation alignment.
+- [x] Full architectural audit.
+- [x] Dependency graph.
+- [x] Domain design.
+- [x] State ownership model.
+- [x] Architecture manifests.
+- [x] Architecture linter.
+- [x] Architecture tests.
+- [x] CI integration.
+- [x] High-severity violation remediation.
+- [x] Medium-severity violation remediation.
+- [x] Service contracts.
+- [x] Service implementations.
+- [x] Service registry.
+- [x] Security hardening.
+- [x] Observability integration.
+- [x] Hardware domain.
+- [x] Boot improvements.
+- [x] Audio improvements.
+- [x] GNOME documentation alignment.
+- [x] GNOME Remote Desktop integration.
+- [x] CI security and infrastructure checks.
+- [x] Documentation alignment.
 
 Historical phase numbers remain useful as project history, but **current architectural status is determined by the phase model in this document and the evidence in `ARCHITECTURE_AUDIT.md`.**
 
@@ -828,14 +828,14 @@ Run the current architecture audit against the repository as it exists now.
 
 Confirm:
 
-* domains
-* dependencies
-* state ownership
-* filesystem ownership
-* configuration ownership
-* service contracts
-* exceptions
-* runtime services
+- domains
+- dependencies
+- state ownership
+- filesystem ownership
+- configuration ownership
+- service contracts
+- exceptions
+- runtime services
 
 ### 2. Resolve LOW-11
 
@@ -940,17 +940,17 @@ Architecture work is **not complete merely because tests pass**.
 
 Before applying a production host change, the repository must have:
 
-* [x] Architecture tests passing.
-* [x] Architecture linter passing.
-* [x] Go tests passing.
-* [x] Go build passing.
-* [x] Nix evaluation passing.
-* [x] Shell validation passing.
-* [x] Security checks passing.
-* [ ] Current working tree reviewed.
-* [ ] `ivali flow` used for the Git lifecycle.
-* [ ] Deployment health verified after activation.
-* [ ] Rollback path available.
+- [x] Architecture tests passing.
+- [x] Architecture linter passing.
+- [x] Go tests passing.
+- [x] Go build passing.
+- [x] Nix evaluation passing.
+- [x] Shell validation passing.
+- [x] Security checks passing.
+- [ ] Current working tree reviewed.
+- [ ] `ivali flow` used for the Git lifecycle.
+- [ ] Deployment health verified after activation.
+- [ ] Rollback path available.
 
 The deployment sequence remains:
 
@@ -990,20 +990,20 @@ Direct Git lifecycle bypasses remain prohibited.
 
 The architecture migration is complete when:
 
-* every domain has a clear owner;
-* every dependency is declared;
-* every persistent state path has one owner;
-* every configuration concern has one authoritative source;
-* service boundaries are contract-based;
-* cross-domain dependencies are explicit;
-* exceptions are minimal and justified;
-* legacy implementations have been removed;
-* architecture tests cover the important invariants;
-* the architecture linter passes;
-* CI prevents architectural regression;
-* deployment and recovery paths are independently understandable;
-* operational documentation reflects the actual repository;
-* the current audit contains no unexplained architectural violations.
+- every domain has a clear owner;
+- every dependency is declared;
+- every persistent state path has one owner;
+- every configuration concern has one authoritative source;
+- service boundaries are contract-based;
+- cross-domain dependencies are explicit;
+- exceptions are minimal and justified;
+- legacy implementations have been removed;
+- architecture tests cover the important invariants;
+- the architecture linter passes;
+- CI prevents architectural regression;
+- deployment and recovery paths are independently understandable;
+- operational documentation reflects the actual repository;
+- the current audit contains no unexplained architectural violations.
 
 The final state should be:
 
@@ -1048,7 +1048,7 @@ These documents intentionally have different responsibilities:
 
 | Document                         | Responsibility                            |
 | -------------------------------- | ----------------------------------------- |
-| `ENGINEERING_CONTRACT.md`                      | operating contract                     |
+| `ENGINEERING_CONTRACT.md`        | operating contract                        |
 | `ENGINEERING.md`                 | Engineering standards                     |
 | `ARCHITECTURE.md`                | **Target architecture**                   |
 | `ARCHITECTURE_AUDIT.md`          | **Current architectural conformance**     |
@@ -1096,7 +1096,6 @@ Continuous re-audit           ████████████████�
 **Overall architectural state:**
 
 > **The repository has moved from documented architecture to machine-readable, tested, and CI-enforced architecture. The remaining work is controlled migration and consolidation, not architectural discovery.**
-
 
 ---
 
@@ -1199,10 +1198,10 @@ system build. NOT DEPLOYED; runtime verification on prague pending
 
 # 29. 2026-12-22 — Control-plane review (§11.2)
 
-| # | Severity | Finding | Decision |
-|---|---|---|---|
-| 1 | Critical | `gitlab-runner` was in `nix.settings.trusted-users`, and the runner uses the shell executor, so every CI job had root-equivalent Nix trust | Fixed (#99): trusted = root + operator; `nix-trust` check |
-| 2 | High | Go deploy engine: `AcquireLock` never called; builds the working tree but records HEAD; activates with `sudo nixos-rebuild` | Fixed (#100): `Deploy` only starts the GitOps reconciler (an explicit commit is refused; merge it instead). The manual break-glass `ivali deploy` (scripts/rebuild.sh) takes `/run/deploy.lock` first (`rebuild-lock` check) |
-| 3 | High | Go rollback: `nix-env --rollback --generation=N` or `nixos-rebuild --rollback` | Fixed (#100): `Rollback` runs rollback.sh, with `ROLLBACK_TARGET` set to the generation's exact system |
-| 4 | High | Operator sudo includes NOPASSWD `nixos-rebuild` (passwordless root) | Kept by operator decision |
-| 5 | Medium, latent (web API disabled on prague) | HMAC omits the body and has no nonce; the rate limiter trusts X-Forwarded-For; REPO_DIR is ignored | Fixed (#101): signature contract v2 (body hash plus a single-use nonce); the rate limiter keys on the TCP peer; `ivali api` serves REPO_DIR, which must contain flake.nix |
+| #   | Severity                                    | Finding                                                                                                                                    | Decision                                                                                                                                                                                                                     |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Critical                                    | `gitlab-runner` was in `nix.settings.trusted-users`, and the runner uses the shell executor, so every CI job had root-equivalent Nix trust | Fixed (#99): trusted = root + operator; `nix-trust` check                                                                                                                                                                    |
+| 2   | High                                        | Go deploy engine: `AcquireLock` never called; builds the working tree but records HEAD; activates with `sudo nixos-rebuild`                | Fixed (#100): `Deploy` only starts the GitOps reconciler (an explicit commit is refused; merge it instead). The manual break-glass `ivali deploy` (scripts/rebuild.sh) takes `/run/deploy.lock` first (`rebuild-lock` check) |
+| 3   | High                                        | Go rollback: `nix-env --rollback --generation=N` or `nixos-rebuild --rollback`                                                             | Fixed (#100): `Rollback` runs rollback.sh, with `ROLLBACK_TARGET` set to the generation's exact system                                                                                                                       |
+| 4   | High                                        | Operator sudo includes NOPASSWD `nixos-rebuild` (passwordless root)                                                                        | Kept by operator decision                                                                                                                                                                                                    |
+| 5   | Medium, latent (web API disabled on prague) | HMAC omits the body and has no nonce; the rate limiter trusts X-Forwarded-For; REPO_DIR is ignored                                         | Fixed (#101): signature contract v2 (body hash plus a single-use nonce); the rate limiter keys on the TCP peer; `ivali api` serves REPO_DIR, which must contain flake.nix                                                    |

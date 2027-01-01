@@ -11,18 +11,18 @@ UNDERSTAND → CLASSIFY → PLAN → CREATE ISSUE → BRANCH → IMPLEMENT → T
 
 ## Commands
 
-| Command | Purpose | Gates |
-|---------|---------|-------|
-| `ivali flow start [type] "desc"` | Create issue + branch | None |
-| `ivali flow validate` | Run all verification gates | 7-8 gates |
-| `ivali flow commit` | Stage + commit with conventional msg | Blocks main |
-| `ivali flow push` | Push branch to GitLab | Clean tree |
-| `ivali flow mr` | Create merge request | All commits pushed |
-| `ivali flow pipeline` | Check CI status | — |
-| `ivali flow pipeline --watch` | Poll CI until terminal | — |
-| `ivali flow merge` | Merge when CI passes | CI must pass |
-| `ivali flow quick "desc"` | Commit → push → MR (fast) | 3 Go gates only |
-| `ivali flow run [type] "desc"` | Full non-interactive pipeline | 4 gates |
+| Command                          | Purpose                              | Gates              |
+| -------------------------------- | ------------------------------------ | ------------------ |
+| `ivali flow start [type] "desc"` | Create issue + branch                | None               |
+| `ivali flow validate`            | Run all verification gates           | 7-8 gates          |
+| `ivali flow commit`              | Stage + commit with conventional msg | Blocks main        |
+| `ivali flow push`                | Push branch to GitLab                | Clean tree         |
+| `ivali flow mr`                  | Create merge request                 | All commits pushed |
+| `ivali flow pipeline`            | Check CI status                      | —                  |
+| `ivali flow pipeline --watch`    | Poll CI until terminal               | —                  |
+| `ivali flow merge`               | Merge when CI passes                 | CI must pass       |
+| `ivali flow quick "desc"`        | Commit → push → MR (fast)            | 3 Go gates only    |
+| `ivali flow run [type] "desc"`   | Full non-interactive pipeline        | 4 gates            |
 
 ## Commit Convention
 
@@ -86,6 +86,7 @@ ivali doctor
 ## Definition of Done
 
 A task is DONE only when ALL apply:
+
 - Issue exists, correctly classified
 - Branch used correctly
 - Implementation complete, tests pass

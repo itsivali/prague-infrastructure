@@ -38,14 +38,14 @@ git init --quiet "$tmp/repo"
 fake_token="glpat-$(printf 'DEAD%.0s' 1 2 3 4 5)"
 git -C "$tmp/repo" remote add origin "https://oauth2:${fake_token}@gitlab.com/willisivali/prague-infrastructure.git"
 
-gitops_ensure_remote "$tmp/repo" "$want" > "$tmp/out.log" 2>&1
+gitops_ensure_remote "$tmp/repo" "$want" >"$tmp/out.log" 2>&1
 check "origin points at GITOPS_REPO" "$want" "$(git -C "$tmp/repo" remote get-url origin)"
 check "no token left in .git/config" no "$(grep -q 'glpat-' "$tmp/repo/.git/config" && echo yes || echo no)"
 check "the token is not logged" no "$(grep -q 'glpat-' "$tmp/out.log" && echo yes || echo no)"
 check "the change is logged" yes "$(grep -qi 'origin' "$tmp/out.log" && echo yes || echo no)"
 
-: > "$tmp/out.log"
-gitops_ensure_remote "$tmp/repo" "$want" > "$tmp/out.log" 2>&1
+: >"$tmp/out.log"
+gitops_ensure_remote "$tmp/repo" "$want" >"$tmp/out.log" 2>&1
 check "already correct: unchanged and quiet" "" "$(cat "$tmp/out.log")"
 
 exit "$fail"

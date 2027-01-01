@@ -33,7 +33,7 @@ check() { # check <desc> <expected> <actual>
 # default (the script's own directory) is what gets exercised.
 cp -r "$scripts" "$tmp/scripts"
 chmod -R u+w "$tmp/scripts"
-cat > "$tmp/scripts/notify.sh" <<EOF
+cat >"$tmp/scripts/notify.sh" <<EOF
 #!/bin/sh
 printf '%s\n---\n' "\$1" >> "$tmp/mail.log"
 EOF
@@ -41,11 +41,11 @@ chmod +x "$tmp/scripts/notify.sh"
 
 mkdir -p "$tmp/bin" "$tmp/worktree"
 touch "$tmp/worktree/flake.nix" "$tmp/config.toml" "$tmp/runner-token"
-printf 'glpat-test\n' > "$tmp/gitlab-token"
-printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/systemctl"
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/git.log"\nexit 128\n' "$tmp" > "$tmp/bin/git"
-printf '#!/bin/sh\necho prague\n' > "$tmp/bin/hostname"
-cat > "$tmp/bin/curl" <<EOF
+printf 'glpat-test\n' >"$tmp/gitlab-token"
+printf '#!/bin/sh\nexit 0\n' >"$tmp/bin/systemctl"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/git.log"\nexit 128\n' "$tmp" >"$tmp/bin/git"
+printf '#!/bin/sh\necho prague\n' >"$tmp/bin/hostname"
+cat >"$tmp/bin/curl" <<EOF
 #!/bin/sh
 case "\$*" in *"--header @-"*) cat >/dev/null ;; esac
 case "\$*" in
@@ -65,7 +65,7 @@ reconcile() { # reconcile <http-code> [env...] -> rc
     LOCK_FILE="$tmp/lock" CONFIG="$tmp/config.toml" TOKEN_FILE="$tmp/runner-token" \
     GITLAB_TOKEN_FILE="$tmp/gitlab-token" GITOPS_WORKTREE="$tmp/worktree" \
     STATE_FILE="$tmp/state.json" NOTIFY_STATE="$tmp/notified" "$@" \
-    bash "$tmp/scripts/gitlab-runner-reconcile.sh" > "$tmp/out.log" 2>&1
+    bash "$tmp/scripts/gitlab-runner-reconcile.sh" >"$tmp/out.log" 2>&1
   rc=$?
   set -e
 }
@@ -116,5 +116,10 @@ check "missing checkout: token in no log" no "$(grep -q 'glpat-test' "$tmp/out.l
 check "never runs scripts from /home" no \
   "$(grep -q '/home/' "$scripts/gitlab-runner-reconcile.sh" && echo yes || echo no)"
 
-[[ "$fail" == 0 ]] || { echo "--- out"; cat "$tmp/out.log"; echo "--- mails"; cat "$tmp/mail.log" 2>/dev/null; }
+[[ "$fail" == 0 ]] || {
+  echo "--- out"
+  cat "$tmp/out.log"
+  echo "--- mails"
+  cat "$tmp/mail.log" 2>/dev/null
+}
 exit "$fail"

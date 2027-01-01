@@ -21,9 +21,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/bin" "$tmp/nofetch"
-printf '#!/bin/sh\ncat > "%s/mail"\n' "$tmp" > "$tmp/bin/sendmail"
-printf '#!/bin/sh\necho prague\n' > "$tmp/bin/hostname"
-cat > "$tmp/bin/fastfetch" <<'EOF'
+printf '#!/bin/sh\ncat > "%s/mail"\n' "$tmp" >"$tmp/bin/sendmail"
+printf '#!/bin/sh\necho prague\n' >"$tmp/bin/hostname"
+cat >"$tmp/bin/fastfetch" <<'EOF'
 #!/bin/sh
 case "$*" in *"--config none"*) ;; *) echo "OS → wrong format (user config)"; exit 0 ;; esac
 [ "${STUB_FETCH_HANG:-0}" = 1 ] && sleep 30
@@ -41,7 +41,7 @@ OUT
 EOF
 cp "$tmp/bin/sendmail" "$tmp/bin/hostname" "$tmp/nofetch/"
 chmod +x "$tmp/bin"/* "$tmp/nofetch"/*
-printf 'itsivali@outlook.com\n' > "$tmp/notify-to"
+printf 'itsivali@outlook.com\n' >"$tmp/notify-to"
 
 send() { # send <bindir> <message> [env...]
   local bin="$1" msg="$2"
@@ -49,7 +49,7 @@ send() { # send <bindir> <message> [env...]
   rm -f "$tmp/mail"
   env PATH="$bin:$PATH" XDG_RUNTIME_DIR="$(mktemp -d -p "$tmp")" NOTIFY_TO_FILE="$tmp/notify-to" \
     NOTIFY_SYSTEM_SENDMAIL="$tmp/none" NOTIFY_FASTFETCH="$bin/fastfetch" "$@" \
-    bash "$notify" "$msg" > "$tmp/out.log" 2>&1 || true
+    bash "$notify" "$msg" >"$tmp/out.log" 2>&1 || true
 }
 
 # part <text|html|layout|to|subject>: a piece of the captured mail.
@@ -115,7 +115,7 @@ check "no fastfetch: kernel from uname" yes "$(has "$(part html)" "$(uname -r)")
 start=$(date +%s)
 send "$tmp/bin" "❌ fastfetch hangs" STUB_FETCH_HANG=1 NOTIFY_FASTFETCH_TIMEOUT=1
 check "hanging fastfetch: mail sent within 10 s" yes \
-  "$([[ -s "$tmp/mail" && $(( $(date +%s) - start )) -lt 10 ]] && echo yes || echo no)"
+  "$([[ -s "$tmp/mail" && $(($(date +%s) - start)) -lt 10 ]] && echo yes || echo no)"
 
 # TZ set but TZDIR unset (an operator shell): glibc cannot load the zone and
 # prints "Africa" with UTC times. notify.sh defaults TZDIR to the system
@@ -124,5 +124,8 @@ zoneinfo="${ZONEINFO:-/etc/zoneinfo}"
 send "$tmp/bin" "INFO time zone" TZ=Africa/Nairobi TZDIR= NOTIFY_ZONEINFO="$zoneinfo"
 check "time zone resolved without TZDIR (EAT)" yes "$(has "$(part html)" " EAT")"
 
-[[ "$fail" == 0 ]] || { echo "--- out"; cat "$tmp/out.log"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- out"
+  cat "$tmp/out.log"
+}
 exit "$fail"

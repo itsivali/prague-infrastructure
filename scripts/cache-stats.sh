@@ -29,11 +29,11 @@ LOCAL_CACHE="/nix/var/nix/go-binary-cache"
 if [[ -d "$LOCAL_CACHE" ]]; then
   echo -e "  ${CYAN}${BOLD}Local File Cache${RESET}"
   echo -e "  ${DIM}├──${RESET} Path: ${LOCAL_CACHE}"
-  
+
   # Count entries
   ENTRY_COUNT=$(find "$LOCAL_CACHE" -name "*.nar" 2>/dev/null | wc -l)
   echo -e "  ${DIM}├──${RESET} Entries: ${ENTRY_COUNT}"
-  
+
   # Calculate size
   CACHE_SIZE=$(du -sh "$LOCAL_CACHE" 2>/dev/null | cut -f1)
   echo -e "  ${DIM}└──${RESET} Size: ${CACHE_SIZE}"

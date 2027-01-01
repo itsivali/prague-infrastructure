@@ -21,6 +21,7 @@ for higher priority. Or remove the duplicate definition.
 **Cause:** A NixOS module file doesn't return a proper attrset.
 
 **Fix:** Ensure the file returns either:
+
 - An attrset with `config` and/or `options` keys, or
 - A function `{ config, lib, ... }: { ... }` returning config
 
@@ -52,6 +53,7 @@ two levels from `hosts/prague/` to reach repo root.
 **Cause:** SOPS secret not configured or not decrypted.
 
 **Fix:**
+
 1. Check `secrets/*.yaml` exists and is encrypted
 2. Verify `.sops.yaml` configuration
 3. Ensure age key is at `/var/lib/sops-nix/key.txt`
@@ -62,6 +64,7 @@ two levels from `hosts/prague/` to reach repo root.
 **Cause:** Age key doesn't match the key used to encrypt secrets.
 
 **Fix:** Re-encrypt secrets with the correct age key:
+
 ```bash
 sops updatekeys secrets/tailscale.yaml
 ```
@@ -73,6 +76,7 @@ sops updatekeys secrets/tailscale.yaml
 **Cause:** Tailscale service not running or auth key expired.
 
 **Fix:**
+
 1. Check status: `sudo tailscale status`
 2. Restart: `sudo systemctl restart tailscaled`
 3. Re-authenticate: `sudo tailscale up`
@@ -91,6 +95,7 @@ NetworkManager handles DNS via systemd-resolved.
 **Cause:** `username` not passed via `extraSpecialArgs`.
 
 **Fix:** Ensure `flake.nix` passes `username` in `extraSpecialArgs`:
+
 ```nix
 extraSpecialArgs = {
   username = hostSpec.userName or defaultUsername;
@@ -111,6 +116,7 @@ Restore from `~/.config/home-manager/` backup.
 **Cause:** Runner not registered or tags don't match.
 
 **Fix:**
+
 1. Check runner status: `sudo systemctl status gitlab-runner`
 2. Verify tags in `hosts/<name>.nix` match GitLab project tags
 3. Check registration: `sudo gitlab-runner list`
@@ -122,6 +128,7 @@ Restore from `~/.config/home-manager/` backup.
 **Cause:** Large store, many generations, or garbage collection needed.
 
 **Fix:**
+
 ```bash
 sudo nix store gc --max 10G    # Limit store to 10GB
 sudo nix-collect-garbage -d   # Remove old generations
@@ -132,6 +139,7 @@ sudo nix-collect-garbage -d   # Remove old generations
 **Cause:** Nix store growing unbounded.
 
 **Fix:**
+
 ```bash
 sudo nix store optimise        # Deduplicate store
 sudo nix store gc             # Garbage collect

@@ -21,13 +21,13 @@ check() {
   local name="$1" status="$2" message="$3"
   CHECKS+=("{\"name\":\"${name}\",\"status\":\"${status}\",\"message\":\"$(echo "$message" | sed 's/"/\\"/g')\"}")
   case "$status" in
-    pass) PASS=$((PASS+1)) ;;
-    warn) WARN=$((WARN+1)) ;;
-    fail) FAIL=$((FAIL+1)) ;;
+    pass) PASS=$((PASS + 1)) ;;
+    warn) WARN=$((WARN + 1)) ;;
+    fail) FAIL=$((FAIL + 1)) ;;
   esac
 }
 
-ok()   { check "$1" "pass" "$2"; }
+ok() { check "$1" "pass" "$2"; }
 warn() { check "$1" "warn" "$2"; }
 fail() { check "$1" "fail" "$2"; }
 
@@ -274,7 +274,10 @@ echo "  Total: ${TOTAL}  Pass: ${PASS}  Warn: ${WARN}  Fail: ${FAIL}"
 echo
 
 if [[ "$JSON_OUTPUT" == "true" ]]; then
-  echo "{\"total\":${TOTAL},\"pass\":${PASS},\"warn\":${WARN},\"fail\":${FAIL},\"checks\":[$(IFS=,; echo "${CHECKS[*]}")]}"
+  echo "{\"total\":${TOTAL},\"pass\":${PASS},\"warn\":${WARN},\"fail\":${FAIL},\"checks\":[$(
+    IFS=,
+    echo "${CHECKS[*]}"
+  )]}"
 fi
 
 if [[ "$FAIL" -gt 0 ]]; then

@@ -23,11 +23,11 @@ gitops_request_activation() {
   mkdir -p "$dir"
   rm -f "$result"
   tmp="$(mktemp "${dir}/.request.XXXXXX")"
-  gitops_activation_request "$toplevel" "$mode" "$commit" > "$tmp"
+  gitops_activation_request "$toplevel" "$mode" "$commit" >"$tmp"
   chmod 0644 "$tmp"
   mv -f "$tmp" "${dir}/request.json"
 
-  while (( waited < timeout )); do
+  while ((waited < timeout)); do
     if [[ -f "$result" ]]; then
       status="$(jq -r --arg c "$commit" --arg m "$mode" \
         'select(.commit == $c and .mode == $m) | .status' "$result" 2>/dev/null || true)"
@@ -38,11 +38,13 @@ gitops_request_activation() {
       fi
     fi
     sleep 2
-    waited=$(( waited + 2 ))
+    waited=$((waited + 2))
   done
 
-  [[ -n "$status" ]] || { log "Activation (${mode}) timed out after ${timeout}s"; return 1; }
+  [[ -n "$status" ]] || {
+    log "Activation (${mode}) timed out after ${timeout}s"
+    return 1
+  }
   log "Activation (${mode}) result: ${status} $(jq -r '.error // empty' "$result" 2>/dev/null)"
   [[ "$status" == "ok" ]]
 }
-

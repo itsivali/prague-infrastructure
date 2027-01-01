@@ -27,7 +27,7 @@ export function SchedulesCard({ act, routines }: { act: Act; routines: Routine[]
   const chosenKey = target || options[0] || "";
   const [kind, name] = chosenKey.split(":") as ["focus" | "routine", string];
   const chosen = name ?? "";
-  const labelOf = (s: Schedule) => (s.focus ? `${modes.find((m) => m.name === s.focus)?.label ?? s.focus} Focus` : s.routine ?? "");
+  const labelOf = (s: Schedule) => (s.focus ? `${modes.find((m) => m.name === s.focus)?.label ?? s.focus} Focus` : (s.routine ?? ""));
 
   function toggleDay(d: number) {
     setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()));

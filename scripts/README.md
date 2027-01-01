@@ -4,20 +4,20 @@ This directory contains shell scripts for infrastructure automation, GitOps reco
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `REPO_DIR` | `/home/ivali/prague-infrastructure` | Path to the NixOS infrastructure repository |
-| `HOST_NAME` | `$(hostname)` | Target host for deployment operations |
-| `DEFAULT_USER` | `ivali` | Default user for desktop command execution |
+| Variable       | Default                             | Description                                 |
+| -------------- | ----------------------------------- | ------------------------------------------- |
+| `REPO_DIR`     | `/home/ivali/prague-infrastructure` | Path to the NixOS infrastructure repository |
+| `HOST_NAME`    | `$(hostname)`                       | Target host for deployment operations       |
+| `DEFAULT_USER` | `ivali`                             | Default user for desktop command execution  |
 
 ## Scripts
 
 ### Install & Bootstrap
 
-| Script | Purpose | Systemd Unit |
-|--------|---------|--------------|
+| Script                   | Purpose                                                                       | Systemd Unit     |
+| ------------------------ | ----------------------------------------------------------------------------- | ---------------- |
 | `install-fresh-nixos.sh` | Bootstrap a fresh NixOS machine: SSH, repo, age key, host spec, build, switch | Manual execution |
-| `generate-ssh-key.sh` | Generate an SSH key pair and print it for GitLab | Manual execution |
+| `generate-ssh-key.sh`    | Generate an SSH key pair and print it for GitLab                              | Manual execution |
 
 `install-fresh-nixos.sh` runs end to end on a freshly installed NixOS system
 and leaves the host running this flake:
@@ -89,7 +89,7 @@ Installing the configuration:
   `--download-jobs N` / `--http-connections N`. The same values are declared
   system-wide in `system/nix.nix`, so they persist after the first switch —
   keep the two in sync.
-- **Trusted-user handling.** These are *restricted* settings: the nix daemon
+- **Trusted-user handling.** These are _restricted_ settings: the nix daemon
   discards client-supplied values from an untrusted user and warns about each
   one on every invocation. Stock NixOS trusts only root, and `system/nix.nix`
   grants the operator trust only from the first switch — the very step we want
@@ -118,31 +118,31 @@ Installing the configuration:
 
 ### GitOps & Deployment
 
-| Script | Purpose | Systemd Unit |
-|--------|---------|--------------|
-| `gitops-reconcile.sh` | Pull latest changes and rebuild NixOS configuration | `ivali-gitops-reconciler.service` |
-| `ci-deploy.sh` | CI/CD deployment script for automated builds | `ivali-ci-deploy.service` |
-| `rollback.sh` | Roll back to the previous NixOS generation | Manual execution |
-| `deployment-health.sh` | Check deployment health and service status | `ivali-deployment-health.service` |
+| Script                 | Purpose                                             | Systemd Unit                      |
+| ---------------------- | --------------------------------------------------- | --------------------------------- |
+| `gitops-reconcile.sh`  | Pull latest changes and rebuild NixOS configuration | `ivali-gitops-reconciler.service` |
+| `ci-deploy.sh`         | CI/CD deployment script for automated builds        | `ivali-ci-deploy.service`         |
+| `rollback.sh`          | Roll back to the previous NixOS generation          | Manual execution                  |
+| `deployment-health.sh` | Check deployment health and service status          | `ivali-deployment-health.service` |
 
 ### Security & Secrets
 
-| Script | Purpose | Systemd Unit |
-|--------|---------|--------------|
-| `sops-setup.sh` | Initialize SOPS with age encryption | Manual execution |
-| `sops-breakglass.sh` | Emergency decryption without SOPS key | Manual execution |
-| `rotate-sops-key.sh` | Rotate the SOPS encryption key | Manual execution |
-| `gitlab-token-rotate.sh` | Rotate the host GitLab token before expiry (`--now`: rotate a valid token immediately) | `gitlab-token-rotate.service` |
+| Script                    | Purpose                                                                                                                                        | Systemd Unit                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `sops-setup.sh`           | Initialize SOPS with age encryption                                                                                                            | Manual execution                   |
+| `sops-breakglass.sh`      | Emergency decryption without SOPS key                                                                                                          | Manual execution                   |
+| `rotate-sops-key.sh`      | Rotate the SOPS encryption key                                                                                                                 | Manual execution                   |
+| `gitlab-token-rotate.sh`  | Rotate the host GitLab token before expiry (`--now`: rotate a valid token immediately)                                                         | `gitlab-token-rotate.service`      |
 | `gitlab-token-replace.sh` | Replace an expired, revoked or compromised host token with one created in the GitLab UI (checked with GitLab, written with sops, never echoed) | Manual, in the operator's terminal |
 
 ### Monitoring & Alerting
 
-| Script | Purpose | Systemd Unit |
-|--------|---------|--------------|
-| `gitlab-runner-health.sh` | Check GitLab Runner health (https, SSH or ssh:// GitOps remote; repository via the GitLab API token) | `gitlab-runner-health.service` |
-| `gitlab-runner-reconcile.sh` | Reconcile GitLab Runner registration | `gitlab-runner-reconcile.service` |
-| `notify.sh` | Send email notifications | Called by other scripts |
-| `bitwarden.sh` | Bitwarden CLI wrapper for secret retrieval | Manual execution |
+| Script                       | Purpose                                                                                              | Systemd Unit                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `gitlab-runner-health.sh`    | Check GitLab Runner health (https, SSH or ssh:// GitOps remote; repository via the GitLab API token) | `gitlab-runner-health.service`    |
+| `gitlab-runner-reconcile.sh` | Reconcile GitLab Runner registration                                                                 | `gitlab-runner-reconcile.service` |
+| `notify.sh`                  | Send email notifications                                                                             | Called by other scripts           |
+| `bitwarden.sh`               | Bitwarden CLI wrapper for secret retrieval                                                           | Manual execution                  |
 
 ## Systemd Integration
 
@@ -151,6 +151,7 @@ Most scripts are designed to run as systemd services or timers. The correspondin
 ## Testing
 
 To test a script manually:
+
 ```bash
 # Dry run gitops reconciliation
 REPO_DIR=/path/to/repo HOST_NAME=prague ./gitops-reconcile.sh --dry-run

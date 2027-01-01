@@ -7,7 +7,7 @@ NixOS ─ greetd + tuigreet ─ UWSM ─ Hyprland 0.56 (Lua config) ─ Quickshe
 ```
 
 GNOME, GDM, GNOME Shell extensions and GNOME Remote Desktop are retired.
-Older boot generations still contain GNOME for recovery (see *Recovery*).
+Older boot generations still contain GNOME for recovery (see _Recovery_).
 
 Validation status: everything below is **evaluated and built**:
 `desktop-session` and `hyprland-config` flake checks, a full system build,
@@ -21,29 +21,29 @@ verified at runtime on Prague**. Use the first-login checklist at the end.
 One owner per responsibility. The `desktop-session` flake check enforces the
 duplicates rows.
 
-| Responsibility | Owner | Where |
-|---|---|---|
-| Compositor | Hyprland (`programs.hyprland`) | `desktop/hyprland` |
-| Session manager | UWSM (`programs.hyprland.withUWSM`) | `desktop/hyprland` |
-| Login | greetd + tuigreet, no autologin, UWSM session only | `desktop/hyprland` |
-| Compositor config | `~/.config/hypr/hyprland.lua` (Nix, read-only) | `home/hyprland` |
-| Shell, bar, launcher, notifications, OSD | Caelestia (Quickshell) | `home/caelestia` |
-| Lock screen | Caelestia (`ext-session-lock`, PAM `passwd`) | fork `modules/lock` |
-| Idle (lock / DPMS timers; its suspend is refused: prague never sleeps, `hardware/keep-awake.nix`, #130) | Caelestia `IdleMonitors` (no hypridle) | fork `modules/IdleMonitors.qml` |
-| Lock before suspend | Caelestia, via logind `PrepareForSleep` | fork |
-| Polkit agent | `hyprpolkitagent` user service | `home/caelestia` |
-| Clipboard | `caelestia clipboard` (cliphist + fuzzel); `cliphist` store service | `home/caelestia` |
-| Screenshots | `caelestia screenshot` / shell area picker (grim, slurp, swappy) | `home/hyprland` binds |
-| Portals | `xdg-desktop-portal-hyprland` (screencast, screenshot) + `-gtk` (file chooser) | `desktop/hyprland` |
-| Secret service | gnome-keyring, unlocked at login via `pam.services.greetd` | `desktop/hyprland` |
-| GPU | amdgpu + Mesa (AMD Stoney APU) | `hosts/prague/graphics.nix` |
-| Audio | PipeWire + WirePlumber (unchanged) | `desktop/common/audio.nix` |
-| Network | NetworkManager (unchanged) | `networking/` |
-| Bluetooth, UPower, power-profiles, libinput, xkb | NixOS services | `desktop/hyprland` |
-| Theme tokens | Mokka (Catppuccin Mocha, Mauve) | `theme/mokka/colors.nix` |
-| GTK / Qt / cursor / icons | Adwaita dark + Mauve accent | `home/theming.nix` |
-| Terminal / files / editor / images / PDF | foot / Nautilus / Text Editor / Eog / Evince | `home/desktop` |
-| Nearby file transfer | LocalSend, started at login hidden in the tray (`localsend` user service, #139); app and ports 53317 on Wi-Fi and tailscale0 | `home/desktop`, `hosts/prague.nix` |
+| Responsibility                                                                                          | Owner                                                                                                                        | Where                              |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Compositor                                                                                              | Hyprland (`programs.hyprland`)                                                                                               | `desktop/hyprland`                 |
+| Session manager                                                                                         | UWSM (`programs.hyprland.withUWSM`)                                                                                          | `desktop/hyprland`                 |
+| Login                                                                                                   | greetd + tuigreet, no autologin, UWSM session only                                                                           | `desktop/hyprland`                 |
+| Compositor config                                                                                       | `~/.config/hypr/hyprland.lua` (Nix, read-only)                                                                               | `home/hyprland`                    |
+| Shell, bar, launcher, notifications, OSD                                                                | Caelestia (Quickshell)                                                                                                       | `home/caelestia`                   |
+| Lock screen                                                                                             | Caelestia (`ext-session-lock`, PAM `passwd`)                                                                                 | fork `modules/lock`                |
+| Idle (lock / DPMS timers; its suspend is refused: prague never sleeps, `hardware/keep-awake.nix`, #130) | Caelestia `IdleMonitors` (no hypridle)                                                                                       | fork `modules/IdleMonitors.qml`    |
+| Lock before suspend                                                                                     | Caelestia, via logind `PrepareForSleep`                                                                                      | fork                               |
+| Polkit agent                                                                                            | `hyprpolkitagent` user service                                                                                               | `home/caelestia`                   |
+| Clipboard                                                                                               | `caelestia clipboard` (cliphist + fuzzel); `cliphist` store service                                                          | `home/caelestia`                   |
+| Screenshots                                                                                             | `caelestia screenshot` / shell area picker (grim, slurp, swappy)                                                             | `home/hyprland` binds              |
+| Portals                                                                                                 | `xdg-desktop-portal-hyprland` (screencast, screenshot) + `-gtk` (file chooser)                                               | `desktop/hyprland`                 |
+| Secret service                                                                                          | gnome-keyring, unlocked at login via `pam.services.greetd`                                                                   | `desktop/hyprland`                 |
+| GPU                                                                                                     | amdgpu + Mesa (AMD Stoney APU)                                                                                               | `hosts/prague/graphics.nix`        |
+| Audio                                                                                                   | PipeWire + WirePlumber (unchanged)                                                                                           | `desktop/common/audio.nix`         |
+| Network                                                                                                 | NetworkManager (unchanged)                                                                                                   | `networking/`                      |
+| Bluetooth, UPower, power-profiles, libinput, xkb                                                        | NixOS services                                                                                                               | `desktop/hyprland`                 |
+| Theme tokens                                                                                            | Mokka (Catppuccin Mocha, Mauve)                                                                                              | `theme/mokka/colors.nix`           |
+| GTK / Qt / cursor / icons                                                                               | Adwaita dark + Mauve accent                                                                                                  | `home/theming.nix`                 |
+| Terminal / files / editor / images / PDF                                                                | foot / Nautilus / Text Editor / Eog / Evince                                                                                 | `home/desktop`                     |
+| Nearby file transfer                                                                                    | LocalSend, started at login hidden in the tray (`localsend` user service, #139); app and ports 53317 on Wi-Fi and tailscale0 | `home/desktop`, `hosts/prague.nix` |
 
 Home Manager's `wayland.windowManager.hyprland` module is not used, because
 its systemd integration would compete with UWSM.
@@ -51,7 +51,7 @@ its systemd integration would compete with UWSM.
 ## 2. Session and login flow
 
 1. `greetd` runs `tuigreet` on tty1. It offers exactly one session,
-   *Hyprland (UWSM)* (`ivali.desktop.hyprland.greeterSessions`). The plain
+   _Hyprland (UWSM)_ (`ivali.desktop.hyprland.greeterSessions`). The plain
    `hyprland.desktop` entry would start Hyprland without UWSM, so no shell or
    polkit agent would start, and it is not offered. The `greeter-sessions`
    check enforces this.
@@ -90,15 +90,15 @@ Logout is through the Caelestia session menu (Super+Escape) or
 
 ## 4. Nix-owned versus runtime-writable files
 
-| File | Owner | Notes |
-|---|---|---|
-| `~/.config/hypr/hyprland.lua` | Nix | regenerated each rebuild |
-| `~/.config/caelestia/cli.json` | Nix | turns off the CLI's GTK/Qt/terminal/app theme writers, so Mokka is not overwritten |
-| `~/.config/caelestia/shell.json` | **shell** | seeded once (foot, Nautilus, Celsius, empty weather location = IP lookup) |
-| `~/.config/caelestia/hypr-user.lua` | **shell** | Settings → Display writes its marker block; loaded last by `hyprland.lua` |
-| `~/.local/state/caelestia/scheme.json` | **shell / CLI** | seeded once with the Mokka scheme |
-| `~/.local/state/caelestia/plugins.json` | **shell** | plugin enable state |
-| `~/.local/share/caelestia/plugins/` | **you** | plugin directory (created at activation) |
+| File                                    | Owner           | Notes                                                                              |
+| --------------------------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| `~/.config/hypr/hyprland.lua`           | Nix             | regenerated each rebuild                                                           |
+| `~/.config/caelestia/cli.json`          | Nix             | turns off the CLI's GTK/Qt/terminal/app theme writers, so Mokka is not overwritten |
+| `~/.config/caelestia/shell.json`        | **shell**       | seeded once (foot, Nautilus, Celsius, empty weather location = IP lookup)          |
+| `~/.config/caelestia/hypr-user.lua`     | **shell**       | Settings → Display writes its marker block; loaded last by `hyprland.lua`          |
+| `~/.local/state/caelestia/scheme.json`  | **shell / CLI** | seeded once with the Mokka scheme                                                  |
+| `~/.local/state/caelestia/plugins.json` | **shell**       | plugin enable state                                                                |
+| `~/.local/share/caelestia/plugins/`     | **you**         | plugin directory (created at activation)                                           |
 
 Seeding (`home.activation.caelestiaState`) creates a file only if it is
 missing, with `install -m 644`, so the file is a regular one you own. It never
@@ -125,12 +125,12 @@ The page uses the `ivali` control plane and never Arch tools. The
 `caelestia-no-arch` check rejects pacman, paru and checkupdates in the pinned
 QML.
 
-| Action | Command | Privilege |
-|---|---|---|
-| Open the page | `ivali updates --json` | read-only, no network |
-| Check for updates | `ivali updates --check --json` | read-only; `git ls-remote` of the GitOps branch |
-| Deploy update | `ivali updates apply` | `sudo -n systemctl start gitops-reconciler.service`, the one NOPASSWD rule; build and activation happen in the reconciler and the root `gitops-activate` service |
-| Show deploy log | `journalctl -fu gitops-reconciler` in foot | none |
+| Action            | Command                                    | Privilege                                                                                                                                                        |
+| ----------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open the page     | `ivali updates --json`                     | read-only, no network                                                                                                                                            |
+| Check for updates | `ivali updates --check --json`             | read-only; `git ls-remote` of the GitOps branch                                                                                                                  |
+| Deploy update     | `ivali updates apply`                      | `sudo -n systemctl start gitops-reconciler.service`, the one NOPASSWD rule; build and activation happen in the reconciler and the root `gitops-activate` service |
+| Show deploy log   | `journalctl -fu gitops-reconciler` in foot | none                                                                                                                                                             |
 
 The JSON schema is versioned: `schema: 1`, with the fields `running`,
 `boot`, `rebootPending`, `deploy`, `remoteCommit`, `updateAvailable` and
@@ -140,22 +140,22 @@ resolve.
 
 ## 6. Keybindings
 
-| Keys | Action |
-|---|---|
-| Super (tap) | Caelestia launcher |
-| Super+B / E / T | Firefox / Nautilus / foot |
-| Super+Q | Close window |
-| Super+M | Toggle maximised (`fullscreen mode = maximized`) |
-| Super+F | Toggle fullscreen |
-| Super+C / Super+Space | Centre / toggle floating |
-| Super+1–4, Super+Shift+1–4 | Go to / move window to workspace |
-| Super+Page Up/Down (+Shift) | Previous/next workspace (move window) |
-| Super+L | Lock (Caelestia) |
-| Super+V | Clipboard history |
-| Super+A / N / , / Escape | Dashboard / sidebar / settings (nexus) / session menu |
+| Keys                           | Action                                                                      |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| Super (tap)                    | Caelestia launcher                                                          |
+| Super+B / E / T                | Firefox / Nautilus / foot                                                   |
+| Super+Q                        | Close window                                                                |
+| Super+M                        | Toggle maximised (`fullscreen mode = maximized`)                            |
+| Super+F                        | Toggle fullscreen                                                           |
+| Super+C / Super+Space          | Centre / toggle floating                                                    |
+| Super+1–4, Super+Shift+1–4     | Go to / move window to workspace                                            |
+| Super+Page Up/Down (+Shift)    | Previous/next workspace (move window)                                       |
+| Super+L                        | Lock (Caelestia)                                                            |
+| Super+V                        | Clipboard history                                                           |
+| Super+A / N / , / Escape       | Dashboard / sidebar / settings (nexus) / session menu                       |
 | Print / Ctrl+Print / Alt+Print | Focused monitor to clipboard / area picker / frozen picker (click a window) |
-| Super+= / Super+- / Super+0 | Volume up / down / mute (also media keys, lock-screen safe) |
-| Brightness and media keys | Caelestia OSD globals |
+| Super+= / Super+- / Super+0    | Volume up / down / mute (also media keys, lock-screen safe)                 |
+| Brightness and media keys      | Caelestia OSD globals                                                       |
 
 These bindings deliberately differ from GNOME:
 
@@ -202,7 +202,7 @@ Restart only the shell with `systemctl --user restart caelestia-shell`.
   `caelestia:display` block, or the whole file, in
   `~/.config/caelestia/hypr-user.lua`, then log in again.
 - **Go back to the previous desktop:** reboot, and choose the previous NixOS
-  generation in the GRUB menu (*NixOS – All configurations*). Generations up
+  generation in the GRUB menu (_NixOS – All configurations_). Generations up
   to and including the last GNOME one keep GNOME and GDM. To make that
   generation the default again:
   `sudo nixos-rebuild switch --rollback`, or
@@ -227,7 +227,7 @@ merge from swapping the login stack under a live session. The
 
 Nothing on this list has been verified yet.
 
-- [ ] tuigreet appears, and *Hyprland (UWSM)* is listed and logs in
+- [ ] tuigreet appears, and _Hyprland (UWSM)_ is listed and logs in
 - [ ] `ivali desktop health` reports compositor, display-manager, caelestia-shell, polkit-agent and locker healthy
 - [ ] `systemctl --user is-active caelestia-shell hyprpolkitagent cliphist` reports all active; one `qs` process
 - [ ] Bar, launcher (tap Super), Settings (Super+,) and About open; `journalctl --user -u caelestia-shell` has no QML import errors
@@ -243,7 +243,6 @@ Nothing on this list has been verified yet.
 - [ ] An XWayland app opens (`xeyes` or Chrome with `--ozone-platform=x11`)
 - [ ] `pkexec true` shows the polkit agent dialog
 - [ ] Logout returns to tuigreet
-
 
 ## Boot menu (GRUB, issue #133)
 

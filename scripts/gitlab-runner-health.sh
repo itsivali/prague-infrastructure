@@ -57,30 +57,30 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/gitlab-api.sh"
 ################################################################################
 
 gitlab_remote_parse() {
-    local remote="$1" host path
+  local remote="$1" host path
 
-    if [[ "$remote" =~ ^https://([^/]+)/(.+)$ ]]; then
-        host="${BASH_REMATCH[1]}"
-        path="${BASH_REMATCH[2]}"
-    elif [[ "$remote" =~ ^ssh://([^@/]+@)?([^:/]+)(:[0-9]+)?/(.+)$ ]]; then
-        host="${BASH_REMATCH[2]}"
-        path="${BASH_REMATCH[4]}"
-    elif [[ "$remote" =~ ^[^@/]+@([^:/]+):(.+)$ ]]; then
-        host="${BASH_REMATCH[1]}"
-        path="${BASH_REMATCH[2]}"
-    else
-        return 1
-    fi
+  if [[ "$remote" =~ ^https://([^/]+)/(.+)$ ]]; then
+    host="${BASH_REMATCH[1]}"
+    path="${BASH_REMATCH[2]}"
+  elif [[ "$remote" =~ ^ssh://([^@/]+@)?([^:/]+)(:[0-9]+)?/(.+)$ ]]; then
+    host="${BASH_REMATCH[2]}"
+    path="${BASH_REMATCH[4]}"
+  elif [[ "$remote" =~ ^[^@/]+@([^:/]+):(.+)$ ]]; then
+    host="${BASH_REMATCH[1]}"
+    path="${BASH_REMATCH[2]}"
+  else
+    return 1
+  fi
 
-    path="${path%.git}"
-    path="${path%/}"
-    [[ -n "$host" && -n "$path" ]] || return 1
-    printf '%s %s\n' "$host" "$path"
+  path="${path%.git}"
+  path="${path%/}"
+  [[ -n "$host" && -n "$path" ]] || return 1
+  printf '%s %s\n' "$host" "$path"
 }
 
 # Sourced by tests/gitlab-runner-health.sh: define the helpers, run nothing.
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
-    return 0
+  return 0
 fi
 
 ################################################################################
@@ -123,7 +123,7 @@ readonly CURL_TIMEOUT=10
 
 mkdir -p "$HOME"
 if ! git config --file "$HOME/.gitconfig" --get-all safe.directory 2>/dev/null | grep -Fxq "$WORKTREE"; then
-    git config --file "$HOME/.gitconfig" --add safe.directory "$WORKTREE"
+  git config --file "$HOME/.gitconfig" --add safe.directory "$WORKTREE"
 fi
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
 
@@ -142,49 +142,49 @@ FAIL=0
 
 timestamp() {
 
-    date --iso-8601=seconds
+  date --iso-8601=seconds
 
 }
 
 log() {
 
-    printf '[%s] %s\n' "$(timestamp)" "$*"
+  printf '[%s] %s\n' "$(timestamp)" "$*"
 
 }
 
 section() {
 
-    log ""
-    log "================================================================"
-    log "$1"
-    log "================================================================"
+  log ""
+  log "================================================================"
+  log "$1"
+  log "================================================================"
 
 }
 
 ok() {
 
-    TOTAL=$((TOTAL+1))
-    PASS=$((PASS+1))
+  TOTAL=$((TOTAL + 1))
+  PASS=$((PASS + 1))
 
-    log "✓ $1"
+  log "✓ $1"
 
 }
 
 warn() {
 
-    TOTAL=$((TOTAL+1))
-    WARN=$((WARN+1))
+  TOTAL=$((TOTAL + 1))
+  WARN=$((WARN + 1))
 
-    log "⚠ $1"
+  log "⚠ $1"
 
 }
 
 fail() {
 
-    TOTAL=$((TOTAL+1))
-    FAIL=$((FAIL+1))
+  TOTAL=$((TOTAL + 1))
+  FAIL=$((FAIL + 1))
 
-    log "✗ $1"
+  log "✗ $1"
 
 }
 
@@ -194,7 +194,7 @@ fail() {
 
 check_command() {
 
-    command -v "$1" >/dev/null 2>&1
+  command -v "$1" >/dev/null 2>&1
 
 }
 
@@ -205,9 +205,9 @@ check_command() {
 GITLAB_HOST=""
 GITLAB_PROJECT_PATH=""
 if read -r GITLAB_HOST GITLAB_PROJECT_PATH < <(gitlab_remote_parse "$GITOPS_REPO"); then
-    SERVER="https://${GITLAB_HOST}"
+  SERVER="https://${GITLAB_HOST}"
 else
-    SERVER=""
+  SERVER=""
 fi
 
 ################################################################################
@@ -228,19 +228,17 @@ log "Worktree      : ${WORKTREE}"
 section "Required Commands"
 
 for cmd in \
-    git \
-    gitlab-runner \
-    curl \
-    nix \
-    systemctl
-do
+  git \
+  gitlab-runner \
+  curl \
+  nix \
+  systemctl; do
 
-    if check_command "$cmd"
-    then
-        ok "$cmd installed"
-    else
-        fail "$cmd missing"
-    fi
+  if check_command "$cmd"; then
+    ok "$cmd installed"
+  else
+    fail "$cmd missing"
+  fi
 
 done
 
@@ -250,18 +248,16 @@ done
 
 section "GitLab Runner"
 
-if systemctl is-enabled --quiet gitlab-runner.service
-then
-    ok "Runner enabled"
+if systemctl is-enabled --quiet gitlab-runner.service; then
+  ok "Runner enabled"
 else
-    warn "Runner not enabled"
+  warn "Runner not enabled"
 fi
 
-if systemctl is-active --quiet gitlab-runner.service
-then
-    ok "Runner active"
+if systemctl is-active --quiet gitlab-runner.service; then
+  ok "Runner active"
 else
-    fail "Runner inactive"
+  fail "Runner inactive"
 fi
 
 ################################################################################
@@ -270,11 +266,10 @@ fi
 
 CONFIG="$RUNNER_CONFIG"
 
-if [[ -f "$CONFIG" ]]
-then
-    ok "config.toml present"
+if [[ -f "$CONFIG" ]]; then
+  ok "config.toml present"
 else
-    fail "config.toml missing"
+  fail "config.toml missing"
 fi
 
 ################################################################################
@@ -282,14 +277,13 @@ fi
 ################################################################################
 
 VERIFY_OUTPUT="$(
-    gitlab-runner verify --config "$CONFIG" 2>&1 || true
+  gitlab-runner verify --config "$CONFIG" 2>&1 || true
 )"
 
-if echo "$VERIFY_OUTPUT" | grep -qiE "is (alive|valid)"
-then
-    ok "Runner verified"
+if echo "$VERIFY_OUTPUT" | grep -qiE "is (alive|valid)"; then
+  ok "Runner verified"
 else
-    warn "Runner verification returned warnings"
+  warn "Runner verification returned warnings"
 fi
 
 ################################################################################
@@ -299,16 +293,15 @@ fi
 section "GitLab Connectivity"
 
 if curl \
-    --silent \
-    --fail \
-    --location \
-    --connect-timeout 5 \
-    --max-time "$CURL_TIMEOUT" \
-    "$SERVER" >/dev/null
-then
-    ok "GitLab reachable"
+  --silent \
+  --fail \
+  --location \
+  --connect-timeout 5 \
+  --max-time "$CURL_TIMEOUT" \
+  "$SERVER" >/dev/null; then
+  ok "GitLab reachable"
 else
-    fail "Cannot reach GitLab"
+  fail "Cannot reach GitLab"
 fi
 
 ################################################################################
@@ -317,45 +310,42 @@ fi
 
 section "GitOps Repository"
 
-if [[ -n "${GITLAB_TOKEN:-}" ]] && [[ -n "$GITLAB_HOST" ]]
-then
+if [[ -n "${GITLAB_TOKEN:-}" ]] && [[ -n "$GITLAB_HOST" ]]; then
 
-    # Private repository: verify reachability through the GitLab API, which
-    # accepts the same PRIVATE-TOKEN the CI pipeline uses. This also covers
-    # the SSH remote: this service runs as root without the deploy key, so
-    # `git ls-remote` over SSH cannot succeed here.
-    GITLAB_PROJECT="${GITLAB_PROJECT_PATH//\//%2F}"
+  # Private repository: verify reachability through the GitLab API, which
+  # accepts the same PRIVATE-TOKEN the CI pipeline uses. This also covers
+  # the SSH remote: this service runs as root without the deploy key, so
+  # `git ls-remote` over SSH cannot succeed here.
+  GITLAB_PROJECT="${GITLAB_PROJECT_PATH//\//%2F}"
 
-    # Name the cause from the HTTP status: an expired token (401) used to
-    # read "Cannot access repository" (issue #115).
-    api_code="$(GITLAB_API_TIMEOUT="$CURL_TIMEOUT" gitlab_api_code \
-        "https://${GITLAB_HOST}/api/v4/projects/${GITLAB_PROJECT}/repository/branches/${GITOPS_BRANCH}" \
-        "$GITLAB_TOKEN")"
-    api_reason="$(gitlab_api_reason "$api_code")"
+  # Name the cause from the HTTP status: an expired token (401) used to
+  # read "Cannot access repository" (issue #115).
+  api_code="$(GITLAB_API_TIMEOUT="$CURL_TIMEOUT" gitlab_api_code \
+    "https://${GITLAB_HOST}/api/v4/projects/${GITLAB_PROJECT}/repository/branches/${GITOPS_BRANCH}" \
+    "$GITLAB_TOKEN")"
+  api_reason="$(gitlab_api_reason "$api_code")"
 
-    if [[ -z "$api_reason" ]]
-    then
+  if [[ -z "$api_reason" ]]; then
 
-        ok "Repository reachable (via API)"
+    ok "Repository reachable (via API)"
 
-    else
+  else
 
-        fail "$api_reason"
+    fail "$api_reason"
 
-    fi
+  fi
 
 elif git ls-remote \
-    --heads \
-    "$GITOPS_REPO" \
-    "$GITOPS_BRANCH" \
-    >/dev/null 2>&1
-then
+  --heads \
+  "$GITOPS_REPO" \
+  "$GITOPS_BRANCH" \
+  >/dev/null 2>&1; then
 
-    ok "Repository reachable"
+  ok "Repository reachable"
 
 else
 
-    fail "Cannot access repository"
+  fail "Cannot access repository"
 
 fi
 
@@ -363,43 +353,39 @@ fi
 ## Local Worktree
 ################################################################################
 
-if [[ -d "$WORKTREE" ]]
-then
+if [[ -d "$WORKTREE" ]]; then
 
-    ok "Worktree exists"
+  ok "Worktree exists"
 
-    if [[ -f "$WORKTREE/flake.nix" ]]
-    then
-        ok "flake.nix found"
-    else
-        fail "flake.nix missing"
-    fi
+  if [[ -f "$WORKTREE/flake.nix" ]]; then
+    ok "flake.nix found"
+  else
+    fail "flake.nix missing"
+  fi
 
-    if [[ -f "$WORKTREE/flake.lock" ]]
-    then
-        ok "flake.lock found"
-    else
-        warn "flake.lock missing"
-    fi
+  if [[ -f "$WORKTREE/flake.lock" ]]; then
+    ok "flake.lock found"
+  else
+    warn "flake.lock missing"
+  fi
 
-    if (
-        cd "$WORKTREE"
+  if (
+    cd "$WORKTREE"
 
-        nix flake metadata >/dev/null
-    )
-    then
+    nix flake metadata >/dev/null
+  ); then
 
-        ok "flake metadata OK"
+    ok "flake metadata OK"
 
-    else
+  else
 
-        fail "flake evaluation failed"
+    fail "flake evaluation failed"
 
-    fi
+  fi
 
 else
 
-    warn "Local GitOps checkout missing"
+  warn "Local GitOps checkout missing"
 
 fi
 
@@ -407,19 +393,17 @@ fi
 ## Git Repository Integrity
 ################################################################################
 
-if [[ -d "$WORKTREE/.git" ]]
-then
+if [[ -d "$WORKTREE/.git" ]]; then
 
-    if (
-        cd "$WORKTREE"
+  if (
+    cd "$WORKTREE"
 
-        git rev-parse HEAD >/dev/null
-    )
-    then
-        ok "Git repository valid"
-    else
-        fail "Git repository corrupted"
-    fi
+    git rev-parse HEAD >/dev/null
+  ); then
+    ok "Git repository valid"
+  else
+    fail "Git repository corrupted"
+  fi
 
 fi
 
@@ -428,22 +412,21 @@ fi
 ################################################################################
 
 RUNNERS="$(
-    gitlab-runner --log-format json list --config "$CONFIG" 2>&1 || true
+  gitlab-runner --log-format json list --config "$CONFIG" 2>&1 || true
 )"
 
 COUNT="$(
-    printf '%s\n' "$RUNNERS" |
-        grep -c '.*"Executor".*"URL".*' || true
+  printf '%s\n' "$RUNNERS" |
+    grep -c '.*"Executor".*"URL".*' || true
 )"
 
-if (( COUNT > 0 ))
-then
+if ((COUNT > 0)); then
 
-    ok "${COUNT} configured runner(s)"
+  ok "${COUNT} configured runner(s)"
 
 else
 
-    warn "No configured runners"
+  warn "No configured runners"
 
 fi
 
@@ -452,36 +435,36 @@ fi
 ################################################################################
 
 STATE="$(
-    systemctl is-system-running || true
+  systemctl is-system-running || true
 )"
 
 case "$STATE" in
 
-    running)
+  running)
 
-        ok "System running"
+    ok "System running"
 
-        ;;
+    ;;
 
-    degraded)
+  degraded)
 
-        warn "System degraded"
+    warn "System degraded"
 
-        ;;
+    ;;
 
-    initializing | starting)
+  initializing | starting)
 
-        # Still booting (or catching up after resume). Not a runner fault,
-        # and restarting the runner (reconcile) would not help.
-        warn "System state: $STATE"
+    # Still booting (or catching up after resume). Not a runner fault,
+    # and restarting the runner (reconcile) would not help.
+    warn "System state: $STATE"
 
-        ;;
+    ;;
 
-    *)
+  *)
 
-        fail "System state: $STATE"
+    fail "System state: $STATE"
 
-        ;;
+    ;;
 
 esac
 
@@ -509,7 +492,7 @@ log "Failures           : ${FAIL}"
 STATE_FILE="${RUNNER_HEALTH_STATE_FILE:-/var/lib/gitlab-runner-health/health-state.json}"
 mkdir -p "$(dirname "$STATE_FILE")"
 
-cat > "$STATE_FILE" <<EOF
+cat >"$STATE_FILE" <<EOF
 {
   "timestamp": "$(date -Iseconds)",
   "host": "${HOST_NAME}",
@@ -528,13 +511,12 @@ EOF
 ## Exit
 ################################################################################
 
-if (( FAIL == 0 ))
-then
+if ((FAIL == 0)); then
 
-    log ""
-    log "Fleet GitLab Runner HEALTHY"
+  log ""
+  log "Fleet GitLab Runner HEALTHY"
 
-    exit 0
+  exit 0
 
 fi
 

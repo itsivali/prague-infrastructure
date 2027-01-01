@@ -75,12 +75,12 @@ A syntactically valid configuration is not sufficient.
 
 It must also:
 
-* evaluate;
-* build;
-* activate;
-* behave correctly;
-* recover correctly;
-* remain observable.
+- evaluate;
+- build;
+- activate;
+- behave correctly;
+- recover correctly;
+- remain observable.
 
 ### 2.4 Evidence beats assumption
 
@@ -100,11 +100,11 @@ Documentation alone does not prove operational correctness.
 
 Every stabilization change must preserve:
 
-* NixOS generation rollback;
-* Git history;
-* service recovery;
-* secret recovery;
-* operational diagnostics.
+- NixOS generation rollback;
+- Git history;
+- service recovery;
+- secret recovery;
+- operational diagnostics.
 
 ---
 
@@ -123,8 +123,8 @@ P5  Elixir/OTP Refactor    NOT STARTED / BLOCKED
 
 ### Interpretation
 
-| Milestone | Status     | Meaning                                                      |
-| --------- | ---------- | ------------------------------------------------------------ |
+| Milestone | Status      | Meaning                                                      |
+| --------- | ----------- | ------------------------------------------------------------ |
 | P0        | ✅ Complete | Fundamental configuration/runtime defects resolved           |
 | P1        | ✅ Complete | Operational diagnostics and reliability controls established |
 | P2        | ✅ Complete | Rollback loop protection implemented and tested              |
@@ -144,43 +144,43 @@ The stabilization baseline is considered operationally established when the foll
 
 ## Foundation
 
-* [x] Nix configuration evaluates.
-* [x] Flake validates.
-* [x] Host configuration evaluates.
-* [x] Formatting is clean.
-* [x] Critical configuration defects are resolved.
+- [x] Nix configuration evaluates.
+- [x] Flake validates.
+- [x] Host configuration evaluates.
+- [x] Formatting is clean.
+- [x] Critical configuration defects are resolved.
 
 ## Runtime
 
-* [x] Go application builds.
-* [x] Go tests pass.
-* [x] Race-enabled tests pass.
-* [x] Runtime diagnostics execute.
-* [x] Systemd/service health can be inspected.
-* [x] Rollback logic is guarded against loops.
+- [x] Go application builds.
+- [x] Go tests pass.
+- [x] Race-enabled tests pass.
+- [x] Runtime diagnostics execute.
+- [x] Systemd/service health can be inspected.
+- [x] Rollback logic is guarded against loops.
 
 ## Security
 
-* [x] Nix security configuration is functional.
-* [x] SOPS runtime secret wiring works.
-* [x] Security scanner false-positive behavior is covered by tests.
-* [x] `gosec` executes successfully.
-* [ ] Break-glass SOPS recovery mechanism finalized and tested.
+- [x] Nix security configuration is functional.
+- [x] SOPS runtime secret wiring works.
+- [x] Security scanner false-positive behavior is covered by tests.
+- [x] `gosec` executes successfully.
+- [ ] Break-glass SOPS recovery mechanism finalized and tested.
 
 ## Deployment
 
-* [x] NixOS deployment evaluates.
-* [x] Deployment gate performs required validation.
-* [x] Health validation exists.
-* [x] Rollback validation exists.
-* [x] GitOps reconciliation remains operational.
-* [x] CI gate parity is established.
+- [x] NixOS deployment evaluates.
+- [x] Deployment gate performs required validation.
+- [x] Health validation exists.
+- [x] Rollback validation exists.
+- [x] GitOps reconciliation remains operational.
+- [x] CI gate parity is established.
 
 ## Desktop
 
-* [ ] Real-hardware microphone verification complete.
-* [ ] Google Meet/Firefox media verification complete.
-* [ ] GNOME → KDE migration separately validated before desktop cutover.
+- [ ] Real-hardware microphone verification complete.
+- [ ] Google Meet/Firefox media verification complete.
+- [ ] GNOME → KDE migration separately validated before desktop cutover.
 
 The desktop items are intentionally **not treated as proof of infrastructure instability**. They are operator-level acceptance items for the workstation platform and must be completed before declaring the desktop migration baseline complete.
 
@@ -207,10 +207,10 @@ This produced an invalid Nix trusted-key entry and caused uncached Nix operation
 
 The defect affected operations including:
 
-* `nix run`;
-* CI jobs;
-* uncached dependency retrieval;
-* other Nix operations requiring a valid configuration.
+- `nix run`;
+- CI jobs;
+- uncached dependency retrieval;
+- other Nix operations requiring a valid configuration.
 
 ### Contributing failure
 
@@ -299,12 +299,12 @@ Operational diagnostics were expanded through runtime checks and associated test
 
 The checks cover areas including:
 
-* SOPS age-key availability;
-* `/run/secrets`;
-* restic availability;
-* NixOS generation health;
-* disk capacity;
-* service state.
+- SOPS age-key availability;
+- `/run/secrets`;
+- restic availability;
+- NixOS generation health;
+- disk capacity;
+- service state.
 
 The doctor/scanner command paths were updated to distinguish between:
 
@@ -336,10 +336,10 @@ Rollback automation was hardened against repeated rollback loops.
 
 The implementation introduced guards including:
 
-* commit-count delta limits;
-* consecutive rollback protection;
-* last-rollback timestamp protection;
-* scenario-specific unit tests.
+- commit-count delta limits;
+- consecutive rollback protection;
+- last-rollback timestamp protection;
+- scenario-specific unit tests.
 
 ### Objective
 
@@ -363,10 +363,10 @@ Infinite rollback loop
 
 Rollback automation must be:
 
-* bounded;
-* observable;
-* hysteresis-aware;
-* evidence-driven.
+- bounded;
+- observable;
+- hysteresis-aware;
+- evidence-driven.
 
 A transient failure must not automatically cause repeated generation changes.
 
@@ -420,13 +420,13 @@ The deployment pipeline was brought into parity with the required GitOps deploym
 
 `ci-deploy.sh` now performs the required validation sequence, including the applicable:
 
-* flake checks;
-* Nix evaluation;
-* hardware validation;
-* Go integrity/hash verification;
-* build validation;
-* health gate;
-* rollback validation.
+- flake checks;
+- Nix evaluation;
+- hardware validation;
+- Go integrity/hash verification;
+- build validation;
+- health gate;
+- rollback validation.
 
 The CI deployment timeout was increased to:
 
@@ -444,8 +444,8 @@ This closes the previously documented P4 gap.
 
 The following validation was performed on the baseline `prague` hardware.
 
-| Gate                                    | Result     | Evidence                                     |
-| --------------------------------------- | ---------- | -------------------------------------------- |
+| Gate                                    | Result      | Evidence                                     |
+| --------------------------------------- | ----------- | -------------------------------------------- |
 | `ivali doctor`                          | ✅ `51/52`  | CPU check advisory; exit code `0`            |
 | `ivali verify`                          | ✅ Pass     | Required verification checks passed          |
 | Nix formatting                          | ✅ Pass     | `0/219` files require formatting             |
@@ -510,24 +510,24 @@ The resulting live configuration was then verified.
 
 # 15. Files Changed
 
-| File                                       | Stabilization purpose                                       |
-| ------------------------------------------ | ----------------------------------------------------------- |
-| `cache/default.nix`                        | Fail-safe cache configuration; removed broken server wiring |
-| `system/nix.nix`                           | Removed inappropriate 60-second build timeout               |
-| `internal/commands/runtime_checks.go`      | Runtime diagnostics                                         |
-| `internal/commands/runtime_checks_test.go` | Runtime diagnostic tests                                    |
-| `internal/commands/doctor.go`              | Diagnostic severity behavior                                |
-| `internal/commands/doctor_test.go`         | Doctor regression coverage                                  |
-| `internal/security/scanner.go`             | Scanner behavior                                            |
-| `internal/security/scanner_test.go`        | Scanner regression coverage                                 |
-| `internal/commands/flow.go`                | Fresh-branch flow behavior                                  |
-| `internal/commands/flow_test.go`           | Flow regression coverage                                    |
-| `scripts/rollback.sh`                      | Rollback hysteresis                                         |
-| `scripts/audio-diagnostic.sh`              | Audio/microphone diagnostics                                |
-| `secrets/web-ui.yaml`                      | Encrypted web UI secret                                     |
-| `hosts/prague/profile.nix` (then `lib/host-templates/laptop.nix`) | Dormant cache configuration |
-| `scripts/cache-stats.sh`                   | Removed obsolete server assumptions                         |
-| `DOCS.md`                                  | Updated cache documentation                                 |
+| File                                                              | Stabilization purpose                                       |
+| ----------------------------------------------------------------- | ----------------------------------------------------------- |
+| `cache/default.nix`                                               | Fail-safe cache configuration; removed broken server wiring |
+| `system/nix.nix`                                                  | Removed inappropriate 60-second build timeout               |
+| `internal/commands/runtime_checks.go`                             | Runtime diagnostics                                         |
+| `internal/commands/runtime_checks_test.go`                        | Runtime diagnostic tests                                    |
+| `internal/commands/doctor.go`                                     | Diagnostic severity behavior                                |
+| `internal/commands/doctor_test.go`                                | Doctor regression coverage                                  |
+| `internal/security/scanner.go`                                    | Scanner behavior                                            |
+| `internal/security/scanner_test.go`                               | Scanner regression coverage                                 |
+| `internal/commands/flow.go`                                       | Fresh-branch flow behavior                                  |
+| `internal/commands/flow_test.go`                                  | Flow regression coverage                                    |
+| `scripts/rollback.sh`                                             | Rollback hysteresis                                         |
+| `scripts/audio-diagnostic.sh`                                     | Audio/microphone diagnostics                                |
+| `secrets/web-ui.yaml`                                             | Encrypted web UI secret                                     |
+| `hosts/prague/profile.nix` (then `lib/host-templates/laptop.nix`) | Dormant cache configuration                                 |
+| `scripts/cache-stats.sh`                                          | Removed obsolete server assumptions                         |
+| `DOCS.md`                                                         | Updated cache documentation                                 |
 
 ---
 
@@ -541,11 +541,11 @@ These items require physical/operator action and cannot be completely validated 
 
 The operator must decide:
 
-* where the break-glass recovery material is stored;
-* which hardware is trusted;
-* how recovery access is controlled;
-* how recovery is tested;
-* how rotation/revocation will work.
+- where the break-glass recovery material is stored;
+- which hardware is trusted;
+- how recovery access is controlled;
+- how recovery is tested;
+- how rotation/revocation will work.
 
 This remains a migration-readiness requirement.
 
@@ -559,15 +559,15 @@ The repository contains diagnostic tooling, but successful media operation requi
 
 Required checks include:
 
-* Firefox microphone access;
-* speaker output;
-* PipeWire;
-* WirePlumber;
-* browser permissions;
-* Google Meet microphone;
-* Google Meet speaker;
-* camera;
-* screen sharing.
+- Firefox microphone access;
+- speaker output;
+- PipeWire;
+- WirePlumber;
+- browser permissions;
+- Google Meet microphone;
+- Google Meet speaker;
+- camera;
+- screen sharing.
 
 This is particularly important because the next desktop migration is:
 
@@ -591,16 +591,16 @@ The KDE migration must preserve the stabilization invariants.
 
 Verify:
 
-* [ ] Existing GNOME desktop baseline is understood.
-* [ ] GNOME dependencies are inventoried.
-* [ ] Audio works or known failures are documented.
-* [ ] Wi-Fi works.
-* [ ] Bluetooth works.
-* [ ] Display configuration works.
-* [ ] Suspend/resume behavior is understood.
-* [ ] Firefox works.
-* [ ] Remote access works.
-* [ ] Tailscale connectivity works.
+- [ ] Existing GNOME desktop baseline is understood.
+- [ ] GNOME dependencies are inventoried.
+- [ ] Audio works or known failures are documented.
+- [ ] Wi-Fi works.
+- [ ] Bluetooth works.
+- [ ] Display configuration works.
+- [ ] Suspend/resume behavior is understood.
+- [ ] Firefox works.
+- [ ] Remote access works.
+- [ ] Tailscale connectivity works.
 
 ### After KDE cutover
 
@@ -682,28 +682,28 @@ One authoritative owner
 
 Every runtime service should have an identifiable:
 
-* owner;
-* purpose;
-* configuration;
-* state;
-* dependency set;
-* privilege model;
-* network exposure;
-* health model;
-* recovery model;
-* logging model.
+- owner;
+- purpose;
+- configuration;
+- state;
+- dependency set;
+- privilege model;
+- network exposure;
+- health model;
+- recovery model;
+- logging model.
 
 ### Architecture enforcement
 
 The stabilization baseline must remain protected by automated checks covering:
 
-* forbidden imports;
-* circular dependencies;
-* filesystem boundaries;
-* duplicate ownership;
-* declared dependencies;
-* internal API boundaries;
-* service state ownership.
+- forbidden imports;
+- circular dependencies;
+- filesystem boundaries;
+- duplicate ownership;
+- declared dependencies;
+- internal API boundaries;
+- service state ownership.
 
 ---
 
@@ -796,10 +796,10 @@ Known-good baseline
 
 Stabilization does **not** mean:
 
-* every warning disappears;
-* every optimization is complete;
-* every desktop feature is perfect;
-* every future architecture decision is finalized.
+- every warning disappears;
+- every optimization is complete;
+- every desktop feature is perfect;
+- every future architecture decision is finalized.
 
 It means the system has enough correctness and operational control that future changes can be made safely.
 
@@ -809,17 +809,17 @@ It means the system has enough correctness and operational control that future c
 
 | Item                           | Owner        | Status        | Classification       |
 | ------------------------------ | ------------ | ------------- | -------------------- |
-| SOPS break-glass recovery      | Operator     | ⏳ Pending     | Migration blocker    |
-| Firefox/Google Meet audio      | Operator     | ⏳ Pending     | Desktop acceptance   |
-| CI deploy-gate alignment       | Engineering  | ✅ Complete    | P4 closed            |
-| `gosec` enforcement            | Engineering  | ✅ Complete    | Stabilization        |
-| `flow merge` pipeline handling | Engineering  | ✅ Complete    | Stabilization        |
-| CI parity                      | Engineering  | ✅ Complete    | Stabilization        |
+| SOPS break-glass recovery      | Operator     | ⏳ Pending    | Migration blocker    |
+| Firefox/Google Meet audio      | Operator     | ⏳ Pending    | Desktop acceptance   |
+| CI deploy-gate alignment       | Engineering  | ✅ Complete   | P4 closed            |
+| `gosec` enforcement            | Engineering  | ✅ Complete   | Stabilization        |
+| `flow merge` pipeline handling | Engineering  | ✅ Complete   | Stabilization        |
+| CI parity                      | Engineering  | ✅ Complete   | Stabilization        |
 | Stabilization matrix           | Engineering  | 🟡 Maintained | Evidence/gates       |
 | Migration readiness            | Architecture | 🟡 Active     | GNOME → KDE + Elixir |
-| GNOME inventory                | Desktop      | ⏳ Pending     | KDE migration        |
-| KDE acceptance                 | Desktop      | ⏳ Pending     | KDE migration        |
-| Elixir architecture briefing   | Architecture | ⏳ Pending     | Elixir blocker       |
+| GNOME inventory                | Desktop      | ⏳ Pending    | KDE migration        |
+| KDE acceptance                 | Desktop      | ⏳ Pending    | KDE migration        |
+| Elixir architecture briefing   | Architecture | ⏳ Pending    | Elixir blocker       |
 
 ---
 
@@ -947,4 +947,3 @@ The governing rule is:
 
 **Baseline evidence date:** 5 September 2026
 **Primary validation host:** `prague`
-

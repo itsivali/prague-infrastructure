@@ -6,7 +6,7 @@
 
 <!-- What was modified? -->
 
-- 
+-
 
 ## Testing
 

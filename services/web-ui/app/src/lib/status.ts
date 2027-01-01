@@ -4,11 +4,7 @@ export type Tone = "ok" | "warn" | "bad" | "active" | "unknown";
 
 // summarize is the one-line verdict at the top of the overview: health
 // first, then drift, then stopped services.
-export function summarize(
-  health: Health | undefined,
-  drift: Drift | undefined,
-  services: Service[] | undefined,
-): { tone: Tone; headline: string } {
+export function summarize(health: Health | undefined, drift: Drift | undefined, services: Service[] | undefined): { tone: Tone; headline: string } {
   if (!health && !drift && !services) return { tone: "unknown", headline: "Reading prague…" };
   if (health && !health.healthy) {
     const failed = Object.values(health.components ?? {})

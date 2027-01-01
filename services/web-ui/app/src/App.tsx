@@ -213,7 +213,11 @@ export default function App() {
           </div>
           <div className="flex items-center gap-3">
             {unlockedUntil > 0 && (
-              <button onClick={forget} aria-label="Lock quick controls" className="flex items-center gap-1.5 rounded-full border border-gold/40 px-2.5 py-1 text-[0.68rem] text-gold-soft">
+              <button
+                onClick={forget}
+                aria-label="Lock quick controls"
+                className="flex items-center gap-1.5 rounded-full border border-gold/40 px-2.5 py-1 text-[0.68rem] text-gold-soft"
+              >
                 <LockOpen className="size-3" /> {countdown(unlockedUntil)}
               </button>
             )}
@@ -235,8 +239,16 @@ export default function App() {
           </p>
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
-            <Stat label="Generation" value={drift.data?.generation_active ?? <Skeleton className="h-8 w-12" />} hint={drift.data?.generation_drift ? `expected ${drift.data.generation_expected}` : "in sync"} />
-            <Stat label="Commit" value={<span className="font-mono text-xl">{shortSha(drift.data?.git_deployed_commit)}</span>} hint={drift.data?.git_drift ? `main is ${shortSha(drift.data.git_desired_commit)}` : "matches main"} />
+            <Stat
+              label="Generation"
+              value={drift.data?.generation_active ?? <Skeleton className="h-8 w-12" />}
+              hint={drift.data?.generation_drift ? `expected ${drift.data.generation_expected}` : "in sync"}
+            />
+            <Stat
+              label="Commit"
+              value={<span className="font-mono text-xl">{shortSha(drift.data?.git_deployed_commit)}</span>}
+              hint={drift.data?.git_drift ? `main is ${shortSha(drift.data.git_desired_commit)}` : "matches main"}
+            />
             <Stat label="Uptime" value={health.data?.uptime ? shortUptime(health.data.uptime) : "—"} hint="since boot" />
             <Stat label="Checks" value={countChecks(health.data)} hint="components healthy" />
           </div>
@@ -250,9 +262,7 @@ export default function App() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="eyebrow">Latest deployment</p>
-                  <p className="mt-3 font-display text-2xl text-ink">
-                    {latest.data ? `Generation ${latest.data.generation}` : "—"}
-                  </p>
+                  <p className="mt-3 font-display text-2xl text-ink">{latest.data ? `Generation ${latest.data.generation}` : "—"}</p>
                   <p className="mt-1 text-sm text-muted">
                     {latest.data
                       ? `${shortSha(latest.data.commit_sha)} · ${latest.data.actor || latest.data.source} · ${relativeTime(latest.data.timestamp)}${latest.data.duration ? ` · ${latest.data.duration}` : ""}`
@@ -456,7 +466,8 @@ export default function App() {
                 onClick={() =>
                   job({
                     title: "Reboot prague",
-                    description: "Restarts the laptop. The control plane is unreachable until it is back, usually two to three minutes. Refused while a deploy is running.",
+                    description:
+                      "Restarts the laptop. The control plane is unreachable until it is back, usually two to three minutes. Refused while a deploy is running.",
                     action: "Reboot",
                     danger: true,
                     start: (pin) => api.post<Job>("/laptop/reboot", {}, pin),
@@ -514,7 +525,10 @@ export default function App() {
 
       {notice && (
         <div role="status" className="fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
-          <p key={notice.at} className={`animate-rise rounded-full border bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-md ${{ ok: "border-ok/30 text-ok", warn: "border-warn/30 text-warn", bad: "border-bad/40 text-bad", active: "border-gold/40 text-gold-soft", unknown: "border-line text-muted" }[notice.tone]}`}>
+          <p
+            key={notice.at}
+            className={`animate-rise rounded-full border bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-md ${{ ok: "border-ok/30 text-ok", warn: "border-warn/30 text-warn", bad: "border-bad/40 text-bad", active: "border-gold/40 text-gold-soft", unknown: "border-line text-muted" }[notice.tone]}`}
+          >
             {notice.text}
           </p>
         </div>
@@ -523,7 +537,11 @@ export default function App() {
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface/90 p-1 shadow-xl backdrop-blur-md [scrollbar-width:none]">
           {nav.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="shrink-0 rounded-full px-3 py-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:bg-raised hover:text-ink">
+            <a
+              key={id}
+              href={`#${id}`}
+              className="shrink-0 rounded-full px-3 py-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:bg-raised hover:text-ink"
+            >
               {label}
             </a>
           ))}

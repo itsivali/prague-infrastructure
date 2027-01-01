@@ -33,7 +33,7 @@ write() {
     bash -c 'umask 077; source "$1"
       CHECK_RESULTS=("{\"name\":\"systemd\",\"status\":\"pass\",\"message\":\"running\"}")
       PASS=1 WARN=0 FAIL=0 TOTAL=1 START_TIME=$SECONDS
-      write_results' _ "$health" 2> "$tmp/err"
+      write_results' _ "$health" 2>"$tmp/err"
 }
 
 mode() { stat -c '%a' "$1" 2>/dev/null || echo missing; }

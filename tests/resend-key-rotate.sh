@@ -21,9 +21,9 @@ trap 'rm -rf "$tmp"' EXIT
 
 # Fake Resend API: records every call, answers from canned responses.
 calls="$tmp/calls"
-: > "$calls"
+: >"$calls"
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/curl" <<EOF
+cat >"$tmp/bin/curl" <<EOF
 #!${BASH}
 method=GET url="" auth=""
 while (( \$# )); do
@@ -56,11 +56,14 @@ persist_secret() { # stub: record what would be re-encrypted and pushed
 check() { # check <desc> <condition-command...>
   local desc="$1"
   shift
-  if "$@"; then echo "ok   - ${desc}"; else echo "FAIL - ${desc}"; fail=1; fi
+  if "$@"; then echo "ok   - ${desc}"; else
+    echo "FAIL - ${desc}"
+    fail=1
+  fi
 }
 
 # ── Normal rotation ───────────────────────────────────────────────────────
-: > "$calls"
+: >"$calls"
 persisted=""
 resend_rotate re_oldtoken key-old key-older >/dev/null 2>&1 && rc=0 || rc=$?
 check "rotation succeeds" test "$rc" -eq 0
@@ -72,20 +75,20 @@ check "the new token, its id and the replaced key id are persisted" test "$persi
 check "the key being replaced is not deleted yet (still deployed)" bash -c "! grep -q 'DELETE .*/key-old ' '$calls'"
 
 # ── First rotation: no previous key id known ──────────────────────────────
-: > "$calls"
+: >"$calls"
 resend_rotate re_oldtoken "" "" >/dev/null 2>&1 && rc=0 || rc=$?
 check "first rotation succeeds without known key ids" test "$rc" -eq 0
 check "first rotation deletes nothing" bash -c "! grep -q '^DELETE' '$calls'"
 
 # ── Persisting fails: the new key must not be left behind ────────────────
-: > "$calls"
+: >"$calls"
 PERSIST_FAILS=1 resend_rotate re_oldtoken key-old "" >/dev/null 2>&1 && rc=0 || rc=$?
 check "a failed persist fails the rotation" test "$rc" -ne 0
 check "a failed persist deletes the new key again" grep -q '^DELETE https://api.resend.com/api-keys/key-new ' "$calls"
 check "a failed persist keeps the current key" bash -c "! grep -q 'DELETE .*/key-old ' '$calls'"
 
 # ── A current key that the API rejects aborts before creating anything ──
-: > "$calls"
+: >"$calls"
 resend_rotate re_revoked key-old "" >/dev/null 2>&1 && rc=0 || rc=$?
 check "an invalid current key aborts" test "$rc" -ne 0
 check "an invalid current key creates no new key" bash -c "! grep -q '^POST' '$calls'"

@@ -21,7 +21,10 @@ describe("usePoll", () => {
   });
 
   it("keeps the last data and reports the error", async () => {
-    const load = vi.fn().mockResolvedValueOnce(1).mockRejectedValueOnce(new ApiError(0, "network", "down"));
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce(1)
+      .mockRejectedValueOnce(new ApiError(0, "network", "down"));
     const { result } = renderHook(() => usePoll(load, 60_000));
     await waitFor(() => expect(result.current.data).toBe(1));
     await act(async () => {

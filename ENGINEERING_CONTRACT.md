@@ -28,15 +28,15 @@ The objective is not merely to produce code that compiles.
 
 The objective is to maintain a:
 
-* production-ready
-* reproducible
-* secure
-* tested
-* observable
-* recoverable
-* modular
-* maintainable
-* architecturally coherent
+- production-ready
+- reproducible
+- secure
+- tested
+- observable
+- recoverable
+- modular
+- maintainable
+- architecturally coherent
 
 NixOS infrastructure platform.
 
@@ -130,17 +130,17 @@ A contributor must not immediately edit files merely because the user supplied a
 
 Before producing an implementation plan, determine:
 
-* repository state
-* applicable governing documents
-* relevant architecture
-* affected domains
-* existing implementation
-* existing tests
-* current CI/deployment gates
-* relevant operational documentation
-* current known gaps
-* applicable security constraints
-* applicable recovery/rollback requirements
+- repository state
+- applicable governing documents
+- relevant architecture
+- affected domains
+- existing implementation
+- existing tests
+- current CI/deployment gates
+- relevant operational documentation
+- current known gaps
+- applicable security constraints
+- applicable recovery/rollback requirements
 
 ---
 
@@ -192,17 +192,17 @@ No production implementation should begin before this planning phase is complete
 
 This is true even for:
 
-* documentation changes
-* small bug fixes
-* refactors
-* shell changes
-* Nix changes
-* Go changes
-* desktop changes
-* architecture work
-* CI changes
-* security changes
-* deployment changes
+- documentation changes
+- small bug fixes
+- refactors
+- shell changes
+- Nix changes
+- Go changes
+- desktop changes
+- architecture work
+- CI changes
+- security changes
+- deployment changes
 
 The contributor must treat this document as the primary operating contract.
 
@@ -389,15 +389,15 @@ Rollback implications
 
 Where useful, reference concrete:
 
-* files
-* directories
-* modules
-* services
-* commands
-* tests
-* architecture rules
-* CI jobs
-* documentation sections
+- files
+- directories
+- modules
+- services
+- commands
+- tests
+- architecture rules
+- CI jobs
+- documentation sections
 
 ---
 
@@ -449,12 +449,12 @@ If multiple sources of truth exist, treat this as a potential architecture or ma
 
 The contributor should determine whether the task requires:
 
-* implementation change
-* documentation correction
-* test correction
-* architecture correction
-* migration
-* removal of duplicate ownership
+- implementation change
+- documentation correction
+- test correction
+- architecture correction
+- migration
+- removal of duplicate ownership
 
 ---
 
@@ -485,15 +485,15 @@ No contributor may bypass it.
 
 This applies to:
 
-* feature work
-* bug fixes
-* refactors
-* security changes
-* documentation changes
-* architecture changes
-* dependency changes
-* configuration changes
-* emergency fixes, unless explicitly authorized
+- feature work
+- bug fixes
+- refactors
+- security changes
+- documentation changes
+- architecture changes
+- dependency changes
+- configuration changes
+- emergency fixes, unless explicitly authorized
 
 Lifecycle:
 
@@ -613,20 +613,20 @@ A contributor must understand the affected repository surface before modifying i
 
 Determine:
 
-* what the component does
-* who owns it
-* what depends on it
-* what it depends on
-* what tests exist
-* what architecture rules apply
-* what state it owns
-* what configuration it consumes
-* whether another implementation already exists
-* what documentation describes it
-* what CI verifies it
-* what deployment mechanism activates it
-* how failure is detected
-* how recovery occurs
+- what the component does
+- who owns it
+- what depends on it
+- what it depends on
+- what tests exist
+- what architecture rules apply
+- what state it owns
+- what configuration it consumes
+- whether another implementation already exists
+- what documentation describes it
+- what CI verifies it
+- what deployment mechanism activates it
+- how failure is detected
+- how recovery occurs
 
 ---
 
@@ -634,17 +634,17 @@ Determine:
 
 Before creating a new:
 
-* service
-* module
-* command
-* script
-* test helper
-* interface
-* configuration option
-* dashboard
-* health check
-* deployment mechanism
-* architecture rule
+- service
+- module
+- command
+- script
+- test helper
+- interface
+- configuration option
+- dashboard
+- health check
+- deployment mechanism
+- architecture rule
 
 search the repository first.
 
@@ -730,14 +730,14 @@ Do not fix first and test afterward unless explicitly justified.
 
 Contributors must never:
 
-* remove assertions
-* weaken expected values
-* delete tests
-* skip tests
-* ignore tests
-* reduce coverage
-* mock away the behavior being tested
-* modify the requirement merely to accommodate implementation difficulty
+- remove assertions
+- weaken expected values
+- delete tests
+- skip tests
+- ignore tests
+- reduce coverage
+- mock away the behavior being tested
+- modify the requirement merely to accommodate implementation difficulty
 
 ---
 
@@ -877,13 +877,13 @@ A capability should have one authoritative owner.
 
 Avoid:
 
-* duplicate firewall ownership
-* duplicate Tailscale configuration
-* duplicate secrets declarations
-* duplicate health implementations
-* duplicate deployment engines
-* duplicate observability ownership
-* competing service implementations
+- duplicate firewall ownership
+- duplicate Tailscale configuration
+- duplicate secrets declarations
+- duplicate health implementations
+- duplicate deployment engines
+- duplicate observability ownership
+- competing service implementations
 
 ---
 
@@ -904,13 +904,13 @@ Architecture must be machine-enforced where practical.
 
 The architecture checker should detect:
 
-* forbidden imports
-* circular dependencies
-* filesystem boundary violations
-* duplicate configuration
-* undeclared dependencies
-* internal API access
-* cross-service state mutation
+- forbidden imports
+- circular dependencies
+- filesystem boundary violations
+- duplicate configuration
+- undeclared dependencies
+- internal API access
+- cross-service state mutation
 
 ---
 
@@ -938,12 +938,12 @@ Services should communicate through explicit contracts.
 
 Appropriate mechanisms include:
 
-* CLI
-* Unix sockets
-* systemd interfaces
-* local HTTP APIs
-* structured files
-* approved event mechanisms
+- CLI
+- Unix sockets
+- systemd interfaces
+- local HTTP APIs
+- structured files
+- approved event mechanisms
 
 Use the simplest mechanism that preserves the boundary.
 
@@ -953,12 +953,12 @@ Use the simplest mechanism that preserves the boundary.
 
 Nix configuration must remain:
 
-* declarative
-* reproducible
-* modular
-* explicit
-* composable
-* evaluatable
+- declarative
+- reproducible
+- modular
+- explicit
+- composable
+- evaluatable
 
 Do not introduce unmanaged imperative configuration as a permanent solution.
 
@@ -970,18 +970,18 @@ Persistent behavior must have a repository source of truth.
 
 Never commit:
 
-* passwords
-* API keys
-* tokens
-* private keys
-* credentials
-* secret configuration
+- passwords
+- API keys
+- tokens
+- private keys
+- credentials
+- secret configuration
 
 Use approved mechanisms such as:
 
-* SOPS
-* age
-* sops-nix
+- SOPS
+- age
+- sops-nix
 
 Never log secrets.
 
@@ -997,12 +997,12 @@ Networking follows least privilege.
 
 Every exposed service should have:
 
-* owner
-* purpose
-* access boundary
-* firewall policy
-* authentication
-* monitoring
+- owner
+- purpose
+- access boundary
+- firewall policy
+- authentication
+- monitoring
 
 Tailscale does not automatically eliminate the need for service authentication or host firewall policy.
 
@@ -1032,12 +1032,12 @@ Do not blindly apply hardening that breaks required functionality.
 
 Important services should provide appropriate:
 
-* logs
-* metrics
-* health information
-* failure reporting
-* diagnostics
-* recovery visibility
+- logs
+- metrics
+- health information
+- failure reporting
+- diagnostics
+- recovery visibility
 
 Observability must describe actual runtime behavior.
 
@@ -1053,14 +1053,14 @@ Backup is production functionality.
 
 A backup implementation must define:
 
-* scope
-* encryption
-* destination
-* retention
-* verification
-* restoration
-* monitoring
-* failure handling
+- scope
+- encryption
+- destination
+- retention
+- verification
+- restoration
+- monitoring
+- failure handling
 
 A backup that cannot be restored is not sufficient evidence of recoverability.
 
@@ -1242,11 +1242,11 @@ CONTEXT_HANDOFF.md
 
 without depending on:
 
-* previous conversations
-* hidden memory
-* undocumented assumptions
-* private reasoning
-* unrecorded decisions
+- previous conversations
+- hidden memory
+- undocumented assumptions
+- private reasoning
+- unrecorded decisions
 
 ---
 
@@ -1390,95 +1390,95 @@ A task is complete only when all applicable conditions are satisfied.
 
 ## Planning
 
-* [ ] `ENGINEERING_CONTRACT.md` was consulted.
-* [ ] Applicable repository documents were identified.
-* [ ] A Document Map was created for meaningful work.
-* [ ] Repository state was inspected.
-* [ ] Existing implementation was inspected.
-* [ ] Existing tests were inspected.
-* [ ] Relevant architecture was understood.
-* [ ] Documentation conflicts were identified and resolved.
-* [ ] Source of truth was identified.
-* [ ] Scope and risks were understood.
+- [ ] `ENGINEERING_CONTRACT.md` was consulted.
+- [ ] Applicable repository documents were identified.
+- [ ] A Document Map was created for meaningful work.
+- [ ] Repository state was inspected.
+- [ ] Existing implementation was inspected.
+- [ ] Existing tests were inspected.
+- [ ] Relevant architecture was understood.
+- [ ] Documentation conflicts were identified and resolved.
+- [ ] Source of truth was identified.
+- [ ] Scope and risks were understood.
 
 ## TDD
 
-* [ ] Requirement converted into observable behavior.
-* [ ] Test written before production implementation.
-* [ ] Test was actually RED.
-* [ ] Failure reason understood.
-* [ ] Minimum implementation written.
-* [ ] Test became GREEN.
-* [ ] Refactoring completed where appropriate.
-* [ ] Regression tests added where required.
+- [ ] Requirement converted into observable behavior.
+- [ ] Test written before production implementation.
+- [ ] Test was actually RED.
+- [ ] Failure reason understood.
+- [ ] Minimum implementation written.
+- [ ] Test became GREEN.
+- [ ] Refactoring completed where appropriate.
+- [ ] Regression tests added where required.
 
 ## Implementation
 
-* [ ] Feature works end-to-end.
-* [ ] No duplicate implementation introduced.
-* [ ] No dead code introduced.
-* [ ] No speculative functionality introduced.
-* [ ] No unfinished production code remains.
+- [ ] Feature works end-to-end.
+- [ ] No duplicate implementation introduced.
+- [ ] No dead code introduced.
+- [ ] No speculative functionality introduced.
+- [ ] No unfinished production code remains.
 
 ## Architecture
 
-* [ ] Correct domain owns the change.
-* [ ] Public/internal boundaries respected.
-* [ ] State ownership preserved.
-* [ ] No forbidden coupling introduced.
-* [ ] Architecture tests pass where applicable.
-* [ ] Machine-readable architecture updated where necessary.
-* [ ] Architectural exceptions documented where necessary.
+- [ ] Correct domain owns the change.
+- [ ] Public/internal boundaries respected.
+- [ ] State ownership preserved.
+- [ ] No forbidden coupling introduced.
+- [ ] Architecture tests pass where applicable.
+- [ ] Machine-readable architecture updated where necessary.
+- [ ] Architectural exceptions documented where necessary.
 
 ## Security
 
-* [ ] No plaintext secrets.
-* [ ] No credentials embedded in source.
-* [ ] Least privilege preserved.
-* [ ] Security-sensitive behavior tested where applicable.
-* [ ] No sensitive information logged.
+- [ ] No plaintext secrets.
+- [ ] No credentials embedded in source.
+- [ ] Least privilege preserved.
+- [ ] Security-sensitive behavior tested where applicable.
+- [ ] No sensitive information logged.
 
 ## Verification
 
-* [ ] Formatting passes.
-* [ ] Nix checks pass where applicable.
-* [ ] Host evaluation passes where applicable.
-* [ ] Go build passes where applicable.
-* [ ] Go tests pass where applicable.
-* [ ] Go race tests pass where applicable.
-* [ ] Go lint passes where applicable.
-* [ ] Shell validation passes where applicable.
-* [ ] Architecture checks pass.
-* [ ] Repository health checks pass where applicable.
-* [ ] Relevant observability checks pass.
-* [ ] Runtime health verified where applicable.
+- [ ] Formatting passes.
+- [ ] Nix checks pass where applicable.
+- [ ] Host evaluation passes where applicable.
+- [ ] Go build passes where applicable.
+- [ ] Go tests pass where applicable.
+- [ ] Go race tests pass where applicable.
+- [ ] Go lint passes where applicable.
+- [ ] Shell validation passes where applicable.
+- [ ] Architecture checks pass.
+- [ ] Repository health checks pass where applicable.
+- [ ] Relevant observability checks pass.
+- [ ] Runtime health verified where applicable.
 
 ## Rebuild
 
-* [ ] Required evaluation gates passed before rebuild.
-* [ ] Rebuild completed successfully if required.
-* [ ] Runtime health verified if required.
-* [ ] Rollback path remains available.
+- [ ] Required evaluation gates passed before rebuild.
+- [ ] Rebuild completed successfully if required.
+- [ ] Runtime health verified if required.
+- [ ] Rollback path remains available.
 
 ## Documentation
 
-* [ ] Documentation matches reality.
-* [ ] Applicable operational documentation updated.
-* [ ] Architecture documentation updated if necessary.
-* [ ] Stabilization documentation updated if necessary.
-* [ ] Migration documentation updated if necessary.
-* [ ] Observability documentation updated if necessary.
-* [ ] `CONTEXT_HANDOFF.md` updated when required.
-* [ ] Next-contributor relevant documents identified where work remains incomplete.
+- [ ] Documentation matches reality.
+- [ ] Applicable operational documentation updated.
+- [ ] Architecture documentation updated if necessary.
+- [ ] Stabilization documentation updated if necessary.
+- [ ] Migration documentation updated if necessary.
+- [ ] Observability documentation updated if necessary.
+- [ ] `CONTEXT_HANDOFF.md` updated when required.
+- [ ] Next-contributor relevant documents identified where work remains incomplete.
 
 ## Git
 
-* [ ] Work went through `ivali flow`.
-* [ ] Commit uses correct authorship.
-* [ ] No tool branding exists in commit metadata.
-* [ ] CI passed.
-* [ ] MR reconciled according to `ivali flow`.
-* [ ] No unreviewed production changes remain.
+- [ ] Work went through `ivali flow`.
+- [ ] Commit uses correct authorship.
+- [ ] No tool branding exists in commit metadata.
+- [ ] CI passed.
+- [ ] MR reconciled according to `ivali flow`.
+- [ ] No unreviewed production changes remain.
 
 ---
 
@@ -1835,4 +1835,3 @@ form the contributor's working context.
 **Every task starts with understanding. Every meaningful task starts in Plan Mode. Every plan references the documents that govern it. Every implementation is test-first. Every result is verified with evidence. Every change follows `ivali flow`.**
 
 **This is the contract.**
-

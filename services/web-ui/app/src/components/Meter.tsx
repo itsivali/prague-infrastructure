@@ -21,7 +21,14 @@ export function Meter({ label, pct, detail }: { label: string; pct: number; deta
           {detail && <span className="ml-2">{detail}</span>}
         </span>
       </div>
-      <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-line" role="meter" aria-label={label} aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100}>
+      <div
+        className="mt-2 h-[3px] overflow-hidden rounded-full bg-line"
+        role="meter"
+        aria-label={label}
+        aria-valuenow={Math.round(p)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
         <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out-soft", fill[meterTone(p)])} style={{ width: `${p}%` }} />
       </div>
     </div>

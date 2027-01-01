@@ -39,7 +39,7 @@ check "418 is reported as unexpected" yes "$(has "$(gitlab_api_reason 418)" "une
 
 # gitlab_api_code: the status from curl, the token via stdin, never argv.
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/curl" <<EOF
+cat >"$tmp/bin/curl" <<EOF
 #!/bin/sh
 printf '%s\n' "\$*" > "$tmp/argv"
 cat > "$tmp/stdin"
