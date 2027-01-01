@@ -405,7 +405,12 @@ func TestSession_PathFindsUserProfileTools(t *testing.T) {
 			path = strings.TrimPrefix(kv, "PATH=")
 		}
 	}
-	want := "/etc/profiles/per-user/" + u.Username + "/bin:" + u.HomeDir + "/.nix-profile/bin:/run/wrappers/bin:/run/current-system/sw/bin"
+	want := strings.Join([]string{
+		filepath.Join("/etc/profiles/per-user", u.Username, "bin"),
+		filepath.Join(u.HomeDir, ".nix-profile/bin"),
+		"/run/wrappers/bin",
+		"/run/current-system/sw/bin",
+	}, ":")
 	if path != want {
 		t.Errorf("PATH = %q, want %q", path, want)
 	}
