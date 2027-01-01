@@ -339,6 +339,20 @@
             throw "prague-only: ${builtins.concatStringsSep "; " failures}";
 
         laptop-smoke = import ./tests/laptop-smoke.nix { inherit pkgs sops-nix home-manager; };
+        # Booted before a risky deploy (scripts/gitops-reconcile.sh): the
+        # operator can still get in with the new commit's access modules.
+        access-canary = import ./tests/access-canary.nix {
+          inherit pkgs sops-nix home-manager;
+          prague = self.nixosConfigurations.prague;
+          username = "ivali";
+        };
+        # security/invariants.nix refuses the mistakes it is for.
+        security-invariants = import ./tests/security-invariants.nix {
+          inherit pkgs;
+          inherit (nixpkgs) lib;
+          prague = self.nixosConfigurations.prague;
+          username = self.nixosConfigurations.prague.config.ivali.hostSpec.userName or "ivali";
+        };
         security-smoke = import ./tests/security-smoke.nix { inherit pkgs sops-nix home-manager; };
         observability-smoke = import ./tests/observability-smoke.nix { inherit pkgs sops-nix home-manager; };
         services-smoke = import ./tests/services-smoke.nix { inherit pkgs sops-nix home-manager; };
@@ -368,6 +382,15 @@
             ''
               export HOME=$TMPDIR
               bash ${./tests/gitops-changes.sh} ${./scripts}/gitops-reconcile.sh
+              touch $out
+            '';
+
+        # The deploy guardrails: risky files, the battery, keep-or-revert.
+        gitops-guardrails =
+          pkgs.runCommand "gitops-guardrails"
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.jq pkgs.gnused ]; }
+            ''
+              bash ${./tests/gitops-guardrails.sh} ${./scripts/lib/gitops-guardrails.sh}
               touch $out
             '';
 

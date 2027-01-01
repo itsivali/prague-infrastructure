@@ -234,3 +234,10 @@ export interface FocusStatus {
   warnings?: string[];
   shortcut: { configured: boolean; created?: string };
 }
+
+// A deploy that changed access settings, waiting to be kept (keep-or-revert).
+export interface PendingKeep {
+  commit: string;
+  deadline: string;
+  files: string[];
+}

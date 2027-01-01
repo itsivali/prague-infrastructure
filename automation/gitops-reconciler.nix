@@ -148,6 +148,15 @@ in
         # Optional: pick a lighter check (all checks are VM-based).
         # CANARY_CHECK = "automation-smoke";
 
+        # Guardrails (scripts/lib/gitops-guardrails.sh).
+        GITOPS_RISKY_PATHS = lib.concatStringsSep " " cfg.riskyPaths;
+        GITOPS_KEEP_WINDOW = builtins.toString cfg.keepWindow;
+        GITOPS_MIN_BATTERY = builtins.toString cfg.minBattery;
+        GITOPS_SYSTEM = pkgs.stdenv.hostPlatform.system;
+        # The phone push's Keep button posts here (the control plane).
+        GITOPS_APP_URL = lib.optionalString (config.ivali.tailscale.tailnetDomain or null != null)
+          "https://${config.networking.hostName}.${config.ivali.tailscale.tailnetDomain}/";
+
         # Seconds to wait after activation for services to settle.
         GITOPS_GRACE_PERIOD = builtins.toString cfg.gracePeriod;
 

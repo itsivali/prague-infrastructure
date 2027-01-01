@@ -238,6 +238,8 @@ gitops_deploy_needed() {
 # Activation requests to the root gitops-activate service.
 # shellcheck source=lib/gitops-activation.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/gitops-activation.sh"
+# shellcheck source=lib/gitops-guardrails.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/gitops-guardrails.sh"
 
 ###########################################################################
 # Remote: origin is always GITOPS_REPO (issue #120)
@@ -470,6 +472,31 @@ if ! gitops_deploy_needed "$LOCAL" "$REMOTE" "$DEPLOYED"; then
   exit 0
 fi
 
+# Guardrail: a risky commit that was not kept is not retried by the timer
+# (it would lock the operator out again for the keep window every 15 min).
+# A new commit, or a deploy the operator starts (the app, `ivali flow
+# deploy`, which remove the marker), deploys it again.
+if [[ "$(cat "${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept" 2>/dev/null)" == "$REMOTE" ]]; then
+  log "${REMOTE:0:7} was not kept after its last deploy — not retrying it automatically."
+  exit 0
+fi
+
+# Guardrail: never switch on a nearly flat battery (a switch cut off by
+# the battery dying leaves a half-activated system). The timer tries again;
+# the operator hears once per commit.
+if gitops_battery_low; then
+  pct="$(gitops_battery_percent)"
+  log "Battery at ${pct}% and not charging (below ${GITOPS_MIN_BATTERY:-30}%) — deploy of ${REMOTE:0:7} deferred."
+  marker="${DEPLOY_STATE_DIR:-/var/lib/deployment}/deferred-battery"
+  if [[ "$(cat "$marker" 2>/dev/null)" != "$REMOTE" ]]; then
+    printf '%s\n' "$REMOTE" >"$marker" 2>/dev/null || true
+    notify_desktop "Deploy waiting for power" "${HOST} → ${REMOTE:0:7}: battery ${pct}%. Plug in and it deploys on the next check." normal battery-low
+    notify "🔋 ${HOST}: deploy of ${REMOTE:0:7} is waiting — battery ${pct}% and not charging. It deploys once plugged in."
+  fi
+  exit 0
+fi
+rm -f "${DEPLOY_STATE_DIR:-/var/lib/deployment}/deferred-battery"
+
 ###########################################################################
 # Capture rollback anchor before we touch anything
 ###########################################################################
@@ -499,6 +526,13 @@ step_ok
 SHORT_SHA="$(git rev-parse --short HEAD)"
 CHANGELOG="$(gitops_changes "${OLD_SHA}" HEAD)"
 CHANGED_FILES="$(git diff --name-only "${OLD_SHA}..HEAD")"
+# Risky: the access-critical files (fleet.gitopsReconciler.riskyPaths). A
+# risky deploy boots the access canary first and must be kept afterwards.
+RISKY_FILES="$(gitops_risky_files "$CHANGED_FILES")"
+if [[ -n "$RISKY_FILES" ]]; then
+  log "Risky change (access canary, then keep-or-revert):"
+  log "$(sed 's/^/  /' <<<"$RISKY_FILES")"
+fi
 
 notify_desktop "GitOps deploy started" "${HOST} → ${SHORT_SHA}" normal system-update
 
@@ -570,7 +604,17 @@ step_ok
 # (tests/laptop-smoke.nix must exist for the .vm attr to resolve.)
 ###########################################################################
 step "Canary VM test"
-if [[ "${GITOPS_CANARY:-0}" == "1" ]]; then
+if [[ -n "$RISKY_FILES" ]]; then
+  # Boot the new commit's SSH, users, sudo, firewall and Tailscale modules
+  # with prague's settings and log in as the operator (tests/access-canary).
+  if ! nix build --no-link -L ".#checks.${GITOPS_SYSTEM:-x86_64-linux}.access-canary"; then
+    notify "🚨 Access canary failed on ${HOST} (${SHORT_SHA}): with this change the operator could not get in. Not deployed."
+    notify_desktop "Deploy stopped" "${HOST} → ${SHORT_SHA}: the access canary could not log in. Nothing changed." critical dialog-error
+    write_deploy_state "failed" "$REMOTE" "access canary failed"
+    step_fail
+    exit 1
+  fi
+elif [[ "${GITOPS_CANARY:-0}" == "1" ]]; then
   if command -v nixos-rebuild >/dev/null 2>&1; then
     if ! nix build ".#nixosConfigurations.${HOST}.config.system.build.vm" --show-trace; then
       notify "🚨 Canary VM build failed on ${HOST} — aborting deploy"
@@ -671,6 +715,27 @@ if ! "$health_passed"; then
   exit 1
 fi
 step_ok
+
+###########################################################################
+# Keep or revert — a risky change must be kept by the operator, proving
+# they can still reach prague; otherwise it undoes itself.
+###########################################################################
+
+if [[ -n "$RISKY_FILES" ]]; then
+  step "Keep or revert (risky change: $(wc -l <<<"$RISKY_FILES") access file(s))"
+  if ! gitops_keep_window "$REMOTE" "$RISKY_FILES"; then
+    notify "↩️ ${HOST}: ${SHORT_SHA} was not kept within $((${GITOPS_KEEP_WINDOW:-600} / 60)) min — rolling back (it changed access settings)."
+    notify_desktop "Deploy not kept" "${HOST} → ${SHORT_SHA}: rolling back to the previous system" critical dialog-warning
+    write_deploy_state "failed" "$REMOTE" "not kept within the keep window"
+    printf '%s\n' "$REMOTE" >"${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept" 2>/dev/null || true
+    ROLLBACK_TARGET="$PREVIOUS_TOPLEVEL" ROLLBACK_COMMIT="$REMOTE" \
+      "$(dirname "${BASH_SOURCE[0]}")/rollback.sh" ||
+      notify "🚨 Rollback FAILED on ${HOST} — manual recovery needed (docs/DESKTOP.md Recovery)"
+    step_fail
+    exit 1
+  fi
+  step_ok "Kept"
+fi
 
 ###########################################################################
 # Success

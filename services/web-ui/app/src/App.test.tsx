@@ -84,6 +84,7 @@ const reads: Record<string, unknown> = {
     ],
     shortcut: { configured: false },
   },
+  "/api/v1/deployments/pending-keep": null,
   "/api/v1/schedules": [
     {
       id: "aaaaaaaaaaaa",
@@ -249,6 +250,23 @@ describe("App", () => {
     await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/schedules" && i.method === "POST")).toBe(true));
     const [, init] = calls.find(([u, i]) => u === "/api/v1/schedules" && i.method === "POST")!;
     expect(JSON.parse(init.body as string)).toEqual({ focus: "sleep", time: "23:00", end: "07:00", days: [] });
+  });
+
+  it("asks to keep a risky deploy, and keeps it with the PIN", async () => {
+    reads["/api/v1/deployments/pending-keep"] = { commit: "abc1234def", deadline: new Date(Date.now() + 300_000).toISOString(), files: ["ssh/daemon.nix"] };
+    try {
+      render(<App />);
+      expect(await screen.findByText("Keep this deploy?")).toBeInTheDocument();
+      expect(screen.getByText(/ssh\/daemon\.nix/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Keep it" }));
+      const dialog = await screen.findByRole("dialog");
+      fireEvent.change(within(dialog).getByLabelText("PIN"), { target: { value: "4502" } });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Unlock" }));
+      const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+      await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/deployments/keep" && i.method === "POST")).toBe(true));
+    } finally {
+      reads["/api/v1/deployments/pending-keep"] = null;
+    }
   });
 
   it("asks before rebooting, naming the consequence", async () => {

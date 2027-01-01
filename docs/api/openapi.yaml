@@ -818,6 +818,62 @@ paths:
         "500": { $ref: "#/components/responses/Internal" }
         "503": { $ref: "#/components/responses/Unavailable" }
 
+  /api/v1/deployments/pending-keep:
+    get:
+      x-ivali-role: viewer
+      summary: A risky deploy waiting to be kept
+      description: >-
+        After a deploy that changed access settings (fleet.gitopsReconciler.riskyPaths) the reconciler waits keepWindow seconds for the operator to keep it, else it rolls back. data is {commit, deadline, files} or null.
+      responses:
+        "200":
+          description: The waiting deploy, or null.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+  /api/v1/deployments/keep:
+    post:
+      x-ivali-role: operator
+      summary: Keep the waiting deploy
+      description: The reconciler stops waiting and does not roll back. 404 when nothing is waiting.
+      responses:
+        "200":
+          description: The kept deploy.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+  /api/v1/deployments/keep-token:
+    post:
+      x-ivali-role: none
+      summary: Keep the waiting deploy from the phone push's Keep button
+      description: >-
+        Query token is the one-time token the keep-or-revert push carries; it only keeps the deploy it was sent for, before its deadline. No PIN.
+      security: []
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The kept deploy.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
   /api/v1/focus:
     get:
       x-ivali-role: viewer

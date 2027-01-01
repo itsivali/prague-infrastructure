@@ -81,6 +81,42 @@ with lib;
         '';
       };
 
+      riskyPaths = mkOption {
+        type = types.listOf types.str;
+        default = [
+          "ssh/*"
+          "security/*"
+          "system/users.nix"
+          "networking/*"
+          "boot/*"
+          "hardware/*"
+          "hosts/*/profile.nix"
+          "hosts/*/hardware*.nix"
+          "hosts/*.nix"
+          "flake.lock"
+        ];
+        description = ''
+          Globs (relative to the repository; * matches across /) of the
+          access-critical files. A deploy that changes one boots the access
+          canary (tests/access-canary.nix) before it switches, and after it
+          switches waits keepWindow seconds for the operator to keep it
+          (the phone's Keep button, the app, `ivali keep`), else it rolls
+          back.
+        '';
+      };
+
+      keepWindow = mkOption {
+        type = types.ints.between 60 3600;
+        default = 600;
+        description = "Seconds a risky deploy waits to be kept before it rolls back.";
+      };
+
+      minBattery = mkOption {
+        type = types.ints.between 0 100;
+        default = 30;
+        description = "No deploy on battery below this percent (0: never hold back); it waits to be plugged in.";
+      };
+
       canary = mkOption {
         type = types.bool;
         default = false;

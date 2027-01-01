@@ -96,6 +96,10 @@ func (d *deploymentService) Deploy(ctx context.Context, opts DeployOpts) (*Deplo
 		PreviousGen: d.getCurrentGeneration(ctx),
 	}
 
+	// An explicit deploy retries a commit that was not kept after a risky
+	// deploy; the timer never does (scripts/gitops-reconcile.sh).
+	_ = os.Remove(filepath.Join(d.stateDir, "not-kept"))
+
 	// No sudo: the API runs with NoNewPrivileges, where sudo cannot work; a
 	// polkit rule lets the operator start exactly this unit (issue #121).
 	// Blocking start: for a oneshot it returns when the reconcile run ends

@@ -43,7 +43,8 @@ in
         "PATH=${pkgs.lib.makeBinPath [ fmt pkgs.git pkgs.openssh pkgs.gitleaks pkgs.glab ]}:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin"
         "IVALI_REPO=${home}/prague-infrastructure"
         # The key the GitOps reconciler uses: no agent needed.
-        "GIT_SSH_COMMAND=ssh -i ${home}/.ssh/id_ed25519 -o UserKnownHostsFile=${home}/.ssh/known_hosts -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+        # Quoted: a systemd Environment= value with spaces is split otherwise.
+        ''"GIT_SSH_COMMAND=ssh -i ${home}/.ssh/id_ed25519 -o UserKnownHostsFile=${home}/.ssh/known_hosts -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"''
       ];
       Restart = "always";
       RestartSec = "30s";
