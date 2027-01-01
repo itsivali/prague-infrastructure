@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -74,11 +75,42 @@ func NewSession() *Session {
 	}
 }
 
+// env is the environment systemd-run itself runs with. systemd-run looks
+// the command up in its own PATH, so that PATH leads with the user's
+// profiles: the API's PATH has only the system's tools, and desktop tools
+// such as caelestia are in the user's profile.
 func (s *Session) env() []string {
-	return append(os.Environ(),
+	out := make([]string, 0, len(os.Environ())+3)
+	path := os.Getenv("PATH")
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "PATH=") {
+			out = append(out, kv)
+		}
+	}
+	return append(out,
+		"PATH="+userPath(path),
 		"XDG_RUNTIME_DIR="+s.runtimeDir,
 		"DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(s.runtimeDir, "bus"),
 	)
+}
+
+// userPath is path with the calling user's Nix profiles and the setuid
+// wrappers in front, each once.
+func userPath(path string) string {
+	var dirs []string
+	if u, err := user.Current(); err == nil {
+		dirs = append(dirs, filepath.Join("/etc/profiles/per-user", u.Username, "bin"), filepath.Join(u.HomeDir, ".nix-profile/bin"))
+	}
+	dirs = append(dirs, "/run/wrappers/bin", "/run/current-system/sw/bin")
+	seen := map[string]bool{}
+	var out []string
+	for _, d := range append(dirs, filepath.SplitList(path)...) {
+		if d != "" && !seen[d] {
+			seen[d] = true
+			out = append(out, d)
+		}
+	}
+	return strings.Join(out, string(filepath.ListSeparator))
 }
 
 func unitName(kind string) string {

@@ -17,6 +17,7 @@ type fakeFocus struct {
 	mu     sync.Mutex
 	active *operations.FocusState
 	calls  []string
+	warn   []string // warnings every change reports
 }
 
 var fakeModes = []operations.FocusMode{
@@ -34,7 +35,7 @@ func (f *fakeFocus) Mode(name string) (operations.FocusMode, bool) {
 	return operations.FocusMode{}, false
 }
 func (f *fakeFocus) status() *operations.FocusStatus {
-	return &operations.FocusStatus{Modes: fakeModes, Active: f.active}
+	return &operations.FocusStatus{Modes: fakeModes, Active: f.active, Warnings: f.warn}
 }
 func (f *fakeFocus) Status(context.Context) (*operations.FocusStatus, error) {
 	f.mu.Lock()
@@ -259,5 +260,72 @@ func TestFocus_ShortcutBodyShapes(t *testing.T) {
 	s.TailnetHandler().ServeHTTP(rw, req)
 	if rw.Code != http.StatusOK || f.active == nil || f.active.Mode != "work" {
 		t.Errorf("query parameters: %d %s", rw.Code, rw.Body.String())
+	}
+}
+
+func TestFocusPush_OnlyForHalfAppliedChangesFromAfar(t *testing.T) {
+	st := &operations.FocusStatus{Modes: fakeModes, Warnings: []string{"silence notifications: exited with status 1"}}
+	p, ok := focusPush("work", "on", "shortcut", st, "https://prague.example/")
+	if !ok || p.Priority != 4 || p.Click != "https://prague.example/#focus" || !strings.Contains(p.Title, "Work Focus not fully applied") ||
+		!strings.Contains(p.Message, "Work Focus was turned on from your iPhone") || !strings.Contains(p.Message, "• silence notifications") {
+		t.Errorf("push = %+v %v", p, ok)
+	}
+	if _, ok := focusPush("work", "on", "app", st, ""); ok {
+		t.Errorf("pushed for a change made in the app")
+	}
+	if _, ok := focusPush("work", "on", "shortcut", &operations.FocusStatus{Modes: fakeModes}, ""); ok {
+		t.Errorf("pushed for a change that fully applied")
+	}
+}
+
+func TestFocus_ShortcutWithWarningsPushesToThePhone(t *testing.T) {
+	s, f := newFocusServer(t)
+	n := &fakeNotifier{pushes: make(chan Push, 4)}
+	s.notifier = n
+	w := tailnetBody(t, s, v1Prefix+"/focus/shortcut-token", `{}`, adminLogin, testPIN)
+	var created struct {
+		Data struct{ Token string } `json:"data"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &created)
+
+	if w := shortcut(t, s, created.Data.Token, `{"focus":"Work","state":"on"}`); w.Code != http.StatusOK {
+		t.Fatalf("clean change: %d", w.Code)
+	}
+	f.warn = []string{"keep awake: Failed to find executable caelestia"}
+	if w := shortcut(t, s, created.Data.Token, `{"focus":"Sleep","state":"on"}`); w.Code != http.StatusOK {
+		t.Fatalf("half-applied change: %d", w.Code)
+	}
+	select {
+	case p := <-n.pushes:
+		if !strings.Contains(p.Title, "Sleep Focus not fully applied") || !strings.Contains(p.Message, "keep awake") {
+			t.Errorf("push = %+v", p)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("no push for a half-applied Focus change")
+	}
+	select {
+	case p := <-n.pushes:
+		t.Errorf("a second push (the clean change?): %+v", p)
+	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+func TestSchedules_HalfAppliedFocusPushes(t *testing.T) {
+	s, f := newFocusServer(t)
+	n := &fakeNotifier{pushes: make(chan Push, 4)}
+	s.notifier = n
+	f.warn = []string{"brightness: no backlight"}
+	loc := time.Local
+	if err := s.schedules.add(Schedule{ID: "dddddddddddd", Focus: "sleep", Time: "23:00", End: "07:00", Enabled: true, Actor: "w", Created: time.Date(2026, 12, 31, 12, 0, 0, 0, loc)}); err != nil {
+		t.Fatal(err)
+	}
+	s.scheduleTick(time.Date(2026, 12, 31, 23, 0, 10, 0, loc))
+	select {
+	case p := <-n.pushes:
+		if !strings.Contains(p.Message, "Sleep Focus was turned on by a schedule") {
+			t.Errorf("push = %+v", p)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("no push for a half-applied scheduled Focus")
 	}
 }

@@ -169,6 +169,10 @@ func (s *Server) focusChange(w http.ResponseWriter, r *http.Request, action, mod
 	case err != nil:
 		s.v1Internal(w, r, action, err)
 	default:
+		state := map[string]string{"focus-on": "on", "focus-off": "off"}[action]
+		if p, ok := focusPush(mode, state, source, st, s.appURL); ok {
+			s.push("focus "+mode, p)
+		}
 		s.writeFocus(w, r, st)
 	}
 }
