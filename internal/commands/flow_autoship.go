@@ -34,7 +34,14 @@ const (
 	// autoshipQuiet is how long the changed files must be untouched first,
 	// so a change is shipped when it is finished, not mid-edit.
 	autoshipQuiet = 2 * time.Minute
+	// autoshipDeployGap is the least time between two deploys autoship
+	// starts; merges in between go out together with the next one.
+	autoshipDeployGap = 10 * time.Minute
 )
+
+// heldPaths are files whose change autoship holds for approval: secrets,
+// the pinned inputs, CI and the guardrails themselves.
+var heldPaths = []string{"secrets/", ".sops.yaml", "flake.lock", ".gitlab-ci.yml", ".github/", "security/invariants.nix", "tests/security-invariants.nix", "lib/formatter.nix"}
 
 // autoship is one checkout's shipper. Its commands are fields so tests can
 // replace them.
@@ -56,6 +63,10 @@ type autoship struct {
 	createMR func(branch, title, description string) (string, error)
 	// autoMerge sets merge-when-CI-passes on an MR.
 	autoMerge func(iid string) error
+	// report is what the change does to the system (markdown) and whether
+	// it needs a reboot; note comments on an MR.
+	report func() (string, bool, error)
+	note   func(iid, body string) error
 	// say tells the operator: a toast on the laptop; bad ones also go to
 	// the phone.
 	say func(title, body string, bad bool)
@@ -67,6 +78,14 @@ type autoshipState struct {
 	Failed string `json:"failed,omitempty"`
 	// Reported is branch@pipeline-status already reported (a CI failure).
 	Reported string `json:"reported,omitempty"`
+	// Held is the change held for approval; Approved the one approved
+	// (`ivali flow autoship approve`).
+	Held     string `json:"held,omitempty"`
+	Approved string `json:"approved,omitempty"`
+	// LastDeploy is when autoship last started a deploy; PendingDeploy a
+	// merge waiting for the gap after it.
+	LastDeploy    time.Time `json:"last_deploy,omitzero"`
+	PendingDeploy string    `json:"pending_deploy,omitempty"`
 }
 
 func (s *autoship) statePath() string { return filepath.Join(s.stateDir, "state.json") }
@@ -150,6 +169,11 @@ func (s *autoship) tick() (string, error) {
 		return "", nil // someone's working branch
 	}
 	st := s.load()
+	if st.PendingDeploy != "" && s.now().Sub(st.LastDeploy) >= autoshipDeployGap {
+		msg := s.deploy(st.PendingDeploy, &st)
+		s.save(st)
+		return msg, nil
+	}
 
 	if strings.HasPrefix(branch, autoshipPrefix) {
 		done, msg, err := s.followMR(branch, &st)
@@ -189,15 +213,13 @@ func (s *autoship) followMR(branch string, st *autoshipState) (done bool, msg st
 			return true, "", fmt.Errorf("pull main after !%s merged: %w", iid, err)
 		}
 		_, _ = s.git("branch", "-D", branch)
-		// No sudo: polkit lets the operator start the reconciler. --no-block:
-		// the deploy reports itself (notify.sh) when it is done.
-		if _, err := s.run(30*time.Second, "systemctl", "start", "--no-block", "gitops-reconciler.service"); err != nil {
-			s.say("Merged, not deploying", fmt.Sprintf("!%s merged, but the reconciler did not start: %v. It deploys on its next timer run.", iid, err), true)
-		} else {
-			s.say("Deploying", fmt.Sprintf("!%s merged; deploying it now", iid), false)
-		}
 		st.Reported = ""
-		return true, fmt.Sprintf("!%s merged; deploying", iid), nil
+		if wait := autoshipDeployGap - s.now().Sub(st.LastDeploy); wait > 0 {
+			st.PendingDeploy = iid
+			s.say("Merged", fmt.Sprintf("!%s merged; it deploys in %s (one deploy per %s)", iid, wait.Round(time.Minute), autoshipDeployGap), false)
+			return true, fmt.Sprintf("!%s merged; deploy in %s", iid, wait.Round(time.Second)), nil
+		}
+		return true, s.deploy(iid, st), nil
 	case state == "closed":
 		if key := branch + "@closed"; st.Reported != key {
 			st.Reported = key
@@ -211,6 +233,70 @@ func (s *autoship) followMR(branch string, st *autoshipState) (done bool, msg st
 		}
 	}
 	return false, "", nil
+}
+
+// deploy starts the GitOps reconciler for merged MR iid. No sudo: polkit
+// lets the operator start it. --no-block: the deploy reports itself
+// (notify.sh), and the reconciler holds it back on a low battery.
+func (s *autoship) deploy(iid string, st *autoshipState) string {
+	st.PendingDeploy, st.LastDeploy = "", s.now()
+	if _, err := s.run(30*time.Second, "systemctl", "start", "--no-block", "gitops-reconciler.service"); err != nil {
+		s.say("Merged, not deploying", fmt.Sprintf("!%s merged, but the reconciler did not start: %v. It deploys on its next timer run.", iid, err), true)
+		return fmt.Sprintf("!%s merged; reconciler did not start", iid)
+	}
+	s.say("Deploying", fmt.Sprintf("!%s merged; deploying it now", iid), false)
+	return fmt.Sprintf("!%s merged; deploying", iid)
+}
+
+// suspicious lists why a staged change should wait for approval: many
+// files deleted, a file mostly emptied, or a held path touched.
+func (s *autoship) suspicious() []string {
+	var why []string
+	names, _ := s.git("diff", "--cached", "--name-status", "--no-renames")
+	deleted := 0
+	for _, l := range strings.Split(strings.TrimSpace(names), "\n") {
+		f := strings.Fields(l)
+		if len(f) < 2 {
+			continue
+		}
+		if f[0] == "D" {
+			deleted++
+		}
+		for _, h := range heldPaths {
+			if f[1] == h || (strings.HasSuffix(h, "/") && strings.HasPrefix(f[1], h)) {
+				why = append(why, "changes "+f[1])
+			}
+		}
+	}
+	if deleted >= 5 {
+		why = append(why, fmt.Sprintf("deletes %d files", deleted))
+	}
+	numstat, _ := s.git("diff", "--cached", "--numstat", "--no-renames")
+	for _, l := range strings.Split(strings.TrimSpace(numstat), "\n") {
+		var add, del int
+		var path string
+		if n, _ := fmt.Sscanf(l, "%d\t%d\t%s", &add, &del, &path); n != 3 || del < 20 {
+			continue
+		}
+		old, err := s.git("show", "HEAD:"+path)
+		if err != nil {
+			continue
+		}
+		if lines := strings.Count(old, "\n"); lines > 0 && float64(del-add) > 0.6*float64(lines) {
+			why = append(why, fmt.Sprintf("removes %d of %d lines from %s", del-add, lines, path))
+		}
+	}
+	return why
+}
+
+// stagedKey stages everything and returns the change's hash (the same
+// one ship computes), leaving it staged.
+func (s *autoship) stagedKey() (string, error) {
+	if _, err := s.git("add", "-A"); err != nil {
+		return "", err
+	}
+	diff, _ := s.git("diff", "--cached")
+	return hashString(diff), nil
 }
 
 // ship formats, checks, commits, pushes and opens or updates the MR.
@@ -236,6 +322,15 @@ func (s *autoship) ship(branch string, files []string, st *autoshipState) (strin
 	key := hashString(diff)
 	unstage := func() { _, _ = s.git("reset", "-q") }
 
+	if why := s.suspicious(); len(why) > 0 && st.Approved != key {
+		unstage()
+		if st.Held != key {
+			st.Held = key
+			s.say("Held for approval", "This change "+strings.Join(why, "; ")+". Ship it anyway with: ivali flow autoship approve", true)
+		}
+		return "held: " + strings.Join(why, "; "), nil
+	}
+
 	if out, err := s.run(2*time.Minute, "gitleaks", "git", "--pre-commit", "--staged", "--redact", "--no-banner", "."); err != nil {
 		unstage()
 		if st.Failed != key {
@@ -252,7 +347,7 @@ func (s *autoship) ship(branch string, files []string, st *autoshipState) (strin
 		}
 		return "refused: eval", nil
 	}
-	st.Failed = ""
+	st.Failed, st.Held, st.Approved = "", "", ""
 
 	subject := autoshipSubject(files, diff)
 	if branch == "main" {
@@ -282,11 +377,22 @@ func (s *autoship) ship(branch string, files []string, st *autoshipState) (strin
 			return "", fmt.Errorf("open the MR: %w", err)
 		}
 	}
+	reboot := false
+	if s.report != nil && s.note != nil {
+		if md, rb, err := s.report(); err == nil {
+			reboot = rb
+			_ = s.note(iid, md)
+		}
+	}
 	if err := s.autoMerge(iid); err != nil {
 		s.say("Shipped, not set to merge", fmt.Sprintf("!%s is open but auto-merge was not set: %v", iid, err), true)
 		return fmt.Sprintf("!%s: %s (auto-merge not set)", iid, subject), nil
 	}
-	s.say("Shipping", fmt.Sprintf("%s\n!%s merges when CI passes, then deploys", subject, iid), false)
+	also := ""
+	if reboot {
+		also = " (needs a reboot afterwards)"
+	}
+	s.say("Shipping", fmt.Sprintf("%s\n!%s merges when CI passes, then deploys%s", subject, iid, also), false)
 	return fmt.Sprintf("!%s: %s", iid, subject), nil
 }
 
@@ -467,6 +573,14 @@ func newAutoship(repo string) *autoship {
 			return "", errors.New("the MR was created but could not be found")
 		},
 		autoMerge: func(iid string) error { return flowAutoMerge(f, iid, 3*time.Minute) },
+		report: func() (string, bool, error) {
+			im, err := computeImpact(repo, detectDefaultHost(repo))
+			return im.markdown(), im.reboot(), err
+		},
+		note: func(iid, body string) error {
+			_, err := gitRun(repo, "glab", "api", "-X", "POST", "projects/:id/merge_requests/"+iid+"/notes", "-f", "body="+body)
+			return err
+		},
 		say: func(title, body string, bad bool) {
 			kind := map[bool]string{true: "error", false: "info"}[bad]
 			_, _ = runIn(10*time.Second, "caelestia", "shell", "toaster", kind, "Autoship · "+title, strings.ReplaceAll(body, "\n", " "), "rocket_launch")
@@ -516,7 +630,7 @@ func flowAutoship(a *app.App) *cobra.Command {
 		return envOr("IVALI_REPO", filepath.Join(os.Getenv("HOME"), "prague-infrastructure"))
 	}
 	cmd := &cobra.Command{
-		Use:   "autoship [run|on|off|status]",
+		Use:   "autoship [run|on|off|status|approve]",
 		Short: "Ship saved changes automatically: MR → CI → auto-merge → deploy",
 		Long: `Autoship ships what you save in the checkout, with nothing to run.
 
@@ -531,11 +645,12 @@ It acts only on main and its own auto/ branches: on any other branch
 (feature/…, bugfix/…) it leaves your work alone.
 
   ivali flow autoship status   what it would do now
+  ivali flow autoship approve  ship a held change (deletions, secrets, CI, guardrails)
   ivali flow autoship off      pause (until on)
   ivali flow autoship on
   ivali flow autoship run      the loop (the autoship user service runs it)`,
 		Args:      cobra.MaximumNArgs(1),
-		ValidArgs: []string{"run", "on", "off", "status"},
+		ValidArgs: []string{"run", "on", "off", "status", "approve"},
 		RunE: func(_ *cobra.Command, args []string) error {
 			s := newAutoship(repoOf())
 			what := "status"
@@ -551,6 +666,20 @@ It acts only on main and its own auto/ branches: on any other branch
 					return err
 				}
 				fmt.Println("autoship paused: saved changes stay local until `ivali flow autoship on`")
+			case "approve":
+				key, err := s.stagedKey()
+				_, _ = s.git("reset", "-q")
+				if err != nil {
+					return err
+				}
+				st := s.load()
+				if st.Held != key {
+					fmt.Println("nothing held matches the current change; autoship ships it by itself if nothing is suspicious")
+					return nil
+				}
+				st.Approved = key
+				s.save(st)
+				fmt.Println("approved: the held change ships on autoship's next check")
 			case "on":
 				if err := os.Remove(s.offPath()); err != nil && !os.IsNotExist(err) {
 					return err

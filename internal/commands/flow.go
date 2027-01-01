@@ -641,6 +641,7 @@ Routes:
 		flowStatus(a),
 		flowSync(a),
 		flowAutoship(a),
+		flowImpact(a),
 	)
 
 	return cmd

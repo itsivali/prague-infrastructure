@@ -85,6 +85,9 @@ type Server struct {
 	// schedules (schedules.go). appURL is the phone app's address, opened
 	// when a push is tapped.
 	previews previewAudits
+	// keepDir holds keep-or-revert's pending-keep.json and keep (v1_keep.go;
+	// "": /var/lib/deployment).
+	keepDir string
 	// focus is the Focus modes (v1_focus.go); nil: none declared.
 	focus         operations.FocusService
 	notifier      Notifier

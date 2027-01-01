@@ -78,5 +78,10 @@ in
 
     # Non-restricted: open globally
     networking.firewall.allowedTCPPorts = lib.mkIf (!cfg.tailscaleOnly) [ cfg.port ];
+
+    # The firewall is decided above. services.openssh otherwise opens its
+    # ports on every interface (openFirewall defaults to true), which undid
+    # tailscaleOnly: SSH was reachable on Wi-Fi.
+    services.openssh.openFirewall = false;
   };
 }

@@ -60,7 +60,11 @@ func newFakeShip(t *testing.T) *fakeShip {
 			return "42", nil
 		},
 		autoMerge: func(iid string) error { fs.autoMerge = append(fs.autoMerge, iid); return nil },
-		say:       func(title, body string, bad bool) { fs.said = append(fs.said, title) },
+		report: func() (string, bool, error) {
+			return "**What this changes on prague**\n- Added (1): obsidian", false, nil
+		},
+		note: func(iid, body string) error { fs.ran = append(fs.ran, "note !"+iid+" "+body); return nil },
+		say:  func(title, body string, bad bool) { fs.said = append(fs.said, title) },
 	}
 	return fs
 }
@@ -111,7 +115,7 @@ func TestAutoship_AddingAPackageShipsIt(t *testing.T) {
 		t.Errorf("branch = %q", b)
 	}
 	ran := strings.Join(fs.ran, "\n")
-	for _, want := range []string{"ivali-fmt packages/gui/notes.nix", "gitleaks git --pre-commit --staged", "nix eval --raw .#nixosConfigurations.prague", "create MR feat(packages): add obsidian"} {
+	for _, want := range []string{"ivali-fmt packages/gui/notes.nix", "gitleaks git --pre-commit --staged", "nix eval --raw .#nixosConfigurations.prague", "create MR feat(packages): add obsidian", "note !42 **What this changes on prague**"} {
 		if !strings.Contains(ran, want) {
 			t.Errorf("did not run %q:\n%s", want, ran)
 		}
@@ -294,5 +298,98 @@ esac
 		if got := strings.Contains(string(calls), "mr merge 7 --auto-merge --remove-source-branch --yes"); got != c.merged {
 			t.Errorf("%s: merge called = %v:\n%s", c.pipeline, got, calls)
 		}
+	}
+}
+
+func TestAutoship_HoldsSuspiciousChangesUntilApproved(t *testing.T) {
+	fs := newFakeShip(t)
+	fs.edit(t, "flake.lock", "{}\n", 5*time.Minute)
+	if msg, err := fs.tick(); err != nil || !strings.HasPrefix(msg, "held: changes flake.lock") {
+		t.Fatalf("tick: %q %v", msg, err)
+	}
+	if msg, _ := fs.tick(); !strings.HasPrefix(msg, "held") || len(fs.said) != 1 || fs.said[0] != "Held for approval" {
+		t.Errorf("second tick: %q, said %v", msg, fs.said)
+	}
+	if fs.branch(t) != "main" {
+		t.Fatalf("a held change was branched")
+	}
+
+	// `ivali flow autoship approve`: the same change now ships.
+	key, err := fs.stagedKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = fs.git("reset", "-q")
+	st := fs.load()
+	if st.Held != key {
+		t.Fatalf("held %q, approving %q", st.Held, key)
+	}
+	st.Approved = key
+	fs.save(st)
+	if msg, err := fs.tick(); err != nil || !strings.HasPrefix(msg, "!42: ") {
+		t.Errorf("approved change: %q %v", msg, err)
+	}
+}
+
+func TestAutoship_HoldsMassDeletionAndEmptiedFiles(t *testing.T) {
+	fs := newFakeShip(t)
+	big := strings.Repeat("line\n", 50)
+	for i := range 6 {
+		fs.edit(t, fmt.Sprintf("docs/f%d.md", i), big, time.Hour)
+	}
+	if _, err := fs.git("add", "-A"); err != nil {
+		t.Fatal(err)
+	}
+	if err := fs.commit("docs"); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 5 {
+		_ = os.Remove(filepath.Join(fs.repo, fmt.Sprintf("docs/f%d.md", i)))
+	}
+	fs.edit(t, "docs/f5.md", "line\n", 5*time.Minute)
+	msg, err := fs.tick()
+	if err != nil || !strings.Contains(msg, "deletes 5 files") || !strings.Contains(msg, "removes 49 of 50 lines from docs/f5.md") {
+		t.Errorf("tick: %q %v", msg, err)
+	}
+}
+
+func TestAutoship_OneDeployPerGap(t *testing.T) {
+	fs := newFakeShip(t)
+	now := fs.now()
+	clock := now
+	fs.now = func() time.Time { return clock }
+	ship := func(name string) string {
+		t.Helper()
+		fs.edit(t, "packages/cli/"+name+".nix", "{ pkgs, ... }: { ivali.apps.cli = [ pkgs."+name+" ]; }\n", 5*time.Minute)
+		if _, err := fs.tick(); err != nil {
+			t.Fatal(err)
+		}
+		b := fs.branch(t)
+		if _, err := fs.git("push", "-q", "origin", b+":main"); err != nil {
+			t.Fatal(err)
+		}
+		fs.mrs[b].state = "merged"
+		msg, err := fs.tick()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return msg
+	}
+	if msg := ship("jq"); msg != "!42 merged; deploying" {
+		t.Fatalf("first: %q", msg)
+	}
+	clock = clock.Add(3 * time.Minute)
+	if msg := ship("fd"); !strings.HasPrefix(msg, "!42 merged; deploy in 7m") {
+		t.Fatalf("second, 3 minutes later: %q", msg)
+	}
+	if n := strings.Count(strings.Join(fs.ran, "\n"), "gitops-reconciler"); n != 1 {
+		t.Errorf("%d deploys started, want 1 so far", n)
+	}
+	clock = clock.Add(8 * time.Minute)
+	if msg, _ := fs.tick(); msg != "!42 merged; deploying" {
+		t.Errorf("after the gap: %q", msg)
+	}
+	if n := strings.Count(strings.Join(fs.ran, "\n"), "gitops-reconciler"); n != 2 {
+		t.Errorf("%d deploys started, want 2", n)
 	}
 }

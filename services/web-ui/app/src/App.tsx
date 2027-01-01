@@ -2,6 +2,7 @@ import { ArrowUpRight, Camera, Download, Lock, LockOpen, Pause, Power, Radio, Re
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { JobLog } from "@/components/JobLog";
+import { KeepBanner } from "@/components/KeepBanner";
 import { AutomatePanel } from "@/components/panels/AutomatePanel";
 import { DesktopPanel } from "@/components/panels/DesktopPanel";
 import { FocusPanel } from "@/components/panels/FocusPanel";
@@ -255,6 +256,7 @@ export default function App() {
         </section>
 
         <div className="space-y-14">
+          <KeepBanner act={act} />
           <FocusPanel index={2} act={act} />
           {/* 02 — deploy */}
           <Section id="deploy" index={3} eyebrow="Deploy" title="Ship and recover">
