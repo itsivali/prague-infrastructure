@@ -17,13 +17,16 @@ set -euo pipefail
 
 cache_script="${1:?usage: nixos-exporter-cache.sh <nixos-exporter-cache.sh>}"
 # The validity check needs Prometheus's own parser (pkgs.prometheus.cli).
-command -v promtool >/dev/null || { echo "FAIL - promtool not on PATH"; exit 1; }
+command -v promtool >/dev/null || {
+  echo "FAIL - promtool not on PATH"
+  exit 1
+}
 fail=0
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/nix" <<EOF
+cat >"$tmp/bin/nix" <<EOF
 #!/bin/sh
 [ "\${STUB_NIX_FAIL:-0}" = 1 ] && exit 1
 case "\$*" in
@@ -31,17 +34,17 @@ case "\$*" in
   *) echo "unexpected nix \$*" >&2; exit 1 ;;
 esac
 EOF
-printf '#!/bin/sh\necho du >> "%s/du.log"\nprintf "999\\t/nix/store\\n"\n' "$tmp" > "$tmp/bin/du"
+printf '#!/bin/sh\necho du >> "%s/du.log"\nprintf "999\\t/nix/store\\n"\n' "$tmp" >"$tmp/bin/du"
 chmod +x "$tmp/bin"/*
 
 printf '{"nodes":{"root":{},"nixpkgs":{},"home-manager":{},"sops-nix":{},"caelestia":{}},"root":"root","version":7}\n' \
-  > "$tmp/flake.lock"
+  >"$tmp/flake.lock"
 
 run() { # run [env...] -> rc; output in $tmp/metrics
   rm -f "$tmp/metrics" "$tmp/du.log"
   set +e
   env PATH="$tmp/bin:$PATH" EXPORTER_CACHE_FILE="$tmp/metrics" \
-    NIXOS_FLAKE_LOCK="$tmp/flake.lock" "$@" bash "$cache_script" > "$tmp/out.log" 2>&1
+    NIXOS_FLAKE_LOCK="$tmp/flake.lock" "$@" bash "$cache_script" >"$tmp/out.log" 2>&1
   rc=$?
   set -e
 }
@@ -57,7 +60,7 @@ check() { # check <desc> <expected> <actual>
   fi
 }
 
-valid() { promtool check metrics < "$tmp/metrics" >/dev/null 2>&1 && echo yes || echo no; }
+valid() { promtool check metrics <"$tmp/metrics" >/dev/null 2>&1 && echo yes || echo no; }
 
 run
 check "exits 0" "0" "$rc"
@@ -72,5 +75,9 @@ check "sources unavailable: still valid exposition" yes "$(valid)"
 check "sources unavailable: store size 0" "0" "$(metric nixos_store_size_bytes)"
 check "sources unavailable: flake inputs 0" "0" "$(metric nixos_flake_inputs)"
 
-[[ "$fail" == 0 ]] || { echo "--- metrics"; cat "$tmp/metrics" 2>/dev/null; cat "$tmp/out.log"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- metrics"
+  cat "$tmp/metrics" 2>/dev/null
+  cat "$tmp/out.log"
+}
 exit "$fail"

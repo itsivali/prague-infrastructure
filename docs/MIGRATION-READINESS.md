@@ -70,43 +70,43 @@ The program consists of two tracks.
 
 The desktop migration covers:
 
-* GNOME removal;
-* KDE Plasma installation;
-* SDDM/session management;
-* KDE configuration;
-* KWin;
-* Wayland/X11 compatibility;
-* KDE portals;
-* D-Bus;
-* PipeWire/WirePlumber;
-* Bluetooth;
-* NetworkManager;
-* external displays;
-* suspend/resume;
-* screen sharing;
-* camera/microphone;
-* remote GUI access;
-* application integration;
-* Firefox/Sidebery;
-* desktop theming;
-* resource consumption.
+- GNOME removal;
+- KDE Plasma installation;
+- SDDM/session management;
+- KDE configuration;
+- KWin;
+- Wayland/X11 compatibility;
+- KDE portals;
+- D-Bus;
+- PipeWire/WirePlumber;
+- Bluetooth;
+- NetworkManager;
+- external displays;
+- suspend/resume;
+- screen sharing;
+- camera/microphone;
+- remote GUI access;
+- application integration;
+- Firefox/Sidebery;
+- desktop theming;
+- resource consumption.
 
 ### Track B — Runtime
 
 The runtime migration covers:
 
-* Go service contracts;
-* Elixir/OTP architecture;
-* supervision trees;
-* service boundaries;
-* observability;
-* state ownership;
-* infrastructure adapters;
-* systemd integration;
-* Nix packaging;
-* deployment;
-* rollback;
-* eventual retirement of selected Go services.
+- Go service contracts;
+- Elixir/OTP architecture;
+- supervision trees;
+- service boundaries;
+- observability;
+- state ownership;
+- infrastructure adapters;
+- systemd integration;
+- Nix packaging;
+- deployment;
+- rollback;
+- eventual retirement of selected Go services.
 
 ---
 
@@ -118,12 +118,12 @@ Neither migration begins from an unknown baseline.
 
 The existing system must first be:
 
-* reproducible;
-* testable;
-* observable;
-* secure;
-* recoverable;
-* architecturally enforceable.
+- reproducible;
+- testable;
+- observable;
+- secure;
+- recoverable;
+- architecturally enforceable.
 
 ---
 
@@ -182,13 +182,13 @@ Elixir/OTP
 
 Elixir may eventually provide:
 
-* orchestration;
-* automation;
-* health coordination;
-* reconciliation;
-* event processing;
-* service APIs;
-* platform control-plane functionality.
+- orchestration;
+- automation;
+- health coordination;
+- reconciliation;
+- event processing;
+- service APIs;
+- platform control-plane functionality.
 
 It must not become a second desktop framework.
 
@@ -256,24 +256,24 @@ The target desktop architecture is:
 
 KDE must provide:
 
-* reliable login;
-* reliable logout;
-* suspend/resume;
-* display management;
-* audio;
-* microphone;
-* camera;
-* Bluetooth;
-* Wi-Fi;
-* screen sharing;
-* desktop notifications;
-* application launching;
-* clipboard;
-* file integration;
-* portals;
-* authentication prompts;
-* remote GUI access;
-* acceptable idle resource consumption.
+- reliable login;
+- reliable logout;
+- suspend/resume;
+- display management;
+- audio;
+- microphone;
+- camera;
+- Bluetooth;
+- Wi-Fi;
+- screen sharing;
+- desktop notifications;
+- application launching;
+- clipboard;
+- file integration;
+- portals;
+- authentication prompts;
+- remote GUI access;
+- acceptable idle resource consumption.
 
 ---
 
@@ -283,28 +283,28 @@ The target visual environment is based on the **Garuda Mokka** design direction.
 
 The theme is presentation only; it must not compromise:
 
-* accessibility;
-* stability;
-* updateability;
-* performance;
-* security;
-* maintainability.
+- accessibility;
+- stability;
+- updateability;
+- performance;
+- security;
+- maintainability.
 
 The KDE migration must maintain a coherent experience across:
 
-* Plasma;
-* KWin;
-* application styling;
-* GTK applications;
-* Qt applications;
-* icons;
-* fonts;
-* cursor;
-* terminal;
-* file manager;
-* browser;
-* notifications;
-* login/session experience.
+- Plasma;
+- KWin;
+- application styling;
+- GTK applications;
+- Qt applications;
+- icons;
+- fonts;
+- cursor;
+- terminal;
+- file manager;
+- browser;
+- notifications;
+- login/session experience.
 
 The desired result is a cohesive KDE workstation rather than a collection of independently themed applications.
 
@@ -334,21 +334,21 @@ The migration must identify and remove obsolete GNOME dependencies rather than l
 
 ### Examples of migration areas
 
-* application launcher;
-* desktop menu;
-* dock/panel;
-* notifications;
-* settings;
-* file management;
-* authentication dialogs;
-* screen capture;
-* screenshot tooling;
-* clipboard;
-* power management;
-* display management;
-* network UI;
-* Bluetooth UI;
-* audio controls.
+- application launcher;
+- desktop menu;
+- dock/panel;
+- notifications;
+- settings;
+- file management;
+- authentication dialogs;
+- screen capture;
+- screenshot tooling;
+- clipboard;
+- power management;
+- display management;
+- network UI;
+- Bluetooth UI;
+- audio controls.
 
 ---
 
@@ -358,17 +358,17 @@ Firefox remains a first-class application.
 
 The desktop migration must preserve:
 
-* Firefox profile;
-* bookmarks;
-* extensions;
-* Sidebery;
-* vertical-tab workflow;
-* microphone permissions;
-* camera permissions;
-* screen sharing;
-* PipeWire integration;
-* KDE portal integration;
-* hardware acceleration where supported.
+- Firefox profile;
+- bookmarks;
+- extensions;
+- Sidebery;
+- vertical-tab workflow;
+- microphone permissions;
+- camera permissions;
+- screen sharing;
+- PipeWire integration;
+- KDE portal integration;
+- hardware acceleration where supported.
 
 The migration must not assume that a browser working under GNOME automatically works correctly under KDE.
 
@@ -399,12 +399,12 @@ Phone / Windows App
 
 Remote access must be:
 
-* private by default;
-* Tailscale-restricted where possible;
-* authenticated;
-* encrypted;
-* auditable;
-* independently disableable.
+- private by default;
+- Tailscale-restricted where possible;
+- authenticated;
+- encrypted;
+- auditable;
+- independently disableable.
 
 Remote GUI access must not expose an unnecessary public RDP service.
 
@@ -416,15 +416,15 @@ KDE migration must preserve the existing security model.
 
 The migration must not weaken:
 
-* SOPS/age;
-* AppArmor;
-* nftables;
-* SSH hardening;
-* sudo/polkit;
-* Tailscale ACLs;
-* service sandboxing;
-* secret handling;
-* filesystem permissions.
+- SOPS/age;
+- AppArmor;
+- nftables;
+- SSH hardening;
+- sudo/polkit;
+- Tailscale ACLs;
+- service sandboxing;
+- secret handling;
+- filesystem permissions.
 
 KDE-specific services must receive only the privileges they require.
 
@@ -436,26 +436,26 @@ KDE-specific services must receive only the privileges they require.
 
 Before removing GNOME:
 
-* [ ] All GNOME packages are inventoried.
-* [ ] GNOME services are identified.
-* [ ] GNOME extensions are inventoried.
-* [ ] GNOME-specific configuration is identified.
-* [ ] GNOME-specific environment variables are identified.
-* [ ] GNOME-specific portals/services are identified.
-* [ ] GNOME dependencies of applications are identified.
-* [ ] Required functionality has a KDE-compatible implementation or an explicit independent implementation.
+- [ ] All GNOME packages are inventoried.
+- [ ] GNOME services are identified.
+- [ ] GNOME extensions are inventoried.
+- [ ] GNOME-specific configuration is identified.
+- [ ] GNOME-specific environment variables are identified.
+- [ ] GNOME-specific portals/services are identified.
+- [ ] GNOME dependencies of applications are identified.
+- [ ] Required functionality has a KDE-compatible implementation or an explicit independent implementation.
 
 ---
 
 ## D2 — KDE Installation
 
-* [ ] KDE Plasma evaluates from the flake.
-* [ ] KDE configuration is declarative.
-* [ ] SDDM configuration is declarative.
-* [ ] Plasma session starts successfully.
-* [ ] Wayland session is tested.
-* [ ] X11 fallback is understood and tested where required.
-* [ ] No undocumented manual configuration is required.
+- [ ] KDE Plasma evaluates from the flake.
+- [ ] KDE configuration is declarative.
+- [ ] SDDM configuration is declarative.
+- [ ] Plasma session starts successfully.
+- [ ] Wayland session is tested.
+- [ ] X11 fallback is understood and tested where required.
+- [ ] No undocumented manual configuration is required.
 
 ---
 
@@ -463,52 +463,52 @@ Before removing GNOME:
 
 The following must be tested on real hardware:
 
-* [ ] Wi-Fi.
-* [ ] Bluetooth.
-* [ ] Ethernet where applicable.
-* [ ] Audio output.
-* [ ] Microphone.
-* [ ] Camera.
-* [ ] Screen sharing.
-* [ ] External display.
-* [ ] Display scaling.
-* [ ] Brightness.
-* [ ] Suspend.
-* [ ] Resume.
-* [ ] Power management.
-* [ ] Keyboard.
-* [ ] Touchpad.
-* [ ] Clipboard.
-* [ ] Notifications.
-* [ ] File management.
-* [ ] Application launching.
+- [ ] Wi-Fi.
+- [ ] Bluetooth.
+- [ ] Ethernet where applicable.
+- [ ] Audio output.
+- [ ] Microphone.
+- [ ] Camera.
+- [ ] Screen sharing.
+- [ ] External display.
+- [ ] Display scaling.
+- [ ] Brightness.
+- [ ] Suspend.
+- [ ] Resume.
+- [ ] Power management.
+- [ ] Keyboard.
+- [ ] Touchpad.
+- [ ] Clipboard.
+- [ ] Notifications.
+- [ ] File management.
+- [ ] Application launching.
 
 ---
 
 ## D4 — Browser/Media
 
-* [ ] Firefox launches.
-* [ ] Sidebery works.
-* [ ] Vertical tabs work.
-* [ ] Microphone permissions work.
-* [ ] Camera permissions work.
-* [ ] Google Meet works.
-* [ ] Screen sharing works.
-* [ ] PipeWire audio works.
-* [ ] WirePlumber device management works.
+- [ ] Firefox launches.
+- [ ] Sidebery works.
+- [ ] Vertical tabs work.
+- [ ] Microphone permissions work.
+- [ ] Camera permissions work.
+- [ ] Google Meet works.
+- [ ] Screen sharing works.
+- [ ] PipeWire audio works.
+- [ ] WirePlumber device management works.
 
 ---
 
 ## D5 — Remote Desktop
 
-* [ ] Remote KDE session is accessible.
-* [ ] Tailscale transport works.
-* [ ] Authentication works.
-* [ ] Clipboard behavior is understood.
-* [ ] Audio behavior is understood.
-* [ ] Display behavior is acceptable.
-* [ ] Session isolation is correct.
-* [ ] Public exposure is not required.
+- [ ] Remote KDE session is accessible.
+- [ ] Tailscale transport works.
+- [ ] Authentication works.
+- [ ] Clipboard behavior is understood.
+- [ ] Audio behavior is understood.
+- [ ] Display behavior is acceptable.
+- [ ] Session isolation is correct.
+- [ ] Public exposure is not required.
 
 ---
 
@@ -518,22 +518,22 @@ The desktop and runtime migrations share one security architecture.
 
 Required:
 
-* [ ] Secrets remain exclusively under the approved SOPS/age model.
-* [ ] No secrets are embedded into Nix derivations.
-* [ ] No credentials are placed in KDE configuration files.
-* [ ] No credentials are embedded in Elixir configuration.
-* [ ] Runtime secrets are delivered through the approved runtime mechanism.
-* [ ] AppArmor policies are updated where required.
-* [ ] nftables ownership remains singular.
-* [ ] Tailscale ACLs remain authoritative.
-* [ ] Service privileges are minimized.
-* [ ] Security scanning remains green.
+- [ ] Secrets remain exclusively under the approved SOPS/age model.
+- [ ] No secrets are embedded into Nix derivations.
+- [ ] No credentials are placed in KDE configuration files.
+- [ ] No credentials are embedded in Elixir configuration.
+- [ ] Runtime secrets are delivered through the approved runtime mechanism.
+- [ ] AppArmor policies are updated where required.
+- [ ] nftables ownership remains singular.
+- [ ] Tailscale ACLs remain authoritative.
+- [ ] Service privileges are minimized.
+- [ ] Security scanning remains green.
 
 ### Break-glass
 
-* [ ] SOPS break-glass recovery mechanism decided.
-* [ ] Recovery procedure documented.
-* [ ] Recovery procedure tested.
+- [ ] SOPS break-glass recovery mechanism decided.
+- [ ] Recovery procedure documented.
+- [ ] Recovery procedure tested.
 
 ---
 
@@ -569,19 +569,19 @@ The architecture briefing must define:
 
 ### Runtime
 
-* OTP application boundaries;
-* supervision trees;
-* process ownership;
-* restart strategies;
-* graceful shutdown;
-* failure isolation.
+- OTP application boundaries;
+- supervision trees;
+- process ownership;
+- restart strategies;
+- graceful shutdown;
+- failure isolation.
 
 ### Domains
 
-* domain ownership;
-* dependency direction;
-* forbidden dependencies;
-* cross-domain interfaces.
+- domain ownership;
+- dependency direction;
+- forbidden dependencies;
+- cross-domain interfaces.
 
 ### Services
 
@@ -663,20 +663,20 @@ systemd
 
 systemd handles:
 
-* process startup;
-* service restart;
-* OS-level sandboxing;
-* dependencies;
-* shutdown;
-* resource controls.
+- process startup;
+- service restart;
+- OS-level sandboxing;
+- dependencies;
+- shutdown;
+- resource controls.
 
 OTP handles:
 
-* process supervision;
-* application-level failure isolation;
-* worker lifecycle;
-* internal concurrency;
-* internal recovery.
+- process supervision;
+- application-level failure isolation;
+- worker lifecycle;
+- internal concurrency;
+- internal recovery.
 
 ---
 
@@ -684,17 +684,17 @@ OTP handles:
 
 Before replacing a Go service:
 
-* [ ] Go implementation is stable.
-* [ ] Contract tests exist.
-* [ ] Elixir implementation passes contract tests.
-* [ ] Architecture checks pass.
-* [ ] Security checks pass.
-* [ ] Observability is equivalent.
-* [ ] State ownership is unchanged or explicitly migrated.
-* [ ] Failure behavior is tested.
-* [ ] Recovery behavior is tested.
-* [ ] Deployment is tested.
-* [ ] Rollback is tested.
+- [ ] Go implementation is stable.
+- [ ] Contract tests exist.
+- [ ] Elixir implementation passes contract tests.
+- [ ] Architecture checks pass.
+- [ ] Security checks pass.
+- [ ] Observability is equivalent.
+- [ ] State ownership is unchanged or explicitly migrated.
+- [ ] Failure behavior is tested.
+- [ ] Recovery behavior is tested.
+- [ ] Deployment is tested.
+- [ ] Rollback is tested.
 
 ---
 
@@ -720,13 +720,13 @@ There must be no uncontrolled dual ownership of authoritative state.
 
 The migration must explicitly identify:
 
-* writer;
-* reader;
-* authority;
-* comparison mechanism;
-* discrepancy handling;
-* cutover mechanism;
-* rollback mechanism.
+- writer;
+- reader;
+- authority;
+- comparison mechanism;
+- discrepancy handling;
+- cutover mechanism;
+- rollback mechanism.
 
 ---
 
@@ -736,17 +736,17 @@ Both migration tracks must use the existing observability architecture.
 
 Required signals include:
 
-* service health;
-* system health;
-* logs;
-* metrics;
-* deployment status;
-* rollback state;
-* desktop health;
-* network health;
-* audio health;
-* display health;
-* resource consumption.
+- service health;
+- system health;
+- logs;
+- metrics;
+- deployment status;
+- rollback state;
+- desktop health;
+- network health;
+- audio health;
+- display health;
+- resource consumption.
 
 Observability remains a **consumer of system state**, not the owner of another domain's state.
 
@@ -776,13 +776,13 @@ The system must not repeatedly restart a failing component indefinitely.
 
 Recovery requires:
 
-* retry limits;
-* backoff;
-* hysteresis;
-* health verification;
-* escalation;
-* rollback;
-* operator visibility.
+- retry limits;
+- backoff;
+- hysteresis;
+- health verification;
+- escalation;
+- rollback;
+- operator visibility.
 
 A transient Wi-Fi failure, for example, must not trigger an unrelated system-generation rollback.
 
@@ -869,14 +869,14 @@ NixOS
 
 Operate KDE long enough to validate:
 
-* hardware;
-* networking;
-* audio;
-* display;
-* browser;
-* remote access;
-* power;
-* resource usage.
+- hardware;
+- networking;
+- audio;
+- display;
+- browser;
+- remote access;
+- power;
+- resource usage.
 
 ## Stage 4 — Approve Elixir Architecture
 
@@ -998,29 +998,29 @@ No undocumented manual fixes are acceptable.
 
 Migration entry is authorized only when:
 
-* [ ] Existing NixOS baseline is green.
-* [ ] Regression suite is green.
-* [ ] Security baseline is green.
-* [ ] Architecture enforcement is green.
-* [ ] GNOME dependencies are fully inventoried.
-* [ ] KDE evaluates declaratively.
-* [ ] KDE session works on real hardware.
-* [ ] Audio and microphone work.
-* [ ] Camera/screen sharing work.
-* [ ] Wi-Fi/Bluetooth work.
-* [ ] External displays work.
-* [ ] Suspend/resume works.
-* [ ] Firefox/Sidebery work.
-* [ ] Remote GUI access works securely.
-* [ ] KDE resource usage is acceptable.
-* [ ] SOPS break-glass strategy is resolved.
-* [ ] Elixir/OTP target architecture is approved.
-* [ ] Service contracts are migration-ready.
-* [ ] Elixir architecture enforcement is implemented.
-* [ ] Dual-run strategy exists.
-* [ ] Rollback is demonstrated.
-* [ ] CI enforces the required boundaries.
-* [ ] Fresh checkout reaches the green baseline.
+- [ ] Existing NixOS baseline is green.
+- [ ] Regression suite is green.
+- [ ] Security baseline is green.
+- [ ] Architecture enforcement is green.
+- [ ] GNOME dependencies are fully inventoried.
+- [ ] KDE evaluates declaratively.
+- [ ] KDE session works on real hardware.
+- [ ] Audio and microphone work.
+- [ ] Camera/screen sharing work.
+- [ ] Wi-Fi/Bluetooth work.
+- [ ] External displays work.
+- [ ] Suspend/resume works.
+- [ ] Firefox/Sidebery work.
+- [ ] Remote GUI access works securely.
+- [ ] KDE resource usage is acceptable.
+- [ ] SOPS break-glass strategy is resolved.
+- [ ] Elixir/OTP target architecture is approved.
+- [ ] Service contracts are migration-ready.
+- [ ] Elixir architecture enforcement is implemented.
+- [ ] Dual-run strategy exists.
+- [ ] Rollback is demonstrated.
+- [ ] CI enforces the required boundaries.
+- [ ] Fresh checkout reaches the green baseline.
 
 ---
 
@@ -1111,4 +1111,3 @@ The goal is not simply to replace GNOME or rewrite Go.
 The goal is to evolve the platform without losing:
 
 **reproducibility → security → observability → testability → recoverability → architectural integrity → operational simplicity.**
-

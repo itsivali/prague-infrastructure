@@ -57,21 +57,21 @@ set -e
 
 bin="$tmp/bin"
 mkdir -p "$bin"
-cat > "$bin/systemctl" <<EOF
+cat >"$bin/systemctl" <<EOF
 #!/bin/sh
 case "\$1" in
   is-system-running) echo "\${STUB_STATE:-running}" ;;
 esac
 exit 0
 EOF
-cat > "$bin/gitlab-runner" <<'EOF'
+cat >"$bin/gitlab-runner" <<'EOF'
 #!/bin/sh
 case "$*" in
   *verify*) echo 'Verifying runner... is valid' ;;
   *list*) echo '{"Executor":"shell","URL":"https://gitlab.com"}' ;;
 esac
 EOF
-cat > "$bin/curl" <<EOF
+cat >"$bin/curl" <<EOF
 #!/bin/sh
 printf '%s\n' "\$*" >> "$tmp/argv.log"
 for a in "\$@"; do case "\$a" in https://*) echo "\$a" >> "$tmp/curl.log" ;; esac; done
@@ -79,10 +79,10 @@ case "\$*" in *"--header @-"*) cat >/dev/null ;; esac
 case "\$*" in *http_code*) printf '%s' "\${STUB_HTTP_CODE:-200}" ;; esac
 exit 0
 EOF
-printf '#!/bin/sh\nexit 0\n' > "$bin/nix"
+printf '#!/bin/sh\nexit 0\n' >"$bin/nix"
 chmod +x "$bin"/*
-printf '[[runners]]\n' > "$tmp/config.toml"
-printf 'glpat-test\n' > "$tmp/token"
+printf '[[runners]]\n' >"$tmp/config.toml"
+printf 'glpat-test\n' >"$tmp/token"
 
 run_health() { # run_health <state> -> sets rc, state file at $tmp/state.json
   rm -f "$tmp/curl.log" "$tmp/state.json" "$tmp/argv.log"
@@ -95,7 +95,7 @@ run_health() { # run_health <state> -> sets rc, state file at $tmp/state.json
     GITLAB_RUNNER_CONFIG="$tmp/config.toml" \
     GITLAB_TOKEN_FILE="$tmp/token" \
     RUNNER_HEALTH_STATE_FILE="$tmp/state.json" \
-    bash "$health" > "$tmp/out.log" 2>&1
+    bash "$health" >"$tmp/out.log" 2>&1
   rc=$?
   set -e
 }
@@ -129,5 +129,8 @@ check "booting system is reported as a warning" "yes" \
 run_health maintenance
 check "other non-running states still fail" "1" "$rc"
 
-[[ "$fail" == 0 ]] || { echo "--- last run output"; cat "$tmp/out.log"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- last run output"
+  cat "$tmp/out.log"
+}
 exit "$fail"

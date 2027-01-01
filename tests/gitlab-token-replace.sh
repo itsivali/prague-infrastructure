@@ -35,14 +35,14 @@ export SOPS_AGE_KEY_FILE="$tmp/age.key"
 age-keygen -o "$SOPS_AGE_KEY_FILE" 2>/dev/null
 recipient="$(grep -o 'age1[0-9a-z]*' "$SOPS_AGE_KEY_FILE" | head -1)"
 mkdir -p "$tmp/repo/secrets"
-printf 'creation_rules:\n  - path_regex: secrets/.*\\.yaml$\n    age: %s\n' "$recipient" > "$tmp/repo/.sops.yaml"
-printf 'gitlab_token: glpat-OLDOLDOLDOLDOLDOLDOLD\nrunner_note: keep-me\n' > "$tmp/plain.yaml"
-(cd "$tmp/repo" && sops --encrypt --filename-override secrets/gitlab.yaml "$tmp/plain.yaml" > secrets/gitlab.yaml)
+printf 'creation_rules:\n  - path_regex: secrets/.*\\.yaml$\n    age: %s\n' "$recipient" >"$tmp/repo/.sops.yaml"
+printf 'gitlab_token: glpat-OLDOLDOLDOLDOLDOLDOLD\nrunner_note: keep-me\n' >"$tmp/plain.yaml"
+(cd "$tmp/repo" && sops --encrypt --filename-override secrets/gitlab.yaml "$tmp/plain.yaml" >secrets/gitlab.yaml)
 cp "$tmp/repo/secrets/gitlab.yaml" "$tmp/original.yaml"
 
 # curl stub: GitLab as seen by the token in the PRIVATE-TOKEN header (stdin).
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/curl" <<EOF
+cat >"$tmp/bin/curl" <<EOF
 #!/bin/sh
 printf '%s\n' "\$*" >> "$tmp/argv.log"
 case "\$*" in *"--header @-"*|*"-H @-"*) cat >/dev/null ;; esac
@@ -70,7 +70,7 @@ replace() { # replace <token> [env...] -> rc; output in $tmp/out.log
   set +e
   printf '%s\n' "$token" | env PATH="$tmp/bin:$PATH" GITLAB_API_BASE="https://gitlab.example/api/v4" \
     "$@" bash "$scripts/gitlab-token-replace.sh" --sops-file "$tmp/repo/secrets/gitlab.yaml" --no-browser \
-    > "$tmp/out.log" 2>&1
+    >"$tmp/out.log" 2>&1
   rc=$?
   set -e
 }
@@ -98,5 +98,8 @@ check "valid token: never printed" no "$(grep -q "$NEW" "$tmp/out.log" && echo y
 check "valid token: never on curl's command line" no "$(grep -q "$NEW" "$tmp/argv.log" && echo yes || echo no)"
 check "valid token: expiry reported" yes "$(grep -q '2027-12-23' "$tmp/out.log" && echo yes || echo no)"
 
-[[ "$fail" == 0 ]] || { echo "--- out"; cat "$tmp/out.log"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- out"
+  cat "$tmp/out.log"
+}
 exit "$fail"

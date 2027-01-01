@@ -84,7 +84,7 @@ rollback_target() {
     n="${link##*/system-}"
     n="${n%-link}"
     [[ "$n" =~ ^[0-9]+$ ]] || continue
-    if (( n < running_gen && n > best_gen )); then
+    if ((n < running_gen && n > best_gen)); then
       best_gen="$n"
       best="$(readlink -f "$link")"
     fi
@@ -96,8 +96,8 @@ rollback_target() {
 # Activate <target> as the running and boot-default system (root only).
 rollback_activate_direct() {
   local target="$1"
-  nix-env -p /nix/var/nix/profiles/system --set "$target" \
-    && "$target/bin/switch-to-configuration" switch
+  nix-env -p /nix/var/nix/profiles/system --set "$target" &&
+    "$target/bin/switch-to-configuration" switch
 }
 
 # rollback_activate <target>: root activates directly; an unprivileged
@@ -127,7 +127,7 @@ fi
 
 # Opened read-only: flock needs no write access, so a lock file the other
 # caller created still locks.
-[[ -e "$ROLLBACK_LOCK" ]] || : > "$ROLLBACK_LOCK"
+[[ -e "$ROLLBACK_LOCK" ]] || : >"$ROLLBACK_LOCK"
 exec 9<"$ROLLBACK_LOCK"
 if ! flock -n 9; then
   log "Another rollback is already running — exiting."
@@ -148,8 +148,8 @@ LAST="${COOLDOWN_STATE_DIR}/last-remediation"
 if [[ -z "${ROLLBACK_TARGET:-}" && -f "$LAST" ]]; then
   LAST_EPOCH="$(cat "$LAST" 2>/dev/null || echo 0)"
   NOW_EPOCH="$(date +%s)"
-  if [[ "$LAST_EPOCH" =~ ^[0-9]+$ ]] && (( NOW_EPOCH - LAST_EPOCH < COOLDOWN_SECONDS )); then
-    remaining=$(( COOLDOWN_SECONDS - (NOW_EPOCH - LAST_EPOCH) ))
+  if [[ "$LAST_EPOCH" =~ ^[0-9]+$ ]] && ((NOW_EPOCH - LAST_EPOCH < COOLDOWN_SECONDS)); then
+    remaining=$((COOLDOWN_SECONDS - (NOW_EPOCH - LAST_EPOCH)))
     log "Rollback cooldown active — last remediation $(date -d @"$LAST_EPOCH" -Iseconds 2>/dev/null || echo "$LAST_EPOCH"); skipping for ${remaining}s."
     exit 0
   fi
@@ -162,8 +162,8 @@ fi
 # `nix-env --list-generations` needs the root-owned profile lock.
 PROFILES="${ROLLBACK_PROFILES:-/nix/var/nix/profiles}"
 CURRENT_GEN="$(
-  readlink "$PROFILES/system" \
-    | sed -E 's/.*system-([0-9]+)-link.*/\1/'
+  readlink "$PROFILES/system" |
+    sed -E 's/.*system-([0-9]+)-link.*/\1/'
 )"
 RUNNING="${ROLLBACK_RUNNING:-$(readlink -f /run/current-system)}"
 
@@ -191,8 +191,8 @@ $(echo "$ROLLBACK_OUTPUT" | tail -10)"
 fi
 
 ROLLED_TO="$(
-  readlink "$PROFILES/system" \
-    | sed -E 's/.*system-([0-9]+)-link.*/\1/'
+  readlink "$PROFILES/system" |
+    sed -E 's/.*system-([0-9]+)-link.*/\1/'
 )"
 
 ###########################################################################
@@ -203,8 +203,8 @@ ROLLED_TO="$(
 
 # Written to a temporary file and renamed: the record may belong to the
 # other caller, and the directory lets either replace it.
-if stamp="$(mktemp "${COOLDOWN_STATE_DIR}/.last-remediation.XXXXXX" 2>/dev/null)" \
-  && date +%s > "$stamp" && chmod 0644 "$stamp" && mv -f "$stamp" "$LAST"; then
+if stamp="$(mktemp "${COOLDOWN_STATE_DIR}/.last-remediation.XXXXXX" 2>/dev/null)" &&
+  date +%s >"$stamp" && chmod 0644 "$stamp" && mv -f "$stamp" "$LAST"; then
   log "Recorded remediation timestamp at ${COOLDOWN_STATE_DIR}/last-remediation."
 else
   log "WARNING: could not write remediation timestamp (${COOLDOWN_STATE_DIR} not writable)."
@@ -214,7 +214,7 @@ fi
 # Verify health after rollback
 ###########################################################################
 
-sleep "$ROLLBACK_SETTLE_SECONDS"  # let services settle
+sleep "$ROLLBACK_SETTLE_SECONDS" # let services settle
 
 health_passed=false
 health_output=""

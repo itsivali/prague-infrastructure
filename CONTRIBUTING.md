@@ -31,6 +31,7 @@ go mod download
 ### 1. Create an Issue
 
 Every change starts with a GitLab issue. Specify:
+
 - Type (feature/bug/module/security/architecture)
 - Domain affected
 - Priority (P0/P1/P2/P3)
@@ -78,6 +79,7 @@ git commit -m "type(scope): description"
 **Commit Authorship (MANDATORY):** All commits must be authored as `Willis Ivali <itsivali@outlook.com>`. Contributors must NOT add branding or co-author tags.
 
 Commit format: `type(scope): description`
+
 - Types: feat, fix, module, security, arch, docs, test, chore
 - Examples:
   - `feat(deploy): add deployment provenance tracking`

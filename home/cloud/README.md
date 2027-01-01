@@ -66,11 +66,11 @@ od-start   # onedrive --monitor (interactive first-run auth)
 Lives in `~/.config/onedrive/config`, generated declaratively by
 `home/cloud/onedrive.nix`:
 
-| Key | Value | Purpose |
-|-----|-------|---------|
-| `sync_dir` | absolute path to `~/OneDrive` | Must be absolute — the client doesn't expand `~` |
-| `monitor` | `true` | Watch for changes and sync automatically |
-| `disable_notifications` | `true` | Silent background sync |
+| Key                     | Value                         | Purpose                                          |
+| ----------------------- | ----------------------------- | ------------------------------------------------ |
+| `sync_dir`              | absolute path to `~/OneDrive` | Must be absolute — the client doesn't expand `~` |
+| `monitor`               | `true`                        | Watch for changes and sync automatically         |
+| `disable_notifications` | `true`                        | Silent background sync                           |
 
 ## Troubleshooting
 

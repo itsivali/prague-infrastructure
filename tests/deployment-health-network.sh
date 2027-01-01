@@ -17,13 +17,16 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 check() { # check <desc> <expected> <actual>
-  if [[ "$2" == "$3" ]]; then echo "ok   - $1"; else echo "FAIL - $1 (expected '$2', got '$3')"; fail=1; fi
+  if [[ "$2" == "$3" ]]; then echo "ok   - $1"; else
+    echo "FAIL - $1 (expected '$2', got '$3')"
+    fail=1
+  fi
 }
 
 # Fake ping and dig: fail the first $<NAME>_FAILS calls, then answer.
 mkdir -p "$tmp/bin"
 for tool in ping dig; do
-  cat > "$tmp/bin/$tool" <<FAKE
+  cat >"$tmp/bin/$tool" <<FAKE
 #!${BASH}
 n=\$(( \$(cat "$tmp/$tool.calls" 2>/dev/null || echo 0) + 1 ))
 echo "\$n" > "$tmp/$tool.calls"
@@ -38,7 +41,7 @@ done
 net() {
   rm -f "$tmp/ping.calls" "$tmp/dig.calls"
   env PATH="$tmp/bin:$PATH" PING_FAILS="$1" DIG_FAILS="$2" STRICT_HEALTH=true HOST_NAME=prague NETWORK_RETRY_DELAY=0 \
-    bash -c 'source "$1"; check_network; printf "%s\n" "${CHECK_RESULTS[@]}"' _ "$health" > "$tmp/out"
+    bash -c 'source "$1"; check_network; printf "%s\n" "${CHECK_RESULTS[@]}"' _ "$health" >"$tmp/out"
   local p d
   p="$(sed -n 's/.*"name":"ping","status":"\([a-z]*\)".*/\1/p' "$tmp/out")"
   d="$(sed -n 's/.*"name":"dns","status":"\([a-z]*\)".*/\1/p' "$tmp/out")"

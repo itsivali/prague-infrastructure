@@ -79,12 +79,12 @@ set -euo pipefail
 # So copy ourselves somewhere the checkout cannot reach and re-exec, before a
 # single repo operation happens. This must stay above the option parser: the
 # re-exec needs the untouched "$@".
-if [[ -z "${IVALI_INSTALLER_RELOCATED:-}" && -f "${BASH_SOURCE[0]}" \
-      && "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
+if [[ -z "${IVALI_INSTALLER_RELOCATED:-}" && -f "${BASH_SOURCE[0]}" &&
+  "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
   _self_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   _self="${_self_dir}/$(basename "${BASH_SOURCE[0]}")"
-  if _staged="$(mktemp -t install-fresh-nixos-XXXXXX 2>/dev/null)" \
-    && cp "$_self" "$_staged" 2>/dev/null; then
+  if _staged="$(mktemp -t install-fresh-nixos-XXXXXX 2>/dev/null)" &&
+    cp "$_self" "$_staged" 2>/dev/null; then
     chmod +x "$_staged"
     export IVALI_INSTALLER_RELOCATED="$_self"
     exec bash "$_staged" "$@"
@@ -113,9 +113,9 @@ NIX_FEATURES="nix-command flakes"
 # and stalls every job until the decompressor drains it.
 DOWNLOAD_JOBS="${DOWNLOAD_JOBS:-10}"
 HTTP_CONNECTIONS="${HTTP_CONNECTIONS:-12}"
-DOWNLOAD_BUFFER_SIZE="${DOWNLOAD_BUFFER_SIZE:-268435456}"  # 256 MiB
-NIX_TUNE_OPTS=()        # user-run nix calls; only set when the user is trusted
-NIX_TUNE_OPTS_PRIV=()   # sudo-run nix calls; root is always trusted
+DOWNLOAD_BUFFER_SIZE="${DOWNLOAD_BUFFER_SIZE:-268435456}" # 256 MiB
+NIX_TUNE_OPTS=()                                          # user-run nix calls; only set when the user is trusted
+NIX_TUNE_OPTS_PRIV=()                                     # sudo-run nix calls; root is always trusted
 NIX_USER_TRUSTED="false"
 TRUST_NIX_USER="${TRUST_NIX_USER:-true}"
 NIX_TRUST_CONF_DIR=/run/nix-bootstrap-conf
@@ -131,7 +131,7 @@ SSH_KEYS="${SSH_KEYS:-}"
 AGE_KEY_FILE="${AGE_KEY_FILE:-}"
 SSH_EMAIL="${SSH_EMAIL:-itsivali@outlook.com}"
 NO_SSH_KEYS="${NO_SSH_KEYS:-false}"
-MODE="${MODE:-migrate}"  # migrate | fresh
+MODE="${MODE:-migrate}" # migrate | fresh
 NO_SECRETS="${NO_SECRETS:-false}"
 NO_REBUILD="${NO_REBUILD:-false}"
 BUILD_ONLY="${BUILD_ONLY:-false}"
@@ -148,9 +148,9 @@ KNOWN_HOSTS="$SSH_DIR/known_hosts"
 GITLAB_TOKEN="${GITLAB_TOKEN:-}"
 AUTHORIZE_LOCAL_KEY="${AUTHORIZE_LOCAL_KEY:-true}"
 MANAGE_SSH_CONFIG="${MANAGE_SSH_CONFIG:-true}"
-SSH_PUBKEY=""            # filled in by setup_ssh_keys
-BUILT_TOPLEVEL=""        # filled in by build_system
-AUTHORIZED_KEYS=()       # filled in by collect_authorized_keys
+SSH_PUBKEY=""      # filled in by setup_ssh_keys
+BUILT_TOPLEVEL=""  # filled in by build_system
+AUTHORIZED_KEYS=() # filled in by collect_authorized_keys
 
 # Pinned forge host keys. gitlab.com MUST stay in sync with ssh/client.nix
 # (programs.ssh.knownHosts) — that module owns the post-switch system-wide set.
@@ -168,39 +168,135 @@ SCRIPT_ARGS="$*"
 
 while [[ $# -gt 0 ]]; do
   case $1 in
-    --host)            HOST="$2";      shift 2 ;;
-    --user)            USER_NAME="$2"; shift 2 ;;
-    --repo)            REPO_DIR="$2";  shift 2 ;;
-    --repo-url)        REPO_URL="$2";  shift 2 ;;
-    --desktop)         DESKTOP="$2";   shift 2 ;;
-    --push-url)        GIT_PUSH_URL="$2"; shift 2 ;;
-    --branch)          BRANCH="$2";    shift 2 ;;
-    --age-key-file)    AGE_KEY_FILE="$2"; shift 2 ;;
-    --ssh-email)       SSH_EMAIL="$2"; shift 2 ;;
-    --ssh-key)         SSH_KEY="$2";   shift 2 ;;
-    --gitlab-token)    GITLAB_TOKEN="$2"; shift 2 ;;
-    --no-authorize-local-key) AUTHORIZE_LOCAL_KEY="false"; shift ;;
-    --no-ssh-config)   MANAGE_SSH_CONFIG="false"; shift ;;
-    --download-jobs)   DOWNLOAD_JOBS="$2"; shift 2 ;;
-    --http-connections) HTTP_CONNECTIONS="$2"; shift 2 ;;
-    --no-trust-nix-user) TRUST_NIX_USER="false"; shift ;;
-    --force-host-spec) FORCE_HOST_SPEC="true"; shift ;;
-    --yes|-y)          YES="true";     shift ;;
-    --tailnet-domain)  TAILNET_DOMAIN="$2"; shift 2 ;;
-    --ssh-keys)        SSH_KEYS="$2";  shift 2 ;;
-    --no-ssh-keys)     NO_SSH_KEYS="true"; shift ;;
-    --features)        FEATURES="$2";  shift 2 ;;
-    --migrate)         MODE="migrate"; shift ;;
-    --fresh)           MODE="fresh";   shift ;;
-    --no-secrets)      NO_SECRETS="true"; shift ;;
-    --build-only)      BUILD_ONLY="true"; shift ;;
-    --no-rebuild)      NO_REBUILD="true"; shift ;;
-    --commit)          COMMIT="true"; shift ;;
-    --optimize-btrfs)  OPTIMIZE_BTRFS="true"; shift ;;
-    --log-file)        LOG_FILE="$2";  shift 2 ;;
-    --re-encrypt)      RE_ENCRYPT="true"; shift ;;
-    --old-age-key-file) OLD_AGE_KEY_FILE="$2"; shift 2 ;;
-    --help|-h)
+    --host)
+      HOST="$2"
+      shift 2
+      ;;
+    --user)
+      USER_NAME="$2"
+      shift 2
+      ;;
+    --repo)
+      REPO_DIR="$2"
+      shift 2
+      ;;
+    --repo-url)
+      REPO_URL="$2"
+      shift 2
+      ;;
+    --desktop)
+      DESKTOP="$2"
+      shift 2
+      ;;
+    --push-url)
+      GIT_PUSH_URL="$2"
+      shift 2
+      ;;
+    --branch)
+      BRANCH="$2"
+      shift 2
+      ;;
+    --age-key-file)
+      AGE_KEY_FILE="$2"
+      shift 2
+      ;;
+    --ssh-email)
+      SSH_EMAIL="$2"
+      shift 2
+      ;;
+    --ssh-key)
+      SSH_KEY="$2"
+      shift 2
+      ;;
+    --gitlab-token)
+      GITLAB_TOKEN="$2"
+      shift 2
+      ;;
+    --no-authorize-local-key)
+      AUTHORIZE_LOCAL_KEY="false"
+      shift
+      ;;
+    --no-ssh-config)
+      MANAGE_SSH_CONFIG="false"
+      shift
+      ;;
+    --download-jobs)
+      DOWNLOAD_JOBS="$2"
+      shift 2
+      ;;
+    --http-connections)
+      HTTP_CONNECTIONS="$2"
+      shift 2
+      ;;
+    --no-trust-nix-user)
+      TRUST_NIX_USER="false"
+      shift
+      ;;
+    --force-host-spec)
+      FORCE_HOST_SPEC="true"
+      shift
+      ;;
+    --yes | -y)
+      YES="true"
+      shift
+      ;;
+    --tailnet-domain)
+      TAILNET_DOMAIN="$2"
+      shift 2
+      ;;
+    --ssh-keys)
+      SSH_KEYS="$2"
+      shift 2
+      ;;
+    --no-ssh-keys)
+      NO_SSH_KEYS="true"
+      shift
+      ;;
+    --features)
+      FEATURES="$2"
+      shift 2
+      ;;
+    --migrate)
+      MODE="migrate"
+      shift
+      ;;
+    --fresh)
+      MODE="fresh"
+      shift
+      ;;
+    --no-secrets)
+      NO_SECRETS="true"
+      shift
+      ;;
+    --build-only)
+      BUILD_ONLY="true"
+      shift
+      ;;
+    --no-rebuild)
+      NO_REBUILD="true"
+      shift
+      ;;
+    --commit)
+      COMMIT="true"
+      shift
+      ;;
+    --optimize-btrfs)
+      OPTIMIZE_BTRFS="true"
+      shift
+      ;;
+    --log-file)
+      LOG_FILE="$2"
+      shift 2
+      ;;
+    --re-encrypt)
+      RE_ENCRYPT="true"
+      shift
+      ;;
+    --old-age-key-file)
+      OLD_AGE_KEY_FILE="$2"
+      shift 2
+      ;;
+    --help | -h)
       echo "Usage: install-fresh-nixos.sh [OPTIONS]"
       echo ""
       echo "Identity"
@@ -253,19 +349,35 @@ while [[ $# -gt 0 ]]; do
       echo "  --fresh                  Generate new age key, create placeholder secrets, warn about re-encryption"
       exit 0
       ;;
-    *) echo "Unknown option: $1"; exit 1 ;;
+    *)
+      echo "Unknown option: $1"
+      exit 1
+      ;;
   esac
 done
 
 # ── Visual style ─────────────────────────────────────────────────────────────
 # shellcheck disable=SC2034
 if [[ -t 1 ]]; then
-  C_RESET=$'\033[0m';  C_BOLD=$'\033[1m';   C_DIM=$'\033[2m'
-  C_BLUE=$'\033[1;34m'; C_CYAN=$'\033[1;36m'; C_GREEN=$'\033[1;32m'
-  C_YELLOW=$'\033[1;33m'; C_RED=$'\033[1;31m'; C_MAGENTA=$'\033[1;35m'
+  C_RESET=$'\033[0m'
+  C_BOLD=$'\033[1m'
+  C_DIM=$'\033[2m'
+  C_BLUE=$'\033[1;34m'
+  C_CYAN=$'\033[1;36m'
+  C_GREEN=$'\033[1;32m'
+  C_YELLOW=$'\033[1;33m'
+  C_RED=$'\033[1;31m'
+  C_MAGENTA=$'\033[1;35m'
 else
-  C_RESET=''; C_BOLD=''; C_DIM=''; C_BLUE=''; C_CYAN=''
-  C_GREEN=''; C_YELLOW=''; C_RED=''; C_MAGENTA=''
+  C_RESET=''
+  C_BOLD=''
+  C_DIM=''
+  C_BLUE=''
+  C_CYAN=''
+  C_GREEN=''
+  C_YELLOW=''
+  C_RED=''
+  C_MAGENTA=''
 fi
 
 TOTAL_STEPS=0
@@ -288,7 +400,7 @@ BANNER
 logfile() {
   [[ -n "$LOG_FILE" ]] || return 0
   printf '%s %s\n' "$(date '+%H:%M:%S')" \
-    "$(printf '%s' "$*" | sed $'s/\033\\[[0-9;]*m//g')" >> "$LOG_FILE" 2>/dev/null || true
+    "$(printf '%s' "$*" | sed $'s/\033\\[[0-9;]*m//g')" >>"$LOG_FILE" 2>/dev/null || true
 }
 
 section() {
@@ -296,10 +408,19 @@ section() {
   printf '\n%s┌─ [%02d/%02d] %s%s\n' "${C_CYAN}${C_BOLD}" "$STEP_NUM" "$TOTAL_STEPS" "$*" "${C_RESET}"
   logfile "== [${STEP_NUM}/${TOTAL_STEPS}] $*"
 }
-log()  { printf '%s│%s  %s✓%s %s\n' "${C_CYAN}" "${C_RESET}" "${C_GREEN}" "${C_RESET}" "$*"; logfile "   OK   $*"; }
-note() { printf '%s│%s  %s· %s%s\n' "${C_CYAN}" "${C_RESET}" "${C_DIM}" "$*" "${C_RESET}"; logfile "   ..   $*"; }
-warn() { printf '%s│%s  %s⚠ WARN%s  %s\n' "${C_CYAN}" "${C_RESET}" "${C_YELLOW}" "${C_RESET}" "$*" >&2; logfile "   WARN $*"; }
-die()  {
+log() {
+  printf '%s│%s  %s✓%s %s\n' "${C_CYAN}" "${C_RESET}" "${C_GREEN}" "${C_RESET}" "$*"
+  logfile "   OK   $*"
+}
+note() {
+  printf '%s│%s  %s· %s%s\n' "${C_CYAN}" "${C_RESET}" "${C_DIM}" "$*" "${C_RESET}"
+  logfile "   ..   $*"
+}
+warn() {
+  printf '%s│%s  %s⚠ WARN%s  %s\n' "${C_CYAN}" "${C_RESET}" "${C_YELLOW}" "${C_RESET}" "$*" >&2
+  logfile "   WARN $*"
+}
+die() {
   printf '%s│%s  %s✗ ERROR%s %s\n\n' "${C_CYAN}" "${C_RESET}" "${C_RED}" "${C_RESET}" "$*" >&2
   logfile "   FAIL $*"
   [[ -n "$LOG_FILE" ]] && printf '  %sLog:%s %s\n\n' "${C_DIM}" "${C_RESET}" "$LOG_FILE" >&2
@@ -310,8 +431,14 @@ start_logging() {
   if [[ -z "$LOG_FILE" ]]; then
     LOG_FILE="$HOME/.local/state/ivali/install-$(date '+%Y%m%d-%H%M%S').log"
   fi
-  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || { LOG_FILE=""; return 0; }
-  : > "$LOG_FILE" 2>/dev/null || { LOG_FILE=""; return 0; }
+  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || {
+    LOG_FILE=""
+    return 0
+  }
+  : >"$LOG_FILE" 2>/dev/null || {
+    LOG_FILE=""
+    return 0
+  }
   logfile "install-fresh-nixos.sh ${SCRIPT_ARGS} (mode=${MODE})"
 }
 
@@ -322,13 +449,13 @@ start_logging() {
 # permissions on the device node and passes even with no controlling terminal
 # (setsid, an agent's `!` shell, CI), where the open then fails with ENXIO
 # and `set -e` kills the run.
-interactive() { [[ "$YES" != "true" ]] && { : < /dev/tty; } 2>/dev/null; }
+interactive() { [[ "$YES" != "true" ]] && { : </dev/tty; } 2>/dev/null; }
 
 ask() { # ask <varname> <prompt>
   local __var="$1" __prompt="$2" __reply=""
   if interactive; then
-    printf '%s│%s  %s' "${C_CYAN}" "${C_RESET}" "$__prompt" > /dev/tty
-    IFS= read -r __reply < /dev/tty || __reply=""
+    printf '%s│%s  %s' "${C_CYAN}" "${C_RESET}" "$__prompt" >/dev/tty
+    IFS= read -r __reply </dev/tty || __reply=""
   fi
   printf -v "$__var" '%s' "$__reply"
 }
@@ -366,8 +493,8 @@ nix_build_logged() {
   "$@" --log-format bar 2> >(tee "$errfile" >&2) || rc=$?
   wait "$!" 2>/dev/null || true
   if ((rc != 0)) && [[ -n "$LOG_FILE" ]]; then
-    sed -e $'s/\033\\[[0-9;?]*[A-Za-z]//g' -e $'s/.*\r//' "$errfile" \
-      | grep -E -A12 '^error' >> "$LOG_FILE" 2>/dev/null || true
+    sed -e $'s/\033\\[[0-9;?]*[A-Za-z]//g' -e $'s/.*\r//' "$errfile" |
+      grep -E -A12 '^error' >>"$LOG_FILE" 2>/dev/null || true
   fi
   rm -f "$errfile"
   return "$rc"
@@ -447,9 +574,9 @@ enable_nix_features() {
   mkdir -p "$conf_dir"
 
   if [[ ! -f "$conf" ]]; then
-    printf 'experimental-features = nix-command flakes\n' > "$conf"
+    printf 'experimental-features = nix-command flakes\n' >"$conf"
   elif ! grep -Eq '(^|[[:space:]])experimental-features[[:space:]]*=.*flakes' "$conf"; then
-    printf '\nexperimental-features = nix-command flakes\n' >> "$conf"
+    printf '\nexperimental-features = nix-command flakes\n' >>"$conf"
   fi
 
   export NIX_CONFIG="experimental-features = nix-command flakes"
@@ -464,7 +591,7 @@ set_user_nix_setting() { # set_user_nix_setting <key> <value>
   if grep -Eq "^[[:space:]]*${key}[[:space:]]*=" "$conf"; then
     sed -i -E "s|^[[:space:]]*${key}[[:space:]]*=.*|${key} = ${val}|" "$conf"
   else
-    printf '%s = %s\n' "$key" "$val" >> "$conf"
+    printf '%s = %s\n' "$key" "$val" >>"$conf"
   fi
 }
 
@@ -475,11 +602,11 @@ set_user_nix_setting() { # set_user_nix_setting <key> <value>
 # override (see ensure_nix_user_trusted). `nix config show` is no good here —
 # it reports the client's own value without ever contacting the daemon.
 nix_user_is_trusted() {
-  command nix --extra-experimental-features nix-command store info --json 2>/dev/null \
-    | grep -qE '"trusted":[[:space:]]*(true|1)' && return 0
+  command nix --extra-experimental-features nix-command store info --json 2>/dev/null |
+    grep -qE '"trusted":[[:space:]]*(true|1)' && return 0
   # Older nix: `store ping` predates `store info`.
-  command nix --extra-experimental-features nix-command store ping --json 2>/dev/null \
-    | grep -qE '"trusted":[[:space:]]*(true|1)'
+  command nix --extra-experimental-features nix-command store ping --json 2>/dev/null |
+    grep -qE '"trusted":[[:space:]]*(true|1)'
 }
 
 # ── Step: Make the operator a trusted nix user ───────────────────────────────
@@ -505,7 +632,10 @@ ensure_nix_user_trusted() {
   fi
 
   note "Untrusted: the daemon would discard every download setting below"
-  [[ -f /etc/nix/nix.conf ]] || { warn "/etc/nix/nix.conf not found — skipping"; return; }
+  [[ -f /etc/nix/nix.conf ]] || {
+    warn "/etc/nix/nix.conf not found — skipping"
+    return
+  }
 
   sudo install -d -m0755 "$NIX_TRUST_CONF_DIR" "$(dirname "$NIX_TRUST_DROPIN")" || {
     warn "Could not create the runtime config dir — continuing untrusted"
@@ -516,12 +646,12 @@ ensure_nix_user_trusted() {
     sudo sed -i -E "s|^trusted-users = (.*)$|trusted-users = \\1 $(whoami)|" \
       "$NIX_TRUST_CONF_DIR/nix.conf"
   else
-    printf 'trusted-users = root %s\n' "$(whoami)" \
-      | sudo tee -a "$NIX_TRUST_CONF_DIR/nix.conf" >/dev/null
+    printf 'trusted-users = root %s\n' "$(whoami)" |
+      sudo tee -a "$NIX_TRUST_CONF_DIR/nix.conf" >/dev/null
   fi
 
-  printf '[Service]\nEnvironment=NIX_CONF_DIR=%s\n' "$NIX_TRUST_CONF_DIR" \
-    | sudo tee "$NIX_TRUST_DROPIN" >/dev/null
+  printf '[Service]\nEnvironment=NIX_CONF_DIR=%s\n' "$NIX_TRUST_CONF_DIR" |
+    sudo tee "$NIX_TRUST_DROPIN" >/dev/null
   sudo systemctl daemon-reload
   sudo systemctl restart nix-daemon.service || true
 
@@ -690,7 +820,7 @@ setup_ssh_keys() {
 
   # Recover a missing .pub from the private key rather than failing later.
   if [[ ! -f "${SSH_KEY}.pub" ]]; then
-    ssh-keygen -y -f "$SSH_KEY" > "${SSH_KEY}.pub" || warn "Could not derive public key from ${SSH_KEY}"
+    ssh-keygen -y -f "$SSH_KEY" >"${SSH_KEY}.pub" || warn "Could not derive public key from ${SSH_KEY}"
   fi
 
   harden_ssh_permissions
@@ -725,7 +855,9 @@ repo_ssh_host() {
   local url="$REPO_URL"
   case "$url" in
     ssh://*)
-      url="${url#ssh://}"; url="${url#*@}"; url="${url%%/*}"
+      url="${url#ssh://}"
+      url="${url#*@}"
+      url="${url%%/*}"
       printf '%s' "${url%%:*}"
       ;;
     *@*:*)
@@ -755,9 +887,9 @@ add_known_host() { # add_known_host <host>
 
   if [[ -n "$pinned" ]]; then
     # Pinned keys beat trust-on-first-use: no window for a MITM on a fresh box.
-    printf '%s %s\n' "$host" "$pinned" >> "$KNOWN_HOSTS"
+    printf '%s %s\n' "$host" "$pinned" >>"$KNOWN_HOSTS"
     log "Pinned host key for ${host}"
-  elif ssh-keyscan -T 10 -t ed25519 "$host" >> "$KNOWN_HOSTS" 2>/dev/null; then
+  elif ssh-keyscan -T 10 -t ed25519 "$host" >>"$KNOWN_HOSTS" 2>/dev/null; then
     warn "Scanned ${host} host key (trust-on-first-use — verify the fingerprint)"
   else
     warn "Could not obtain a host key for ${host}"
@@ -835,12 +967,12 @@ Host *.${TAILNET_DOMAIN}
       index($0, b) == 1 { skip = 1 }
       !skip { print }
       index($0, e) == 1 { skip = 0 }
-    ' "$cfg" > "$tmp"
-    printf '%s\n' "$block" >> "$tmp"
+    ' "$cfg" >"$tmp"
+    printf '%s\n' "$block" >>"$tmp"
     mv "$tmp" "$cfg"
     log "Refreshed the managed block in ~/.ssh/config"
   else
-    printf '\n%s\n' "$block" >> "$cfg"
+    printf '\n%s\n' "$block" >>"$cfg"
     log "Added a managed block to ~/.ssh/config"
   fi
 
@@ -868,8 +1000,8 @@ register_gitlab_ssh_key() {
     local key_body
     key_body="$(printf '%s' "$SSH_PUBKEY" | awk '{print $2}')"
 
-    if curl -fsS --max-time 20 -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${api}/user/keys" 2>/dev/null \
-      | grep -qF "$key_body"; then
+    if curl -fsS --max-time 20 -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${api}/user/keys" 2>/dev/null |
+      grep -qF "$key_body"; then
       log "Key is already registered on ${forge}"
       return
     fi
@@ -981,8 +1113,8 @@ clone_or_update_repo() {
     mkdir -p "$(dirname "$REPO_DIR")"
     # Full clone, not --depth 1: the flake is evaluated from the git tree and
     # the GitOps reconciler needs real history to fetch, diff, and roll back.
-    git clone --branch "$BRANCH" "$REPO_URL" "$REPO_DIR" \
-      || die "git clone failed — verify the SSH key is registered on $(repo_ssh_host)"
+    git clone --branch "$BRANCH" "$REPO_URL" "$REPO_DIR" ||
+      die "git clone failed — verify the SSH key is registered on $(repo_ssh_host)"
   fi
   git -C "$REPO_DIR" remote set-url --push origin "$GIT_PUSH_URL"
   log "Repo ready at $REPO_DIR (branch: $BRANCH)"
@@ -1001,7 +1133,7 @@ detect_hardware() {
     warn "$hw_src not found — generating"
     local gen_out
     gen_out=$(sudo nixos-generate-config --show-hardware-config 2>/dev/null) || die "Failed to generate hardware configuration"
-    printf '%s\n' "$gen_out" > /tmp/hardware-configuration.nix
+    printf '%s\n' "$gen_out" >/tmp/hardware-configuration.nix
     hw_src=/tmp/hardware-configuration.nix
   fi
 
@@ -1009,8 +1141,8 @@ detect_hardware() {
   # nixos-generate-config output is not nixpkgs-fmt clean; format it so the
   # formatting gate (and the pre-commit hook) does not flag a generated file.
   # Best effort: the content is unchanged either way.
-  ( cd "$REPO_DIR" && nix fmt -- "$dst" ) >/dev/null 2>&1 \
-    || note "Could not format $dst — run 'nix fmt' before committing"
+  (cd "$REPO_DIR" && nix fmt -- "$dst") >/dev/null 2>&1 ||
+    note "Could not format $dst — run 'nix fmt' before committing"
   log "Hardware config written to $dst"
 }
 
@@ -1028,7 +1160,7 @@ setup_age_key() {
     else
       command -v age-keygen >/dev/null 2>&1 || die "age-keygen not found — install age first (run install_tools)"
       mkdir -p "$key_dir"
-      age-keygen > "$key_file" || die "Failed to generate age key"
+      age-keygen >"$key_file" || die "Failed to generate age key"
       chmod 700 "$key_dir"
       chmod 600 "$key_file"
       log "New age key generated at $key_file"
@@ -1067,7 +1199,7 @@ setup_age_key() {
   elif [[ -n "${AGE_KEY:-}" ]]; then
     note "Source: AGE_KEY env var"
     mkdir -p "$key_dir"
-    printf '%s\n' "$AGE_KEY" > "$key_file"
+    printf '%s\n' "$AGE_KEY" >"$key_file"
   elif [[ -f "$key_file" ]] && grep -q 'AGE-SECRET-KEY-' "$key_file"; then
     note "Age key already present at $key_file — leaving it untouched"
   elif ! interactive; then
@@ -1078,8 +1210,8 @@ setup_age_key() {
     note "No age key source found — paste your existing age key"
     note "Get it from: cat ~/.config/sops/age/keys.txt (on your old system)"
     mkdir -p "$key_dir"
-    printf '%s│%s  Paste the entire AGE-SECRET-KEY-... line, then press Ctrl+D:\n' "${C_CYAN}" "${C_RESET}" > /dev/tty
-    cat < /dev/tty > "$key_file" || {
+    printf '%s│%s  Paste the entire AGE-SECRET-KEY-... line, then press Ctrl+D:\n' "${C_CYAN}" "${C_RESET}" >/dev/tty
+    cat </dev/tty >"$key_file" || {
       warn "No key entered — skipping age key setup"
       rm -f "$key_file"
       return
@@ -1155,11 +1287,20 @@ re_encrypt_secrets() {
 register_sops_key() {
   local key_file="$HOME/.config/sops/age/keys.txt"
   local sops_yaml="$REPO_DIR/.sops.yaml"
-  [[ -f "$sops_yaml" ]] || { warn ".sops.yaml not found in repo — skipping key registration"; return; }
+  [[ -f "$sops_yaml" ]] || {
+    warn ".sops.yaml not found in repo — skipping key registration"
+    return
+  }
 
-  command -v age-keygen >/dev/null 2>&1 || { warn "age-keygen missing — cannot derive public key"; return; }
+  command -v age-keygen >/dev/null 2>&1 || {
+    warn "age-keygen missing — cannot derive public key"
+    return
+  }
   local pub anchor primary_pub
-  pub=$(age-keygen -y "$key_file" 2>/dev/null) || { warn "Could not derive public key from age key"; return; }
+  pub=$(age-keygen -y "$key_file" 2>/dev/null) || {
+    warn "Could not derive public key from age key"
+    return
+  }
   anchor="${HOST}"
   log "Age public key: ${pub}"
 
@@ -1186,7 +1327,7 @@ register_sops_key() {
     awk -v a="$anchor" '
       /^[ ]+- \*.*/ && !done { print; print "          - *" a; done=1; next }
       { print }
-    ' "$sops_yaml" > "$sops_yaml.tmp" && mv "$sops_yaml.tmp" "$sops_yaml"
+    ' "$sops_yaml" >"$sops_yaml.tmp" && mv "$sops_yaml.tmp" "$sops_yaml"
   fi
 
   # If this is a different key than the primary, the repo secrets are only
@@ -1208,10 +1349,10 @@ collect_authorized_keys() {
   local key
   if [[ -n "$SSH_KEYS" ]]; then
     local parsed=()
-    IFS=',' read -ra parsed <<< "$SSH_KEYS"
+    IFS=',' read -ra parsed <<<"$SSH_KEYS"
     for key in "${parsed[@]}"; do
-      key="${key#"${key%%[![:space:]]*}"}"   # ltrim
-      key="${key%"${key##*[![:space:]]}"}"   # rtrim
+      key="${key#"${key%%[![:space:]]*}"}" # ltrim
+      key="${key%"${key##*[![:space:]]}"}" # rtrim
       [[ -n "$key" ]] && AUTHORIZED_KEYS+=("$key")
     done
   fi
@@ -1239,12 +1380,12 @@ register_host() {
   local f_tailscale="true" f_exitnode="true" f_ssh="true"
 
   case ",${FEATURES}," in
-    *,no-secrets,*)             f_secrets="false" ;;
-    *,no-bitwarden,*)           f_bitwarden="false" ;;
-    *,no-gitlab-runner,*)       f_runner="false" ;;
-    *,no-tailscale,*)           f_tailscale="false" ;;
+    *,no-secrets,*) f_secrets="false" ;;
+    *,no-bitwarden,*) f_bitwarden="false" ;;
+    *,no-gitlab-runner,*) f_runner="false" ;;
+    *,no-tailscale,*) f_tailscale="false" ;;
     *,no-tailscale-exit-node,*) f_exitnode="false" ;;
-    *,no-ssh,*)                 f_ssh="false" ;;
+    *,no-ssh,*) f_ssh="false" ;;
   esac
 
   # Override secrets flag based on --no-secrets or fresh mode
@@ -1276,8 +1417,8 @@ register_host() {
     if [[ "$FORCE_HOST_SPEC" != "true" ]]; then
       note "Keeping it — pass --force-host-spec to regenerate from the template"
       # The spec is authoritative; make sure this machine's key is in it.
-      if [[ -n "$SSH_PUBKEY" && "$AUTHORIZE_LOCAL_KEY" == "true" ]] \
-        && ! grep -qF "$(printf '%s' "$SSH_PUBKEY" | awk '{print $2}')" "$host_spec"; then
+      if [[ -n "$SSH_PUBKEY" && "$AUTHORIZE_LOCAL_KEY" == "true" ]] &&
+        ! grep -qF "$(printf '%s' "$SSH_PUBKEY" | awk '{print $2}')" "$host_spec"; then
         warn "This machine's key is not in sshAuthorizedKeys — add it to ${host_spec}:"
         warn "  \"${SSH_PUBKEY}\""
       fi
@@ -1297,7 +1438,7 @@ register_host() {
 
   mkdir -p "$(dirname "$host_spec")"
 
-  cat > "$host_spec" <<EOF
+  cat >"$host_spec" <<EOF
 ##############################################################################
 #
 # $(echo "${HOST}" | sed 's/./\U&/') — Host Spec
@@ -1339,7 +1480,7 @@ EOF
   local host_secrets="$REPO_DIR/secrets/hosts/${HOST}.yaml"
   if [[ ! -f "$host_secrets" ]]; then
     mkdir -p "$(dirname "$host_secrets")"
-    cat > "$host_secrets" <<EOF
+    cat >"$host_secrets" <<EOF
 # SOPS secrets for ${HOST}
 #
 # Encrypt with: sops --encrypt --age <age-public-key> secrets/hosts/${HOST}.yaml
@@ -1385,8 +1526,8 @@ stage_generated_files() {
     return
   fi
 
-  git -C "$REPO_DIR" add -- "${staged[@]}" \
-    || die "git add failed — Nix cannot see untracked files, so the build would not find ${HOST}"
+  git -C "$REPO_DIR" add -- "${staged[@]}" ||
+    die "git add failed — Nix cannot see untracked files, so the build would not find ${HOST}"
 
   for p in "${staged[@]}"; do
     note "staged ${p}"
@@ -1431,13 +1572,13 @@ install_format_hook() {
 validate_flake() {
   section "Validating flake"
   note "Running flake check (no build)"
-  ( cd "$REPO_DIR" && nix flake check --no-build ) || warn "flake check found issues — continuing"
+  (cd "$REPO_DIR" && nix flake check --no-build) || warn "flake check found issues — continuing"
 
   note "Evaluating nixosConfigurations.${HOST} (dry-run)"
   local drv errors
   errors="$(mktemp)"
-  if drv=$( cd "$REPO_DIR" && nix eval --raw \
-    ".#nixosConfigurations.${HOST}.config.system.build.toplevel.drvPath" 2>"$errors" ); then
+  if drv=$(cd "$REPO_DIR" && nix eval --raw \
+    ".#nixosConfigurations.${HOST}.config.system.build.toplevel.drvPath" 2>"$errors"); then
     rm -f "$errors"
     log "Config evaluates cleanly → ${drv}"
     return
@@ -1456,7 +1597,7 @@ If it says 'attribute missing', the host files are not in the git index:
 # ── Step: Check Nix formatting ──────────────────────────────────────────────
 check_nix_format() {
   section "Checking Nix formatting"
-  if ( cd "$REPO_DIR" && nix fmt -- --check . ) >/dev/null 2>&1; then
+  if (cd "$REPO_DIR" && nix fmt -- --check .) >/dev/null 2>&1; then
     log "All .nix files properly formatted"
   else
     warn "Formatting issues found — run 'nix fmt' to fix"
@@ -1474,7 +1615,7 @@ check_architecture() {
     note "Go not installed yet — skipped (run ./ci/check-architecture after the switch)"
     return
   fi
-  if ( cd "$REPO_DIR" && go build -o "$checker" ./cmd/check-architecture/ && "$checker" ) >/dev/null 2>&1; then
+  if (cd "$REPO_DIR" && go build -o "$checker" ./cmd/check-architecture/ && "$checker") >/dev/null 2>&1; then
     log "Architecture validation passed"
   else
     warn "Architecture issues found — review before committing"
@@ -1496,8 +1637,8 @@ build_system() {
 
   # Progress stays on the terminal; errors are also copied to the log.
   if [[ "$NIX_USER_TRUSTED" == "true" ]]; then
-    BUILT_TOPLEVEL=$( cd "$REPO_DIR" && nix_build_logged nix build --no-link --print-out-paths "$attr" ) \
-      || die "Build failed. ${hint}"
+    BUILT_TOPLEVEL=$(cd "$REPO_DIR" && nix_build_logged nix build --no-link --print-out-paths "$attr") ||
+      die "Build failed. ${hint}"
     log "Built: ${BUILT_TOPLEVEL}"
     return
   fi
@@ -1514,10 +1655,10 @@ build_system() {
   # not depend on nix being on sudo's secure_path.
   local nix_bin
   nix_bin="$(type -P nix || echo /run/current-system/sw/bin/nix)"
-  if BUILT_TOPLEVEL=$( cd "$REPO_DIR" && nix_build_logged sudo -H "$nix_bin" \
+  if BUILT_TOPLEVEL=$(cd "$REPO_DIR" && nix_build_logged sudo -H "$nix_bin" \
     --extra-experimental-features "$NIX_FEATURES" \
     "${NIX_TUNE_OPTS_PRIV[@]}" \
-    build --no-link --print-out-paths "$attr" ); then
+    build --no-link --print-out-paths "$attr"); then
     log "Built: ${BUILT_TOPLEVEL}"
     return
   fi
@@ -1525,8 +1666,8 @@ build_system() {
   # Never let the privileged shortcut be the reason an install fails: fall
   # back to an unprivileged build at Nix's default parallelism.
   warn "Privileged build failed — retrying unprivileged (default download parallelism)"
-  BUILT_TOPLEVEL=$( cd "$REPO_DIR" && nix_build_logged nix build --no-link --print-out-paths "$attr" ) \
-    || die "Build failed. ${hint}"
+  BUILT_TOPLEVEL=$(cd "$REPO_DIR" && nix_build_logged nix build --no-link --print-out-paths "$attr") ||
+    die "Build failed. ${hint}"
   log "Built: ${BUILT_TOPLEVEL}"
 }
 
@@ -1661,7 +1802,10 @@ verify_ssh_daemon() {
   section "Verifying the SSH daemon"
 
   case ",${FEATURES}," in
-    *,no-ssh,*) note "SSH feature disabled for this host — nothing to verify"; return ;;
+    *,no-ssh,*)
+      note "SSH feature disabled for this host — nothing to verify"
+      return
+      ;;
   esac
 
   if systemctl is-active --quiet sshd.service || systemctl is-active --quiet sshd.socket; then
@@ -1809,11 +1953,11 @@ post_install() {
   printf '%s║%s  ✓ Install complete                                       %s║%s\n' "${C_GREEN}${C_BOLD}" "${C_RESET}" "${C_GREEN}${C_BOLD}" "${C_RESET}"
   printf '%s╚══════════════════════════════════════════════════════════╝%s\n\n' "${C_GREEN}${C_BOLD}" "${C_RESET}"
 
-  printf '  %sHost%s     %s\n'    "${C_DIM}" "${C_RESET}" "$HOST"
-  printf '  %sUser%s     %s\n'    "${C_DIM}" "${C_RESET}" "$USER_NAME"
-  printf '  %sDesktop%s  %s\n'    "${C_DIM}" "${C_RESET}" "$DESKTOP"
-  printf '  %sRepo%s     %s\n'    "${C_DIM}" "${C_RESET}" "$REPO_DIR"
-  printf '  %sSSH key%s  %s\n'    "${C_DIM}" "${C_RESET}" "$SSH_KEY"
+  printf '  %sHost%s     %s\n' "${C_DIM}" "${C_RESET}" "$HOST"
+  printf '  %sUser%s     %s\n' "${C_DIM}" "${C_RESET}" "$USER_NAME"
+  printf '  %sDesktop%s  %s\n' "${C_DIM}" "${C_RESET}" "$DESKTOP"
+  printf '  %sRepo%s     %s\n' "${C_DIM}" "${C_RESET}" "$REPO_DIR"
+  printf '  %sSSH key%s  %s\n' "${C_DIM}" "${C_RESET}" "$SSH_KEY"
   [[ -n "$LOG_FILE" ]] && printf '  %sLog%s      %s\n' "${C_DIM}" "${C_RESET}" "$LOG_FILE"
   printf '\n'
 

@@ -58,9 +58,16 @@ expect("formatUptime hours", m.formatUptime(5400) === "1h 30m");
 expect("formatUptime days", m.formatUptime(3 * 86400 + 7200) === "3d 2h");
 
 const healthy = m.summarize({
-  status: "healthy", healthy: true, generation: 55, commit: "a76d8be",
-  uptime_seconds: 5400, checked_at: "2026-12-28T18:00:00Z",
-  checks: [{ name: "disk", healthy: true }, { name: "grafana", healthy: true }],
+  status: "healthy",
+  healthy: true,
+  generation: 55,
+  commit: "a76d8be",
+  uptime_seconds: 5400,
+  checked_at: "2026-12-28T18:00:00Z",
+  checks: [
+    { name: "disk", healthy: true },
+    { name: "grafana", healthy: true },
+  ],
 });
 expect("healthy: state", healthy.state === "healthy");
 expect("healthy: label", healthy.label === "All systems healthy", healthy.label);
@@ -69,13 +76,23 @@ expect("healthy: generation and commit", healthy.generation === "55" && healthy.
 expect("healthy: commit links the source", healthy.commitURL === "https://github.com/itsivali/prague-infrastructure/commit/a76d8be");
 
 const degraded = m.summarize({
-  status: "degraded", healthy: false, generation: 55, commit: "a76d8be",
-  checks: [{ name: "disk", healthy: false }, { name: "network", healthy: true }],
+  status: "degraded",
+  healthy: false,
+  generation: 55,
+  commit: "a76d8be",
+  checks: [
+    { name: "disk", healthy: false },
+    { name: "network", healthy: true },
+  ],
 });
 expect("degraded: state", degraded.state === "degraded");
 expect("degraded: names the failing check", degraded.label.includes("disk"), degraded.label);
 
-for (const [desc, input] of [["null", null], ["unknown", { status: "unknown", checks: [] }], ["garbage", { status: "<img src=x>" }]]) {
+for (const [desc, input] of [
+  ["null", null],
+  ["unknown", { status: "unknown", checks: [] }],
+  ["garbage", { status: "<img src=x>" }],
+]) {
   const s = m.summarize(input);
   expect(`${desc}: offline`, s.state === "offline", s.state);
 }

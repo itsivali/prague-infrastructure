@@ -79,7 +79,13 @@ export function FocusPanel({ index, act }: { index: number; act: Act }) {
       index={index}
       eyebrow="Focus"
       title={active ? `${active.label}, on` : "Focus"}
-      aside={active && <span className="text-xs text-muted">{f?.active?.until ? `until ${new Date(f.active.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "until off"}</span>}
+      aside={
+        active && (
+          <span className="text-xs text-muted">
+            {f?.active?.until ? `until ${new Date(f.active.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "until off"}
+          </span>
+        )
+      }
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {(f?.modes ?? []).map((m) => {
@@ -94,12 +100,17 @@ export function FocusPanel({ index, act }: { index: number; act: Act }) {
               className="flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors duration-500 ease-out-soft disabled:opacity-40"
               style={on ? { borderColor: m.color, background: `${m.color}22` } : { borderColor: "var(--color-line)" }}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: on ? m.color : `${m.color}33`, color: on ? "#fff" : m.color }}>
+              <span
+                className="grid size-9 shrink-0 place-items-center rounded-full"
+                style={{ background: on ? m.color : `${m.color}33`, color: on ? "#fff" : m.color }}
+              >
                 <Icon className="size-4" />
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm text-ink">{m.label}</span>
-                <span className="block truncate text-xs text-muted">{on ? "On" : m.allow?.length ? `Allows ${m.allow.join(", ")}` : m.silence ? "Silences all" : "Off"}</span>
+                <span className="block truncate text-xs text-muted">
+                  {on ? "On" : m.allow?.length ? `Allows ${m.allow.join(", ")}` : m.silence ? "Silences all" : "Off"}
+                </span>
               </span>
             </button>
           );

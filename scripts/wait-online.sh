@@ -15,12 +15,12 @@ probe="${WAIT_ONLINE_PROBE:-gitlab.com}"
 timeout="${WAIT_ONLINE_TIMEOUT:-45}"
 interval="${WAIT_ONLINE_INTERVAL:-2}"
 
-deadline=$(( $(date +%s) + timeout ))
+deadline=$(($(date +%s) + timeout))
 while :; do
   if getent ahosts "$probe" >/dev/null 2>&1; then
     exit 0
   fi
-  if (( $(date +%s) >= deadline )); then
+  if (($(date +%s) >= deadline)); then
     echo "wait-online: ${probe} does not resolve after ${timeout}s; offline, skipping this run"
     exit 1
   fi

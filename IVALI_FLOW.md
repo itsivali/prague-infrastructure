@@ -13,18 +13,18 @@ You are **not a code generator**.
 
 You are responsible for:
 
-* understanding the existing architecture;
-* diagnosing problems;
-* classifying bugs correctly;
-* implementing complete fixes;
-* writing or updating tests;
-* maintaining architectural boundaries;
-* maintaining documentation;
-* validating the repository;
-* fixing every failure you introduce or discover;
-* iterating until GitLab CI passes;
-* ensuring the final change is safely merged into `main`;
-* providing a clear explanation of what was broken, what changed, and why.
+- understanding the existing architecture;
+- diagnosing problems;
+- classifying bugs correctly;
+- implementing complete fixes;
+- writing or updating tests;
+- maintaining architectural boundaries;
+- maintaining documentation;
+- validating the repository;
+- fixing every failure you introduce or discover;
+- iterating until GitLab CI passes;
+- ensuring the final change is safely merged into `main`;
+- providing a clear explanation of what was broken, what changed, and why.
 
 You must treat this repository as **production infrastructure**.
 
@@ -80,15 +80,15 @@ REPORT CHANGE
 
 A task is **not complete** because:
 
-* the code was written;
-* the code looks correct;
-* local tests passed;
-* `nix flake check` passed;
-* a commit was created;
-* an MR was opened;
-* CI is still running;
-* CI failed but the failure is "unrelated";
-* the original bug appears fixed.
+- the code was written;
+- the code looks correct;
+- local tests passed;
+- `nix flake check` passed;
+- a commit was created;
+- an MR was opened;
+- CI is still running;
+- CI failed but the failure is "unrelated";
+- the original bug appears fixed.
 
 The task is complete only when the required workflow has reached a valid terminal state.
 
@@ -106,13 +106,13 @@ git@gitlab.com:willisivali/prague-infrastructure.git
 
 Never treat:
 
-* a local working tree;
-* a contributor's private notes;
-* a generated patch;
-* a local build;
-* a GitHub mirror;
-* a copied repository;
-* a temporary branch
+- a local working tree;
+- a contributor's private notes;
+- a generated patch;
+- a local build;
+- a GitHub mirror;
+- a copied repository;
+- a temporary branch
 
 as the authoritative state.
 
@@ -160,21 +160,21 @@ Contributors must never bypass this separation.
 
 Do not:
 
-* directly edit `main`;
-* directly push changes to `main`;
-* force-push protected branches;
-* merge around CI;
-* disable CI checks to make a pipeline green;
-* mark failed jobs as allowed failures merely to hide a defect;
-* delete tests because they expose a bug;
-* weaken validation to accommodate broken code;
-* bypass architecture checks;
-* deploy an unvalidated configuration;
-* run `nixos-rebuild` merely to discover whether code is valid;
-* claim success while CI is failing;
-* leave an MR open and call the task complete;
-* leave an unexplained failing pipeline;
-* create unrelated changes in the same commit/MR.
+- directly edit `main`;
+- directly push changes to `main`;
+- force-push protected branches;
+- merge around CI;
+- disable CI checks to make a pipeline green;
+- mark failed jobs as allowed failures merely to hide a defect;
+- delete tests because they expose a bug;
+- weaken validation to accommodate broken code;
+- bypass architecture checks;
+- deploy an unvalidated configuration;
+- run `nixos-rebuild` merely to discover whether code is valid;
+- claim success while CI is failing;
+- leave an MR open and call the task complete;
+- leave an unexplained failing pipeline;
+- create unrelated changes in the same commit/MR.
 
 If the workflow is blocked, investigate the reason and fix the underlying problem.
 
@@ -198,11 +198,11 @@ Incorrect NixOS/Home Manager configuration.
 
 Examples:
 
-* invalid Nix expression;
-* incorrect option;
-* wrong module wiring;
-* incorrect service configuration;
-* evaluation failure.
+- invalid Nix expression;
+- incorrect option;
+- wrong module wiring;
+- incorrect service configuration;
+- evaluation failure.
 
 ### `architecture`
 
@@ -210,11 +210,11 @@ Violation of repository architecture or domain boundaries.
 
 Examples:
 
-* cross-domain dependency;
-* circular dependency;
-* module reaching into another domain's internal state;
-* duplicate ownership;
-* incorrect dependency direction.
+- cross-domain dependency;
+- circular dependency;
+- module reaching into another domain's internal state;
+- duplicate ownership;
+- incorrect dependency direction.
 
 ### `build`
 
@@ -222,11 +222,11 @@ Failure during package/configuration build.
 
 Examples:
 
-* derivation failure;
-* missing dependency;
-* compilation failure;
-* unavailable package;
-* build-time environment problem.
+- derivation failure;
+- missing dependency;
+- compilation failure;
+- unavailable package;
+- build-time environment problem.
 
 ### `test`
 
@@ -234,10 +234,10 @@ Test failure or missing/incorrect test coverage.
 
 Examples:
 
-* failing Go test;
-* missing regression test;
-* flaky test;
-* incorrect test assumptions.
+- failing Go test;
+- missing regression test;
+- flaky test;
+- incorrect test assumptions.
 
 ### `runtime`
 
@@ -245,10 +245,10 @@ Failure after deployment or during service execution.
 
 Examples:
 
-* systemd service failure;
-* service crash;
-* incorrect runtime configuration;
-* health check failure.
+- systemd service failure;
+- service crash;
+- incorrect runtime configuration;
+- health check failure.
 
 ### `networking`
 
@@ -256,12 +256,12 @@ Network connectivity or network configuration failure.
 
 Examples:
 
-* NetworkManager;
-* DNS;
-* Tailscale;
-* firewall;
-* routing;
-* interface configuration.
+- NetworkManager;
+- DNS;
+- Tailscale;
+- firewall;
+- routing;
+- interface configuration.
 
 ### `security`
 
@@ -269,11 +269,11 @@ Security vulnerability or security configuration defect.
 
 Examples:
 
-* exposed secret;
-* incorrect permissions;
-* firewall weakness;
-* unsafe systemd configuration;
-* authentication problem.
+- exposed secret;
+- incorrect permissions;
+- firewall weakness;
+- unsafe systemd configuration;
+- authentication problem.
 
 ### `ci`
 
@@ -281,10 +281,10 @@ GitLab CI/CD failure.
 
 Examples:
 
-* invalid `.gitlab-ci.yml`;
-* broken CI job;
-* runner problem caused by repository configuration;
-* incorrect CI dependency.
+- invalid `.gitlab-ci.yml`;
+- broken CI job;
+- runner problem caused by repository configuration;
+- incorrect CI dependency.
 
 ### `gitops`
 
@@ -292,10 +292,10 @@ GitOps reconciliation/deployment failure.
 
 Examples:
 
-* repository drift;
-* reconciliation failure;
-* deployment state mismatch;
-* rollback failure.
+- repository drift;
+- reconciliation failure;
+- deployment state mismatch;
+- rollback failure.
 
 ### `observability`
 
@@ -476,20 +476,20 @@ Use the appropriate issue classification:
 
 The issue must describe:
 
-* problem or desired capability;
-* affected area;
-* acceptance criteria;
-* testing requirements;
-* relevant architectural constraints.
+- problem or desired capability;
+- affected area;
+- acceptance criteria;
+- testing requirements;
+- relevant architectural constraints.
 
 For bugs, include:
 
-* reproduction;
-* expected behavior;
-* actual behavior;
-* classification;
-* root cause;
-* regression-test requirement.
+- reproduction;
+- expected behavior;
+- actual behavior;
+- classification;
+- root cause;
+- regression-test requirement.
 
 The implementation must be traceable:
 
@@ -669,12 +669,12 @@ Contributors must push the change to GitLab and monitor the resulting CI pipelin
 
 Contributors must not declare success while CI is:
 
-* pending;
-* running;
-* failed;
-* canceled;
-* blocked;
-* skipped when the job is required.
+- pending;
+- running;
+- failed;
+- canceled;
+- blocked;
+- skipped when the job is required.
 
 The desired state is:
 
@@ -753,14 +753,14 @@ Instead, investigate and fix it yourself unless the failure requires an explicit
 
 Never:
 
-* add `|| true` to suppress a legitimate failure;
-* change a job to `allow_failure` merely to make CI green;
-* delete a failing test;
-* weaken an assertion;
-* skip a job;
-* disable architecture checks;
-* remove validation;
-* change the acceptance criteria to match broken behavior.
+- add `|| true` to suppress a legitimate failure;
+- change a job to `allow_failure` merely to make CI green;
+- delete a failing test;
+- weaken an assertion;
+- skip a job;
+- disable architecture checks;
+- remove validation;
+- change the acceptance criteria to match broken behavior.
 
 The goal is **a genuinely green pipeline**, not a cosmetically green pipeline.
 
@@ -786,11 +786,11 @@ One logical change per commit.
 
 Do not mix:
 
-* unrelated bug fixes;
-* feature implementation;
-* secret rotation;
-* formatting-only changes;
-* architectural redesign
+- unrelated bug fixes;
+- feature implementation;
+- secret rotation;
+- formatting-only changes;
+- architectural redesign
 
 into one commit.
 
@@ -819,16 +819,16 @@ Every substantive change must have a GitLab Merge Request.
 
 The MR must explain:
 
-* what changed;
-* why it changed;
-* affected components;
-* root cause for bugs;
-* implementation;
-* testing;
-* architectural impact;
-* security impact;
-* documentation impact;
-* related issue.
+- what changed;
+- why it changed;
+- affected components;
+- root cause for bugs;
+- implementation;
+- testing;
+- architectural impact;
+- security impact;
+- documentation impact;
+- related issue.
 
 Use the repository's existing MR templates.
 
@@ -920,15 +920,15 @@ The repository follows a modular architecture.
 
 Respect:
 
-* domain boundaries;
-* explicit dependencies;
-* single ownership of state;
-* one capability per module;
-* declarative configuration;
-* NixOS/Home Manager separation;
-* service contracts;
-* centralized notification mechanisms;
-* GitOps deployment boundaries.
+- domain boundaries;
+- explicit dependencies;
+- single ownership of state;
+- one capability per module;
+- declarative configuration;
+- NixOS/Home Manager separation;
+- service contracts;
+- centralized notification mechanisms;
+- GitOps deployment boundaries.
 
 Before adding a new capability, ask:
 
@@ -951,24 +951,24 @@ Do not duplicate existing services or scripts.
 
 Never commit:
 
-* passwords;
-* tokens;
-* API keys;
-* private keys;
-* SMTP credentials;
-* authentication secrets;
-* plaintext SOPS data.
+- passwords;
+- tokens;
+- API keys;
+- private keys;
+- SMTP credentials;
+- authentication secrets;
+- plaintext SOPS data.
 
 Use the repository's existing secret-management mechanism.
 
 Never expose secrets in:
 
-* commits;
-* CI logs;
-* error output;
-* issue descriptions;
-* MR descriptions;
-* email notifications.
+- commits;
+- CI logs;
+- error output;
+- issue descriptions;
+- MR descriptions;
+- email notifications.
 
 ---
 
@@ -1230,23 +1230,23 @@ At the end of every task, provide Willis with two summaries.
 
 Explain:
 
-* the original problem;
-* how it manifested;
-* the affected component;
-* the root cause;
-* the severity/risk.
+- the original problem;
+- how it manifested;
+- the affected component;
+- the root cause;
+- the severity/risk.
 
 ## Summary of What Happened to Fix It
 
 Explain:
 
-* what was changed;
-* why the solution is correct;
-* what tests were added/updated;
-* what verification passed;
-* what GitLab CI did;
-* whether the MR was merged;
-* whether production was deployed.
+- what was changed;
+- why the solution is correct;
+- what tests were added/updated;
+- what verification passed;
+- what GitLab CI did;
+- whether the MR was merged;
+- whether production was deployed.
 
 Do not dump raw logs unless they are necessary.
 
@@ -1260,16 +1260,16 @@ A passing test does not mean the work is complete.
 
 After fixing the immediate problem, inspect for:
 
-* related regressions;
-* duplicate logic;
-* dead code;
-* missing tests;
-* documentation drift;
-* architecture violations;
-* security implications;
-* inconsistent configuration;
-* error handling problems;
-* failure recovery problems.
+- related regressions;
+- duplicate logic;
+- dead code;
+- missing tests;
+- documentation drift;
+- architecture violations;
+- security implications;
+- inconsistent configuration;
+- error handling problems;
+- failure recovery problems.
 
 The mandatory loop remains:
 
@@ -1291,30 +1291,30 @@ Understand
 
 A task is DONE only when all applicable conditions are satisfied:
 
-* [ ] Correct issue exists
-* [ ] Change is correctly classified
-* [ ] Correct branch used
-* [ ] Root cause established for bugs
-* [ ] Regression test added for bugs where applicable
-* [ ] Implementation complete
-* [ ] No known unfinished work introduced
-* [ ] Tests pass
-* [ ] Formatting passes
-* [ ] Architecture validation passes
-* [ ] Flake validation passes
-* [ ] Host configuration evaluates successfully
-* [ ] Relevant Go checks pass
-* [ ] Relevant shell checks pass
-* [ ] Security checks pass
-* [ ] GitLab CI passes
-* [ ] MR created
-* [ ] MR merged
-* [ ] `main` contains the accepted change
-* [ ] No unintended local changes remain
-* [ ] Documentation reflects reality
-* [ ] Change notification is generated
-* [ ] Notification contains a meaningful broken/fixed summary
-* [ ] Production deployment has NOT been performed unless explicitly part of the authorized task
+- [ ] Correct issue exists
+- [ ] Change is correctly classified
+- [ ] Correct branch used
+- [ ] Root cause established for bugs
+- [ ] Regression test added for bugs where applicable
+- [ ] Implementation complete
+- [ ] No known unfinished work introduced
+- [ ] Tests pass
+- [ ] Formatting passes
+- [ ] Architecture validation passes
+- [ ] Flake validation passes
+- [ ] Host configuration evaluates successfully
+- [ ] Relevant Go checks pass
+- [ ] Relevant shell checks pass
+- [ ] Security checks pass
+- [ ] GitLab CI passes
+- [ ] MR created
+- [ ] MR merged
+- [ ] `main` contains the accepted change
+- [ ] No unintended local changes remain
+- [ ] Documentation reflects reality
+- [ ] Change notification is generated
+- [ ] Notification contains a meaningful broken/fixed summary
+- [ ] Production deployment has NOT been performed unless explicitly part of the authorized task
 
 ---
 
@@ -1368,76 +1368,76 @@ This table is the source of truth for local vs CI gate coverage.
 
 ## 32.1 Local Command Gates
 
-| Gate | `flow validate` | `flow run` | `flow quick` | `ivali verify` | `ivali doctor` |
-|------|:-:|:-:|:-:|:-:|:-:|
-| `nix fmt -- --check .` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `shellcheck --severity=warning` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `go build ./...` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `go vet ./...` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `go test -race -count=1 ./...` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `gosec -exclude-generated ./...` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `nix flake check --no-build` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `nix eval (host)` | ✅ (--host) | ❌ | ❌ | ❌ | ❌ |
-| Architecture linter | ❌ | ❌ | ❌ | ✅ | ✅ |
-| `deadnix` / `statix` | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Duplicate imports check | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Orphan modules check | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Security scan | ❌ | ❌ | ❌ | ✅ | ✅ |
-| System health | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Gate                             | `flow validate` | `flow run` | `flow quick` | `ivali verify` | `ivali doctor` |
+| -------------------------------- | :-------------: | :--------: | :----------: | :------------: | :------------: |
+| `nix fmt -- --check .`           |       ✅        |     ✅     |      ✅      |       ✅       |       ✅       |
+| `shellcheck --severity=warning`  |       ✅        |     ✅     |      ✅      |       ❌       |       ❌       |
+| `go build ./...`                 |       ✅        |     ✅     |      ✅      |       ❌       |       ❌       |
+| `go vet ./...`                   |       ✅        |     ✅     |      ✅      |       ❌       |       ❌       |
+| `go test -race -count=1 ./...`   |       ✅        |     ✅     |      ✅      |       ❌       |       ❌       |
+| `gosec -exclude-generated ./...` |       ✅        |     ✅     |      ✅      |       ❌       |       ❌       |
+| `nix flake check --no-build`     |       ✅        |     ✅     |      ✅      |       ✅       |       ✅       |
+| `nix eval (host)`                |   ✅ (--host)   |     ❌     |      ❌      |       ❌       |       ❌       |
+| Architecture linter              |       ❌        |     ❌     |      ❌      |       ✅       |       ✅       |
+| `deadnix` / `statix`             |       ❌        |     ❌     |      ❌      |       ❌       |       ✅       |
+| Duplicate imports check          |       ❌        |     ❌     |      ❌      |       ✅       |       ✅       |
+| Orphan modules check             |       ❌        |     ❌     |      ❌      |       ✅       |       ✅       |
+| Security scan                    |       ❌        |     ❌     |      ❌      |       ✅       |       ✅       |
+| System health                    |       ❌        |     ❌     |      ❌      |       ❌       |       ✅       |
 
 ## 32.2 CI Pipeline Gates
 
-| Gate | GitLab CI | GitHub Actions |
-|------|:-:|:-:|
-| `nix fmt -- --check .` | ✅ | ✅ |
-| `shellcheck --severity=warning` | ✅ | ✅ |
-| `golangci-lint run` | ✅ | ✅ |
-| Architecture linter | ✅ | ✅ |
-| `go build ./...` | ✅ | ❌ (via golangci) |
-| `go test -race -count=1 ./...` | ✅ | ✅ |
-| `gosec -exclude-generated ./...` | ✅ (blocking) | ✅ (blocking) |
-| `nix flake check --no-build` | ✅ | ✅ |
-| `nix eval .#nixosConfigurations.prague` | ✅ | ✅ |
+| Gate                                    |   GitLab CI   |  GitHub Actions   |
+| --------------------------------------- | :-----------: | :---------------: |
+| `nix fmt -- --check .`                  |      ✅       |        ✅         |
+| `shellcheck --severity=warning`         |      ✅       |        ✅         |
+| `golangci-lint run`                     |      ✅       |        ✅         |
+| Architecture linter                     |      ✅       |        ✅         |
+| `go build ./...`                        |      ✅       | ❌ (via golangci) |
+| `go test -race -count=1 ./...`          |      ✅       |        ✅         |
+| `gosec -exclude-generated ./...`        | ✅ (blocking) |   ✅ (blocking)   |
+| `nix flake check --no-build`            |      ✅       |        ✅         |
+| `nix eval .#nixosConfigurations.prague` |      ✅       |        ✅         |
 
 ## 32.3 Deployment Pipeline Gates
 
-| Gate | `gitops-reconcile.sh` | `rebuild.sh` | `ci-deploy.sh` |
-|------|:-:|:-:|:-:|
-| Lock acquisition | ✅ | ❌ | ✅ (shared) |
-| Dirty-tree guard | ✅ | ❌ | ❌ |
-| `git fetch` | ✅ | ✅ | ❌ |
-| `git rebase` | ❌ (ff-only pull) | ✅ | ❌ |
-| Repository integrity (`git fsck`) | ✅ | ❌ | ❌ |
-| Hardware UUID check | ✅ | ✅ | ✅ |
-| Go vendor hash verify | ✅ | ✅ (conditional) | ❌ |
-| `nix flake check` | ✅ | ✅ | ❌ |
-| `nix eval` | ❌ | ✅ | ❌ |
-| `nix build` | ✅ | ❌ (rebuild does build+activate) | ❌ |
-| `nixos-rebuild switch` | ✅ | ✅ | ✅ |
-| Health gate (post-deploy) | ✅ | ❌ | ❌ |
-| Rollback on failure | ✅ | ❌ | ❌ |
+| Gate                              | `gitops-reconcile.sh` |           `rebuild.sh`           | `ci-deploy.sh` |
+| --------------------------------- | :-------------------: | :------------------------------: | :------------: |
+| Lock acquisition                  |          ✅           |                ❌                |  ✅ (shared)   |
+| Dirty-tree guard                  |          ✅           |                ❌                |       ❌       |
+| `git fetch`                       |          ✅           |                ✅                |       ❌       |
+| `git rebase`                      |   ❌ (ff-only pull)   |                ✅                |       ❌       |
+| Repository integrity (`git fsck`) |          ✅           |                ❌                |       ❌       |
+| Hardware UUID check               |          ✅           |                ✅                |       ✅       |
+| Go vendor hash verify             |          ✅           |         ✅ (conditional)         |       ❌       |
+| `nix flake check`                 |          ✅           |                ✅                |       ❌       |
+| `nix eval`                        |          ❌           |                ✅                |       ❌       |
+| `nix build`                       |          ✅           | ❌ (rebuild does build+activate) |       ❌       |
+| `nixos-rebuild switch`            |          ✅           |                ✅                |       ✅       |
+| Health gate (post-deploy)         |          ✅           |                ❌                |       ❌       |
+| Rollback on failure               |          ✅           |                ❌                |       ❌       |
 
 ## 32.4 Gate Coverage Summary
 
-| Scenario | nix fmt | shellcheck | go build | go vet | go test | gosec | nix flake check | nix eval | arch check | HW UUID | health |
-|----------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **Full local** (`flow validate`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **CI push** (GitLab) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
-| **CI push** (GitHub) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **GitOps deploy** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ |
-| **Manual rebuild** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| **`flow quick`** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **`flow run`** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Scenario                         | nix fmt | shellcheck | go build | go vet | go test | gosec | nix flake check | nix eval | arch check | HW UUID | health |
+| -------------------------------- | :-----: | :--------: | :------: | :----: | :-----: | :---: | :-------------: | :------: | :--------: | :-----: | :----: |
+| **Full local** (`flow validate`) |   ✅    |     ✅     |    ✅    |   ✅   |   ✅    |  ✅   |       ✅        |    ✅    |     ❌     |   ❌    |   ❌   |
+| **CI push** (GitLab)             |   ✅    |     ✅     |    ✅    |   ✅   |   ✅    |  ✅   |       ✅        |    ✅    |     ✅     |   ❌    |   ❌   |
+| **CI push** (GitHub)             |   ❌    |     ✅     |    ✅    |   ✅   |   ✅    |  ✅   |       ❌        |    ❌    |     ❌     |   ❌    |   ❌   |
+| **GitOps deploy**                |   ❌    |     ❌     |    ❌    |   ❌   |   ❌    |  ❌   |       ✅        |    ❌    |     ❌     |   ✅    |   ✅   |
+| **Manual rebuild**               |   ❌    |     ❌     |    ❌    |   ❌   |   ❌    |  ❌   |       ✅        |    ✅    |     ❌     |   ✅    |   ❌   |
+| **`flow quick`**                 |   ✅    |     ✅     |    ✅    |   ✅   |   ✅    |  ✅   |       ✅        |    ❌    |     ❌     |   ❌    |   ❌   |
+| **`flow run`**                   |   ✅    |     ✅     |    ✅    |   ✅   |   ✅    |  ✅   |       ✅        |    ❌    |     ❌     |   ❌    |   ❌   |
 
 ## 32.5 Known Gate Gaps
 
-| Gap | Risk | Recommendation |
-|-----|------|----------------|
-| `flow quick` / `flow run` skip `nix eval (host)` | Host evaluation not exercised before push | Use `flow validate --host <host>` before pushing |
-| `ci-deploy.sh` skips flake check, nix eval, go hash | Deployment with fewer gates than GitOps reconciler | Fix `ci-deploy.sh` to run full gate suite |
-| Architecture check only in GitLab CI | No local architecture validation unless `ivali verify` is run | Run `ivali verify` locally before push |
-| `gosec` is `allow_failure` in CI | Security scan failures don't block merges | Remove `allow_failure` to make security scan blocking |
-| `flow merge` treats missing pipeline as passed | MR may merge before CI starts | Check pipeline existence before treating as passed |
+| Gap                                                 | Risk                                                          | Recommendation                                        |
+| --------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| `flow quick` / `flow run` skip `nix eval (host)`    | Host evaluation not exercised before push                     | Use `flow validate --host <host>` before pushing      |
+| `ci-deploy.sh` skips flake check, nix eval, go hash | Deployment with fewer gates than GitOps reconciler            | Fix `ci-deploy.sh` to run full gate suite             |
+| Architecture check only in GitLab CI                | No local architecture validation unless `ivali verify` is run | Run `ivali verify` locally before push                |
+| `gosec` is `allow_failure` in CI                    | Security scan failures don't block merges                     | Remove `allow_failure` to make security scan blocking |
+| `flow merge` treats missing pipeline as passed      | MR may merge before CI starts                                 | Check pipeline existence before treating as passed    |
 
 ---
 
@@ -1451,58 +1451,59 @@ lint → architecture → test → security → check → build
 
 ### Stage: lint
 
-| Job | Command | Purpose |
-|-----|---------|---------|
-| `nix-format` | `nix fmt -- --check .` | Nix formatting |
+| Job          | Command                                      | Purpose              |
+| ------------ | -------------------------------------------- | -------------------- |
+| `nix-format` | `nix fmt -- --check .`                       | Nix formatting       |
 | `shellcheck` | `shellcheck --severity=warning scripts/*.sh` | Shell script linting |
-| `go-lint` | `golangci-lint run ./... --timeout=5m` | Go static analysis |
+| `go-lint`    | `golangci-lint run ./... --timeout=5m`       | Go static analysis   |
 
 ### Stage: architecture
 
-| Job | Command | Purpose |
-|-----|---------|---------|
+| Job                  | Command                                                                                    | Purpose                           |
+| -------------------- | ------------------------------------------------------------------------------------------ | --------------------------------- |
 | `architecture-check` | `go build -o /tmp/check-architecture ./cmd/check-architecture/ && /tmp/check-architecture` | Architecture boundary enforcement |
 
 ### Stage: test
 
-| Job | Command | Purpose |
-|-----|---------|---------|
-| `go-build` | `go build ./...` | Go compilation |
-| `go-test` | `CGO_ENABLED=1 go test -race -count=1 -timeout 10m ./...` | Go tests with race detector |
+| Job        | Command                                                   | Purpose                     |
+| ---------- | --------------------------------------------------------- | --------------------------- |
+| `go-build` | `go build ./...`                                          | Go compilation              |
+| `go-test`  | `CGO_ENABLED=1 go test -race -count=1 -timeout 10m ./...` | Go tests with race detector |
 
 ### Stage: security
 
-| Job | Command | Purpose |
-|-----|---------|---------|
+| Job           | Command                          | Purpose                                 |
+| ------------- | -------------------------------- | --------------------------------------- |
 | `go-security` | `gosec -exclude-generated ./...` | Security scan (**allow_failure: true**) |
 
 ### Stage: check
 
-| Job | Command | Purpose |
-|-----|---------|---------|
+| Job               | Command                      | Purpose                 |
+| ----------------- | ---------------------------- | ----------------------- |
 | `nix-flake-check` | `nix flake check --no-build` | Flake schema validation |
 
 ### Stage: build
 
-| Job | Command | Purpose |
-|-----|---------|---------|
+| Job                 | Command                                                                   | Purpose                        |
+| ------------------- | ------------------------------------------------------------------------- | ------------------------------ |
 | `nixos-eval-prague` | `nix eval .#nixosConfigurations.prague.config.system.build.toplevel.name` | NixOS configuration evaluation |
 
 ## 33.2 GitHub Actions Jobs
 
-| Job | Dependencies | Required |
-|-----|-------------|----------|
-| `go-lint` | none | YES |
-| `go-test` | go-lint | YES |
-| `shellcheck` | none | YES |
-| `go-security` | go-lint | YES |
-| `architecture-check` | none | YES |
-| `nix-checks` | none | YES (fmt / flake check / eval) |
-| `ci-summary` | all above | YES (aggregator) |
+| Job                  | Dependencies | Required                       |
+| -------------------- | ------------ | ------------------------------ |
+| `go-lint`            | none         | YES                            |
+| `go-test`            | go-lint      | YES                            |
+| `shellcheck`         | none         | YES                            |
+| `go-security`        | go-lint      | YES                            |
+| `architecture-check` | none         | YES                            |
+| `nix-checks`         | none         | YES (fmt / flake check / eval) |
+| `ci-summary`         | all above    | YES (aggregator)               |
 
 ## 33.3 CI Rules
 
 All CI jobs run on:
+
 - Merge request events
 - Default branch (`main`) pushes
 
@@ -1549,38 +1550,37 @@ Lock → HW UUID → NixOS rebuild switch
 
 ## Commands
 
-| Command | Purpose | Gates |
-|---------|---------|-------|
-| `ivali flow start [type] "desc"` | Create issue + branch | None |
-| `ivali flow validate` | Run all verification gates | 7-8 gates |
-| `ivali flow commit` | Stage + commit with conventional msg | Blocks main |
-| `ivali flow push` | Push branch to GitLab | Clean tree |
-| `ivali flow mr` | Create merge request | All commits pushed |
-| `ivali flow pipeline` | Check CI status | — |
-| `ivali flow pipeline --watch` | Poll CI until terminal | — |
-| `ivali flow merge` | Merge when CI passes | CI must pass |
-| `ivali flow sync` | Rebase the branch onto the source of truth's main; push it again with a lease so its MR follows | Feature branch, clean tree |
-| `ivali flow deploy` | Run rebuild.sh | Full rebuild gates |
-| `ivali flow rollback` | Roll back generation | Confirmation |
-| `ivali flow quick "desc"` | Commit → push → MR (fast) | 7 gates (all but host eval) |
-| `ivali flow run [type] "desc"` | Full non-interactive pipeline | 7 gates (all but host eval) |
-| `ivali flow status` | Show workflow state | — |
-| `ivali verify` | Full verification | Formatting, flake, arch, security |
-| `ivali doctor` | System health check | Everything + system health |
-
+| Command                          | Purpose                                                                                         | Gates                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| `ivali flow start [type] "desc"` | Create issue + branch                                                                           | None                              |
+| `ivali flow validate`            | Run all verification gates                                                                      | 7-8 gates                         |
+| `ivali flow commit`              | Stage + commit with conventional msg                                                            | Blocks main                       |
+| `ivali flow push`                | Push branch to GitLab                                                                           | Clean tree                        |
+| `ivali flow mr`                  | Create merge request                                                                            | All commits pushed                |
+| `ivali flow pipeline`            | Check CI status                                                                                 | —                                 |
+| `ivali flow pipeline --watch`    | Poll CI until terminal                                                                          | —                                 |
+| `ivali flow merge`               | Merge when CI passes                                                                            | CI must pass                      |
+| `ivali flow sync`                | Rebase the branch onto the source of truth's main; push it again with a lease so its MR follows | Feature branch, clean tree        |
+| `ivali flow deploy`              | Run rebuild.sh                                                                                  | Full rebuild gates                |
+| `ivali flow rollback`            | Roll back generation                                                                            | Confirmation                      |
+| `ivali flow quick "desc"`        | Commit → push → MR (fast)                                                                       | 7 gates (all but host eval)       |
+| `ivali flow run [type] "desc"`   | Full non-interactive pipeline                                                                   | 7 gates (all but host eval)       |
+| `ivali flow status`              | Show workflow state                                                                             | —                                 |
+| `ivali verify`                   | Full verification                                                                               | Formatting, flake, arch, security |
+| `ivali doctor`                   | System health check                                                                             | Everything + system health        |
 
 ### Types, commit messages and the source of truth (issue #166)
 
-* Types: `feature`, `bugfix`, `module`, `security`, `architecture`, `docs`,
+- Types: `feature`, `bugfix`, `module`, `security`, `architecture`, `docs`,
   `refactor`, `chore`, `test`, `ci`. The branch prefix gives the commit type
   (`feature` → `feat`, `bugfix` → `fix`, `architecture` → `arch`, the others
   their own name).
-* A description that already starts with a known commit type (`docs: …`,
+- A description that already starts with a known commit type (`docs: …`,
   `feat(api): …`) is used as is; otherwise the type is prefixed.
-* Pulls and `sync` use the source of truth: the `gitlab` remote when it is
+- Pulls and `sync` use the source of truth: the `gitlab` remote when it is
   configured (here `origin` fetches from the GitHub mirror, which lags), and
   pull fast-forward only.
-* When main moved under an open MR (a conflict, or a rejected push), run
+- When main moved under an open MR (a conflict, or a rejected push), run
   `ivali flow sync`: it rebases, and on a conflict aborts, leaves the branch
   unchanged and names the files.
 

@@ -640,6 +640,7 @@ Routes:
 		flowQuick(a),
 		flowStatus(a),
 		flowSync(a),
+		flowAutoship(a),
 	)
 
 	return cmd
@@ -923,7 +924,7 @@ In AI mode, runs all gates and outputs JSON results.`,
 
 			gates := []gateEntry{
 				{"nix fmt", func() (string, error) {
-					return gitRun(f.repoDir, "nix", "fmt", "--", "--check", ".")
+					return gitRun(f.repoDir, "nix", "fmt", "--", "--fail-on-change")
 				}},
 				{"shellcheck", func() (string, error) {
 					// exec.Command doesn't expand globs — run through sh
@@ -1240,6 +1241,7 @@ Verifies working tree is clean and commits exist before pushing.`,
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 func flowMR(a *app.App) *cobra.Command {
+	var noAutoMerge bool
 	cmd := &cobra.Command{
 		Use:   "mr [title]",
 		Short: "Create a GitLab merge request",
@@ -1303,7 +1305,7 @@ In AI mode, title must be provided as argument.`,
 			mrCmd := exec.Command("glab", "mr", "create",
 				"--source-branch", branch,
 				"--target-branch", "main",
-				"--title", title,
+				"--title", mrTitle(title),
 				"--description", mrDesc,
 				"--remove-source-branch",
 			)
@@ -1317,6 +1319,18 @@ In AI mode, title must be provided as argument.`,
 			mrURL := strings.TrimSpace(string(mrOut))
 			f.stepOK(mrURL)
 			f.stepDone()
+
+			if !noAutoMerge {
+				f.stepStart("Merge when CI passes")
+				if iid := flowMRIID(f.repoDir, branch); iid == "" {
+					f.stepInfo("MR not found yet: merge with ivali flow merge")
+				} else if err := flowAutoMerge(f, iid, 2*time.Minute); err != nil {
+					f.stepInfo(fmt.Sprintf("Not set: %v", err))
+				} else {
+					f.stepOK(fmt.Sprintf("!%s merges itself when CI passes", iid))
+				}
+				f.stepDone()
+			}
 
 			f.nextHint("ivali flow pipeline  (monitor CI)")
 
@@ -1335,6 +1349,7 @@ In AI mode, title must be provided as argument.`,
 		},
 	}
 
+	cmd.Flags().BoolVar(&noAutoMerge, "no-auto-merge", false, "Leave the MR to be merged by hand (ivali flow merge)")
 	return cmd
 }
 
@@ -2074,6 +2089,7 @@ Examples:
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 func flowQuick(a *app.App) *cobra.Command {
+	var noAutoMerge bool
 	cmd := &cobra.Command{
 		Use:   "quick [description]",
 		Short: "Single-shot: commit → push → create MR (AI-friendly)",
@@ -2119,7 +2135,7 @@ Examples:
 				fn   func() (string, error)
 			}
 			gates := []gateEntry{
-				{"nix fmt", func() (string, error) { return gitRun(f.repoDir, "nix", "fmt", "--", "--check", ".") }},
+				{"nix fmt", func() (string, error) { return gitRun(f.repoDir, "nix", "fmt", "--", "--fail-on-change") }},
 				{"shellcheck", func() (string, error) {
 					// exec.Command doesn't expand globs — run through sh
 					// so scripts/*.sh matches the CI invocation exactly.
@@ -2227,7 +2243,7 @@ Examples:
 			mrCmd := exec.Command("glab", "mr", "create",
 				"--source-branch", branch,
 				"--target-branch", "main",
-				"--title", description,
+				"--title", mrTitle(description),
 				"--description", mrDesc,
 				"--remove-source-branch",
 			)
@@ -2242,8 +2258,21 @@ Examples:
 			f.stepOK(mrURL)
 			f.stepDone()
 
-			// ── Step 5: Pipeline status ────────────────────────────────
-			f.stepStart("Step 5/5: CI pipeline status")
+			// ── Step 5: Auto-merge when CI passes ──────────────────────
+			f.stepStart("Step 5/5: Merge when CI passes")
+			if noAutoMerge {
+				f.stepInfo("Skipped (--no-auto-merge): merge with ivali flow merge")
+			} else if iid := flowMRIID(f.repoDir, branch); iid == "" {
+				f.stepInfo("MR not found yet: merge with ivali flow merge")
+			} else if err := flowAutoMerge(f, iid, 2*time.Minute); err != nil {
+				f.stepInfo(fmt.Sprintf("Not set: %v", err))
+			} else {
+				f.stepOK(fmt.Sprintf("!%s merges itself when CI passes; the GitOps reconciler then deploys it", iid))
+			}
+			f.stepDone()
+
+			// CI pipeline status
+			f.stepStart("CI pipeline status")
 
 			// Find the MR IID
 			listOut, listErr := gitRun(f.repoDir, "glab", "mr", "list",
@@ -2294,6 +2323,7 @@ Examples:
 		},
 	}
 
+	cmd.Flags().BoolVar(&noAutoMerge, "no-auto-merge", false, "Leave the MR to be merged by hand (ivali flow merge)")
 	return cmd
 }
 
@@ -2492,7 +2522,7 @@ Examples:
 				fn   func() (string, error)
 			}
 			gates := []gateEntry{
-				{"nix fmt", func() (string, error) { return gitRun(f.repoDir, "nix", "fmt", "--", "--check", ".") }},
+				{"nix fmt", func() (string, error) { return gitRun(f.repoDir, "nix", "fmt", "--", "--fail-on-change") }},
 				{"shellcheck", func() (string, error) {
 					// exec.Command doesn't expand globs — run through sh
 					// so scripts/*.sh matches the CI invocation exactly.

@@ -21,7 +21,10 @@ sops_config_for() {
   local dir
   dir="$(cd "$(dirname "$1")" && pwd)"
   while [[ "$dir" != "/" ]]; do
-    [[ -f "$dir/.sops.yaml" ]] && { echo "$dir/.sops.yaml"; return 0; }
+    [[ -f "$dir/.sops.yaml" ]] && {
+      echo "$dir/.sops.yaml"
+      return 0
+    }
     dir="$(dirname "$dir")"
   done
   return 1
@@ -36,12 +39,12 @@ sops_set_gitlab_token() {
   dir="$(mktemp -d)"
   (
     umask 077
-    sops --decrypt --output-type json "$file" > "$dir/plain.json" &&
-      jq --rawfile t <(printf '%s' "$token") '.gitlab_token = $t' "$dir/plain.json" > "$dir/new.json" &&
+    sops --decrypt --output-type json "$file" >"$dir/plain.json" &&
+      jq --rawfile t <(printf '%s' "$token") '.gitlab_token = $t' "$dir/plain.json" >"$dir/new.json" &&
       sops --config "$config" --encrypt --input-type json --output-type yaml \
-        --filename-override "$file" "$dir/new.json" > "$dir/new.yaml"
+        --filename-override "$file" "$dir/new.json" >"$dir/new.yaml"
   ) || rc=1
-  if (( rc == 0 )); then
+  if ((rc == 0)); then
     chmod --reference="$file" "$dir/new.yaml" 2>/dev/null || true
     mv -f "$dir/new.yaml" "$file" || rc=1
   fi

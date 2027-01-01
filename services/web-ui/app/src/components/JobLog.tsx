@@ -48,7 +48,11 @@ export function JobLog({ jobId, onClose }: { jobId?: string; onClose: () => void
         <DialogTitle className="mt-3 capitalize">{job?.kind ?? "…"}</DialogTitle>
         <DialogDescription className="flex flex-wrap items-center gap-2">
           {job && <Badge tone={jobTone(job.state)}>{job.state}</Badge>}
-          {job && <span>by {job.actor} · {relativeTime(job.created)}</span>}
+          {job && (
+            <span>
+              by {job.actor} · {relativeTime(job.created)}
+            </span>
+          )}
           {result && finished && <span>· exit {result.exit_code}</span>}
         </DialogDescription>
         {command && <p className="mt-4 truncate font-mono text-xs text-gold-soft">❯ {command}</p>}

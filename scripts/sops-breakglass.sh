@@ -33,7 +33,7 @@ else
     /^keys:/ { print; getline; print "  - &breakglass " pub; print $0; next }
     /\*prague/ { print; print "          - *breakglass"; next }
     { print }
-  ' "$SOPS_YAML" > "$SOPS_YAML.tmp" && mv "$SOPS_YAML.tmp" "$SOPS_YAML"
+  ' "$SOPS_YAML" >"$SOPS_YAML.tmp" && mv "$SOPS_YAML.tmp" "$SOPS_YAML"
 fi
 
 echo "Re-encrypting secrets with the new recipient set ..."

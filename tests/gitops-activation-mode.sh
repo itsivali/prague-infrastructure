@@ -31,12 +31,12 @@ toplevel() {
     local unit id
     id="$(printf '%s' "$dm" | sha1sum | cut -c1-12)"
     unit="$tmp/units/${id}-display-manager.service"
-    printf '%s\n' "$dm" > "$unit"
+    printf '%s\n' "$dm" >"$unit"
     ln -s "$unit" "$top/etc/systemd/system/display-manager.service"
   fi
   local s
   for s in "$@"; do
-    printf '[Desktop Entry]\nName=%s\n' "$s" > "$top/sw/share/wayland-sessions/$s.desktop"
+    printf '[Desktop Entry]\nName=%s\n' "$s" >"$top/sw/share/wayland-sessions/$s.desktop"
   done
   echo "$top"
 }
@@ -71,14 +71,14 @@ check "missing current system is staged for boot" boot "$tmp/does-not-exist" "$g
 
 # A staged (boot) deploy is a deployed revision for the retry decision.
 state="$tmp/last-deploy.json"
-printf '{"state":"staged","commit_sha":"abc123"}\n' > "$state"
+printf '{"state":"staged","commit_sha":"abc123"}\n' >"$state"
 if [[ "$(gitops_deployed_sha "$state")" == "abc123" ]]; then
   echo "ok   - staged revision counts as deployed"
 else
   echo "FAIL - staged revision counts as deployed (got '$(gitops_deployed_sha "$state")')"
   fail=1
 fi
-printf '{"state":"failed","commit_sha":"abc123"}\n' > "$state"
+printf '{"state":"failed","commit_sha":"abc123"}\n' >"$state"
 if [[ -z "$(gitops_deployed_sha "$state")" ]]; then
   echo "ok   - failed revision does not count as deployed"
 else

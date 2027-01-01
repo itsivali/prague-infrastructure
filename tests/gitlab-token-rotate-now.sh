@@ -41,15 +41,15 @@ ROTATED="glpat-ROTATEDrotatedROTATED99"
 git init --quiet --bare "$tmp/origin.git"
 git clone --quiet "$tmp/origin.git" "$tmp/seed" 2>/dev/null
 mkdir -p "$tmp/seed/secrets"
-printf 'creation_rules:\n  - path_regex: secrets/.*\\.yaml$\n    age: %s\n' "$recipient" > "$tmp/seed/.sops.yaml"
-printf 'gitlab_token: %s\nrunner_note: keep-me\n' "$OLD" > "$tmp/plain.yaml"
-(cd "$tmp/seed" && sops --encrypt --filename-override secrets/gitlab.yaml "$tmp/plain.yaml" > secrets/gitlab.yaml)
+printf 'creation_rules:\n  - path_regex: secrets/.*\\.yaml$\n    age: %s\n' "$recipient" >"$tmp/seed/.sops.yaml"
+printf 'gitlab_token: %s\nrunner_note: keep-me\n' "$OLD" >"$tmp/plain.yaml"
+(cd "$tmp/seed" && sops --encrypt --filename-override secrets/gitlab.yaml "$tmp/plain.yaml" >secrets/gitlab.yaml)
 git -C "$tmp/seed" add . && git -C "$tmp/seed" commit --quiet -m init
 git -C "$tmp/seed" push --quiet origin HEAD:main 2>/dev/null
 
-printf '%s\n' "$OLD" > "$tmp/token"
+printf '%s\n' "$OLD" >"$tmp/token"
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/curl" <<EOF
+cat >"$tmp/bin/curl" <<EOF
 #!/bin/sh
 printf '%s\n' "\$*" >> "$tmp/argv.log"
 case "\$*" in *"--header @-"*|*"-H @-"*) cat >/dev/null ;; esac
@@ -66,7 +66,7 @@ rotate() { # rotate [args...] -> rc; run from / like systemd
   set +e
   (cd / && env PATH="$tmp/bin:$PATH" NOTIFY_DISABLE=1 GITLAB_REPO="$tmp/origin.git" GITLAB_BRANCH=main \
     GITLAB_TOKEN_FILE="$tmp/token" WORKTREE="$tmp/wt" GITLAB_API_BASE="https://gitlab.example/api/v4" \
-    bash "$scripts/gitlab-token-rotate.sh" "$@") > "$tmp/out.log" 2>&1
+    bash "$scripts/gitlab-token-rotate.sh" "$@") >"$tmp/out.log" 2>&1
   rc=$?
   set -e
 }
@@ -82,11 +82,14 @@ check "far from expiry: no rotation requested" no "$([[ -e "$tmp/rotations" ]] &
 
 rotate --now
 check "--now: succeeds" "0" "$rc"
-check "--now: one rotation requested" "1" "$(wc -l < "$tmp/rotations" 2>/dev/null || echo 0)"
+check "--now: one rotation requested" "1" "$(wc -l <"$tmp/rotations" 2>/dev/null || echo 0)"
 check "--now: origin holds the rotated token" "$ROTATED" "$(origin_token)"
 check "--now: other keys kept" "keep-me" "$(cd "$tmp/check" && sops --decrypt --extract '["runner_note"]' secrets/gitlab.yaml 2>/dev/null)"
 check "--now: old token not on curl's command line" no "$(grep -q "$OLD" "$tmp/argv.log" && echo yes || echo no)"
 check "--now: rotated token never printed" no "$(grep -q "$ROTATED" "$tmp/out.log" && echo yes || echo no)"
 
-[[ "$fail" == 0 ]] || { echo "--- out"; cat "$tmp/out.log"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- out"
+  cat "$tmp/out.log"
+}
 exit "$fail"

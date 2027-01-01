@@ -25,29 +25,41 @@ AGE_KEY_FILE=""
 
 while [[ $# -gt 0 ]]; do
   case $1 in
-    --age-key-file) AGE_KEY_FILE="$2"; shift 2 ;;
-    --help|-h)
+    --age-key-file)
+      AGE_KEY_FILE="$2"
+      shift 2
+      ;;
+    --help | -h)
       echo "Usage: sops-setup.sh [--age-key-file /path/to/keys.txt]"
       echo "Provide the age key via --age-key-file, AGE_KEY env var, or paste."
       exit 0
       ;;
-    *) echo "Unknown option: $1"; exit 1 ;;
+    *)
+      echo "Unknown option: $1"
+      exit 1
+      ;;
   esac
 done
 
 mkdir -p "$KEY_DIR"
 
 if [[ -n "$AGE_KEY_FILE" ]]; then
-  [[ -f "$AGE_KEY_FILE" ]] || { echo "ERROR: age key file not found: $AGE_KEY_FILE" >&2; exit 1; }
+  [[ -f "$AGE_KEY_FILE" ]] || {
+    echo "ERROR: age key file not found: $AGE_KEY_FILE" >&2
+    exit 1
+  }
   cp "$AGE_KEY_FILE" "$KEY_FILE"
 elif [[ -n "${AGE_KEY:-}" ]]; then
-  printf '%s\n' "$AGE_KEY" > "$KEY_FILE"
+  printf '%s\n' "$AGE_KEY" >"$KEY_FILE"
 elif [[ -f "$KEY_FILE" ]]; then
   echo "Age key already exists at $KEY_FILE — leaving it untouched."
 else
   echo "Paste the entire AGE-SECRET-KEY-... line from your existing system,"
   echo "then press Ctrl+D:"
-  cat > "$KEY_FILE" || { rm -f "$KEY_FILE"; exit 1; }
+  cat >"$KEY_FILE" || {
+    rm -f "$KEY_FILE"
+    exit 1
+  }
 fi
 
 chmod 700 "$KEY_DIR"

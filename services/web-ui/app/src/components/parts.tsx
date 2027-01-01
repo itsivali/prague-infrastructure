@@ -16,7 +16,14 @@ export function Dot({ tone, pulse }: { tone: Tone; pulse?: boolean }) {
 
 // A numbered section, as on the portfolio: "02 — Deploy" and a serif title
 // whose last word is the italic gold accent.
-export function Section({ id, index, eyebrow, title, children, aside }: {
+export function Section({
+  id,
+  index,
+  eyebrow,
+  title,
+  children,
+  aside,
+}: {
   id: string;
   index: number;
   eyebrow: string;

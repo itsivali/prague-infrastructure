@@ -54,16 +54,16 @@ render() { # render <dir> [extra args] -> left prompt (stderr in $tmp/err)
 git init --quiet --bare "$tmp/origin.git"
 git clone --quiet "$tmp/origin.git" "$tmp/clean" 2>/dev/null
 git -C "$tmp/clean" checkout --quiet -b feature
-echo one > "$tmp/clean/a.txt"
+echo one >"$tmp/clean/a.txt"
 git -C "$tmp/clean" add a.txt && git -C "$tmp/clean" commit --quiet -m one
 git -C "$tmp/clean" push --quiet -u origin feature 2>/dev/null
 
 # The same, one commit ahead, with one modified and one untracked file.
 git clone --quiet -b feature "$tmp/origin.git" "$tmp/dirty" 2>/dev/null
-echo two > "$tmp/dirty/b.txt"
+echo two >"$tmp/dirty/b.txt"
 git -C "$tmp/dirty" add b.txt && git -C "$tmp/dirty" commit --quiet -m two
-echo changed > "$tmp/dirty/a.txt"
-echo new > "$tmp/dirty/c.txt"
+echo changed >"$tmp/dirty/a.txt"
+echo new >"$tmp/dirty/c.txt"
 
 clean="$(render "$tmp/clean" --status=0)"
 dirty="$(render "$tmp/dirty" --status=0)"
@@ -99,10 +99,15 @@ check "git: the full long name is not printed" no "$(has "$longp" "$long")"
 # A rebase in progress is shown (git_state).
 git -C "$tmp/dirty" stash --quiet -u
 git -C "$tmp/dirty" checkout --quiet -b side HEAD~1
-echo side > "$tmp/dirty/b.txt" && git -C "$tmp/dirty" add b.txt && git -C "$tmp/dirty" commit --quiet -m side
+echo side >"$tmp/dirty/b.txt" && git -C "$tmp/dirty" add b.txt && git -C "$tmp/dirty" commit --quiet -m side
 git -C "$tmp/dirty" rebase --quiet feature >/dev/null 2>&1 || true
 rebasing="$(render "$tmp/dirty" --status=0)"
 check "git: rebase in progress is shown" yes "$(has "$rebasing" "REBASING")"
 
-[[ "$fail" == 0 ]] || { echo "--- dirty prompt"; cat -v <<<"$dirty"; echo "--- stderr"; cat "$tmp/err"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- dirty prompt"
+  cat -v <<<"$dirty"
+  echo "--- stderr"
+  cat "$tmp/err"
+}
 exit "$fail"

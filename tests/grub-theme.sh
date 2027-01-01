@@ -8,11 +8,17 @@
 set -euo pipefail
 dir="$1" size="$2"
 fail=0
-bad() { echo "FAIL - $*"; fail=1; }
+bad() {
+  echo "FAIL - $*"
+  fail=1
+}
 ok() { echo "ok   - $*"; }
 
 theme="$dir/theme.txt"
-if [[ -f "$theme" ]]; then ok "theme.txt at the theme root"; else bad "no theme.txt at the theme root ($dir)"; exit 1; fi
+if [[ -f "$theme" ]]; then ok "theme.txt at the theme root"; else
+  bad "no theme.txt at the theme root ($dir)"
+  exit 1
+fi
 
 png_ok() { file -b "$1" | grep -qE '^PNG image data, .* 8-bit/color RGBA?,'; }
 

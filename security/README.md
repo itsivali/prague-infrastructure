@@ -4,30 +4,30 @@ This directory contains all NixOS security modules for the prague-infrastructure
 
 ## Module Overview
 
-| Module | Purpose | Owner |
-|--------|---------|-------|
-| `audit.nix` | auditd rules for privilege escalation, identity changes, SSH config, kernel modules | `ivali.security.audit` |
-| `apparmor.nix` | Mandatory Access Control profiles | `ivali.security.apparmor` |
-| `firewall.nix` | nftables firewall, default-deny ingress, egress filtering | `ivali.security.firewall` |
-| `hardening.nix` | Kernel protection, PAM, coredump, Polkit hardening | `ivali.security.hardening` |
-| `packages.nix` | Security utility packages | `ivali.security.packages` |
-| `sudo.nix` | Sudo hardening and configuration | `ivali.security.sudo` |
-| `tailscale.nix` | Tailscale VPN, exit node, metrics, key expiry monitoring | `ivali.tailscale` |
-| `tailscale-acl.nix` | Declarative Tailscale ACL policy management | `ivali.tailscale` |
-| `tailscale-policy.hujson` | Tailscale ACL policy (tag definitions, SSH rules, access rules) | — |
-| `fail2ban.nix` | Brute-force protection | `ivali.security.fail2ban` |
+| Module                    | Purpose                                                                             | Owner                      |
+| ------------------------- | ----------------------------------------------------------------------------------- | -------------------------- |
+| `audit.nix`               | auditd rules for privilege escalation, identity changes, SSH config, kernel modules | `ivali.security.audit`     |
+| `apparmor.nix`            | Mandatory Access Control profiles                                                   | `ivali.security.apparmor`  |
+| `firewall.nix`            | nftables firewall, default-deny ingress, egress filtering                           | `ivali.security.firewall`  |
+| `hardening.nix`           | Kernel protection, PAM, coredump, Polkit hardening                                  | `ivali.security.hardening` |
+| `packages.nix`            | Security utility packages                                                           | `ivali.security.packages`  |
+| `sudo.nix`                | Sudo hardening and configuration                                                    | `ivali.security.sudo`      |
+| `tailscale.nix`           | Tailscale VPN, exit node, metrics, key expiry monitoring                            | `ivali.tailscale`          |
+| `tailscale-acl.nix`       | Declarative Tailscale ACL policy management                                         | `ivali.tailscale`          |
+| `tailscale-policy.hujson` | Tailscale ACL policy (tag definitions, SSH rules, access rules)                     | —                          |
+| `fail2ban.nix`            | Brute-force protection                                                              | `ivali.security.fail2ban`  |
 
 ## Port Inventory
 
-| Port | Protocol | Direction | Interface | Service |
-|------|----------|-----------|-----------|---------|
-| 22/tcp | TCP | IN | tailscale0 only | SSH (filtered) |
-| 80/tcp | TCP | IN | tailscale0 only | Grafana (Nginx reverse proxy) |
-| 3478/udp | UDP | IN | All | STUN (Tailscale exit node) |
-| 41641/udp | UDP | IN | All | Tailscale WireGuard |
-| 22000/tcp | TCP | IN | tailscale0 only | Syncthing data sync |
-| 22000/udp | UDP | IN | tailscale0 only | Syncthing local discovery |
-| 8384/tcp | TCP | IN | tailscale0 only | Syncthing web GUI |
+| Port      | Protocol | Direction | Interface       | Service                       |
+| --------- | -------- | --------- | --------------- | ----------------------------- |
+| 22/tcp    | TCP      | IN        | tailscale0 only | SSH (filtered)                |
+| 80/tcp    | TCP      | IN        | tailscale0 only | Grafana (Nginx reverse proxy) |
+| 3478/udp  | UDP      | IN        | All             | STUN (Tailscale exit node)    |
+| 41641/udp | UDP      | IN        | All             | Tailscale WireGuard           |
+| 22000/tcp | TCP      | IN        | tailscale0 only | Syncthing data sync           |
+| 22000/udp | UDP      | IN        | tailscale0 only | Syncthing local discovery     |
+| 8384/tcp  | TCP      | IN        | tailscale0 only | Syncthing web GUI             |
 
 ## Audit Rules
 
@@ -45,6 +45,7 @@ The audit daemon (`auditd`) monitors:
 ### Audit Rules Rationale
 
 On NixOS, binaries live in `/nix/store` and change on every rebuild. Traditional rules watching `/usr/bin/sudo` don't work. Instead, we use:
+
 - File watches on mutable paths (`/etc/sudoers`, `/etc/ssh/`)
 - Syscall-level auditing (`execve` with euid=0, `init_module`)
 - auid-based rules that fire regardless of binary location

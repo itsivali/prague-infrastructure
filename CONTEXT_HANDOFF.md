@@ -12,11 +12,11 @@ goes in sequential MRs through `ivali flow`.
 
 ## Completed (merged to main through ivali flow, CI green)
 
-| MR | Issue | What |
-|---|---|---|
-| !101 | #89 | Fresh-install work (BIOS GRUB, stock closure, Blocky on 5335). It matched the running system byte for byte. |
-| !102 | #90 | Prague-only flake: explicit `nixosConfigurations.prague`; Tuscany, TestVM, `hosts/hosts.nix`, the hardware fallback and root auto-discovery removed; new `prague-only` check; new `declared_paths` architecture check (it removed 16 stale manifest entries). |
-| !103 | #91 | Desktop: Hyprland + UWSM, greetd/tuigreet (UWSM session only), pinned Caelestia fork over nixpkgs' plugin, Mokka tokens, GNOME/GDM/GNOME RDP retired; checks `desktop-session`, `hyprland-config`, `greeter-sessions`, `gitops-activation-mode`. See docs/DESKTOP.md. |
+| MR   | Issue | What                                                                                                                                                                                                                                                                  |
+| ---- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| !101 | #89   | Fresh-install work (BIOS GRUB, stock closure, Blocky on 5335). It matched the running system byte for byte.                                                                                                                                                           |
+| !102 | #90   | Prague-only flake: explicit `nixosConfigurations.prague`; Tuscany, TestVM, `hosts/hosts.nix`, the hardware fallback and root auto-discovery removed; new `prague-only` check; new `declared_paths` architecture check (it removed 16 stale manifest entries).         |
+| !103 | #91   | Desktop: Hyprland + UWSM, greetd/tuigreet (UWSM session only), pinned Caelestia fork over nixpkgs' plugin, Mokka tokens, GNOME/GDM/GNOME RDP retired; checks `desktop-session`, `hyprland-config`, `greeter-sessions`, `gitops-activation-mode`. See docs/DESKTOP.md. |
 
 ## Control-plane plan (operator request 2026-12-27)
 
@@ -27,7 +27,7 @@ and add Telegram control. One MR each, in order:
 2. Drift's critical services from the host, not a hardcoded list
    (grafana-server is not on prague, so overall_drift is always true).
 3. The cd TUI (home/shell/core/startup/15-cd-dashboard.nix → `ivali
-   status`, internal/commands/status.go) redesigned: compact Mokka cards,
+status`, internal/commands/status.go) redesigned: compact Mokka cards,
    width-aware, < 300 ms, accurate (deployed commit vs main from the deploy
    records, generation number and age, health from last-results.json, key
    services, sync/tailnet, disk, branch and working tree). Today it compares
@@ -78,6 +78,7 @@ Telegram bot token (secrets/telegram.yaml). The agent printed the age key
 and the old runner token into its session output by mistake.
 
 Done:
+
 - All three repositories made private (old GitLab, old and new GitHub;
   the new GitLab project too). The project page on Pages is offline.
 - Operator changed the Bitwarden master password and rotated its API key.
@@ -95,6 +96,7 @@ Done:
   deploy). rdp.yaml removed (unused).
 
 To do:
+
 - Deployed 2026-12-29 as generation 64 (5cf023d, cleaned history): healthy,
   rotated values in use (api_token verified by fingerprint). Generation 63
   (a870125) had failed activation: the API's repoPath existed but was
@@ -217,6 +219,7 @@ would look for /home/ivali/prague-infrastructure, fail, and roll back.
 
 Operator request 2026-12-29 ("enhance the ivali flow cli"), from what broke
 while merging #164/#165:
+
 - `ivali flow sync` (flow_sync.go): rebase the feature branch onto the
   source of truth's main and push again with --force-with-lease on the
   commit last pushed; a conflict aborts the rebase, leaves the branch
@@ -410,13 +413,13 @@ to Backblaze B2 (waits on the operator's bucket and bucket-scoped key).
   and a Funnel mapping on 10000 (443 is the app, 8443 ntfy; Funnel allows
   only 443/8443/10000).
 - networking/tailscale-serve.nix: `funnel = true` ran `tailscale serve
-  --funnel`, a flag tailscale 1.104 does not have; it now runs `tailscale
-  funnel` (same flags). Check `public-status` (RED first: option missing).
+--funnel`, a flag tailscale 1.104 does not have; it now runs `tailscale
+funnel` (same flags). Check `public-status` (RED first: option missing).
 - **Enabled on prague by #159** (policy saved 2026-12-28, nodeAttrs funnel for itsivali@outlook.com only; CapMap shows funnel-ports 443,8443,10000). Before that the node had no `funnel` attribute in the tailnet
   policy (`tailscale status --json` CapMap). A failing Funnel unit would
   fail the deploy's health gate and roll it back, so prague enables
   publicStatus only after the operator adds `nodeAttrs: [{target:
-  ["autogroup:member"], attr: ["funnel"]}]` (or the tag) in the admin
+["autogroup:member"], attr: ["funnel"]}]` (or the tag) in the admin
   console. Then the URL is https://prague.codlet-trench.ts.net:10000/status.
 - Next: the GitHub Pages project site (site/, Pages workflow on the
   mirror), reading that URL and showing "offline" when it does not answer.
@@ -609,7 +612,7 @@ on two checks every run; both pass as ivali.
 ## Issue #148 (!168, merged 2026-12-28): CI runner lost git (regression from #146)
 
 - After !166 deployed, every CI job failed in get_sources: `bash: git:
-  command not found` (the shell executor found git only in the system
+command not found` (the shell executor found git only in the system
   profile; #146 made git Home Manager only). !167's pipeline is the first
   victim. Same cause, silent: notify.sh's alert panel falls back from
   /run/current-system/sw/bin/fastfetch to uname.
@@ -718,7 +721,7 @@ main after !164 merged)
   the values. The phone login password is the operator's choice (told in
   the session, not recorded here); its bcrypt hash and a generated publish
   token were encrypted with `sops --encrypt --filename-override
-  secrets/ntfy.yaml` (values never printed); the plaintext was shredded,
+secrets/ntfy.yaml` (values never printed); the plaintext was shredded,
   including a leftover sops temp file from the operator's first attempt.
   The private age key is not on this account: the file cannot be
   decrypted here, so changing a value means regenerating both.
@@ -899,11 +902,10 @@ Mirror back in sync (55df54c, then 50d2f9d synced on its own).
 
 ## Issue #128 (!141, merged and deployed 2026-12-24): Tailscale Serve unit syntax
 
-
 - !140 (#127) deployed 2026-12-24 23:02 (+03:00): operations-web-ui is
   active and answers http://127.0.0.1:8080/api/v1/health 200. Remaining
   failure: tailscale-serve-web-ui ran `tailscale serve --bg --https=443 /
-  http://127.0.0.1:8080` → "Error: invalid argument format" (tailscale
+http://127.0.0.1:8080` → "Error: invalid argument format" (tailscale
   1.104 takes the path as `--set-path`), so switch-to-configuration
   exited 4 and the reconciler still records the deploy failed.
   networking/tailscale-serve.nix also removed mappings with `--remove`,
@@ -921,7 +923,7 @@ Mirror back in sync (55df54c, then 50d2f9d synced on its own).
 
 - !139 (#126) deployed 2026-12-24 22:17 (+03:00): the namespace error is
   gone; the unit then died at once: `coreutils/bin/env: Operation not
-  permitted` (126). Under NoNewPrivileges AppArmor refuses every exec
+permitted` (126). Under NoNewPrivileges AppArmor refuses every exec
   transition, and the ivali-api profile runs every tool it needs
   (systemctl, journalctl, git, nix, rollback.sh, here env) through `ux`.
   The profile can never have worked in this unit. Reproduced exactly:
@@ -929,7 +931,7 @@ Mirror back in sync (55df54c, then 50d2f9d synced on its own).
   alone works. (My #126 test ran aa-exec without NNP, so it missed this.)
 - Operator decision 2026-12-24: detach the profile. The unit keeps
   NoNewPrivileges and the systemd sandbox; `InaccessiblePaths=-~/.ssh
-  -~/.gnupg` keeps the profile's one protection beyond them. Nothing
+-~/.gnupg` keeps the profile's one protection beyond them. Nothing
   enforced before is lost (the unit never ran). Rejected: dropping
   NoNewPrivileges (ivali has NOPASSWD sudo for nixos-rebuild). Follow-up:
   an ix-based profile, tested under NNP.
@@ -1003,16 +1005,16 @@ Mirror back in sync (55df54c, then 50d2f9d synced on its own).
 - Not verifiable before deploy: the new profile in the kernel (loading
   needs root). If the API still cannot start, the health gate rolls the
   deploy back (safe, noisy). After deploy: `systemctl status
-  operations-web-ui tailscale-serve-web-ui`, `journalctl -k | grep
-  'apparmor="DENIED".*ivali-api'`, `curl -s
-  https://prague.codlet-trench.ts.net/api/v1/health` from a tailnet device.
+operations-web-ui tailscale-serve-web-ui`, `journalctl -k | grep
+'apparmor="DENIED".*ivali-api'`, `curl -s
+https://prague.codlet-trench.ts.net/api/v1/health` from a tailnet device.
 - Operator prerequisites (1 verified 2026-12-24 under #126):
   1. `api_token` in secrets/web-ui.yaml must be ≥ 32 characters (the API
      refuses shorter); I cannot read it. Length only:
      `sops -d --extract '["api_token"]' secrets/web-ui.yaml | tr -d '\n' | wc -c`.
   2. HTTPS certificates enabled for the tailnet (admin console → DNS):
      `tailscale status --json` shows no CertDomains, and `tailscale serve
-     --https=443` needs them. Without it the Serve unit fails (system
+--https=443` needs them. Without it the Serve unit fails (system
      degraded = warn, not a rollback) and the API stays loopback-only.
 - Finding 13 (fixed in #135): the API's repo-derived data (health
   `git_commit`, drift) comes from REPO_DIR = the operator's working copy,
@@ -1040,7 +1042,7 @@ Mirror back in sync (55df54c, then 50d2f9d synced on its own).
   32 characters, a token shared by two entries, one name with two roles.
   Rotation = two entries, same name and role. Errors never quote a token.
 - `ivali api` reads `IVALI_API_OPERATORS_FILE` (JSON `[{name, role,
-  token_file}]`, strict); the single shared IVALI_API_TOKEN /
+token_file}]`, strict); the single shared IVALI_API_TOKEN /
   IVALI_API_TOKEN_FILE / /run/secrets/api_token path and the server's
   secondary token are gone (the API was never enabled on prague and has no
   clients yet, so no compatibility path).
@@ -1112,7 +1114,7 @@ Mirror back in sync (55df54c, then 50d2f9d synced on its own).
   /api/* and its handlers/tests removed; JSON 404 for every unknown path;
   one error format.
 - No sudo anywhere in the API path. Deploy = blocking `systemctl start
-  gitops-reconciler` (the job follows the reconcile run; fails if it
+gitops-reconciler` (the job follows the reconcile run; fails if it
   fails); Restart = `systemctl restart`; both authorized by a narrow polkit
   rule (services/web-ui, between `ivali-api` markers). Rollback keeps the
   gitops-activate boundary (`-/var/lib/gitops-activate` in ReadWritePaths).
@@ -1208,18 +1210,19 @@ MR 1 merged 2026-12-23 as !126 (#113).
 Plan (operator-approved 2026-12-23; decisions: keep legacy /api/* until
 MR 2, then remove; GUI embedded with go:embed later):
 
-| MR | Scope |
-|---|---|
-| 1 (done, !126) | v1 contract: read routes under /api/v1, envelope, X-Request-ID, no error leaks, JSON 404/405, docs/api/openapi.yaml checked against the route table |
-| 1b (done, !127) | Fix finding 9 (health false negatives) |
-| 2 (done, !134) | Durable jobs: POST /api/v1/deployments and /rollbacks → 202 + job ID; survive restarts (interrupted ≠ succeeded); remove legacy /api/* |
-| 3 (done, !135) | GET /api/v1/events (SSE): job progress/logs, heartbeats, Last-Event-ID |
-| 4 (done, !136) | Operator identity + roles, enforced server-side |
-| 5 (done, !138; start fix #126) | Enable the service on prague behind Tailscale Serve |
-| 6 (this branch, #134) | Per-operator request signing (operator decision 2026-12-26) |
-| 7 | Embedded GUI (go:embed) |
+| MR                             | Scope                                                                                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 (done, !126)                 | v1 contract: read routes under /api/v1, envelope, X-Request-ID, no error leaks, JSON 404/405, docs/api/openapi.yaml checked against the route table |
+| 1b (done, !127)                | Fix finding 9 (health false negatives)                                                                                                              |
+| 2 (done, !134)                 | Durable jobs: POST /api/v1/deployments and /rollbacks → 202 + job ID; survive restarts (interrupted ≠ succeeded); remove legacy /api/*              |
+| 3 (done, !135)                 | GET /api/v1/events (SSE): job progress/logs, heartbeats, Last-Event-ID                                                                              |
+| 4 (done, !136)                 | Operator identity + roles, enforced server-side                                                                                                     |
+| 5 (done, !138; start fix #126) | Enable the service on prague behind Tailscale Serve                                                                                                 |
+| 6 (this branch, #134)          | Per-operator request signing (operator decision 2026-12-26)                                                                                         |
+| 7                              | Embedded GUI (go:embed)                                                                                                                             |
 
 MR 1 contents (merged):
+
 - `internal/api/v1.go`: `v1Routes` (single table for mux, 404/405 and the
   OpenAPI test), Go 1.22 method patterns, envelope
   `{"data","meta":{"request_id"}}` / `{"error":{"code","message","request_id"}}`,
@@ -1338,8 +1341,8 @@ MR 1 contents (merged):
    Remote Desktop is retired).
 5. Fixed (issue #98): `scripts/rollback.sh` returns to the exact previous
    system: `ROLLBACK_TARGET` from the caller, otherwise the newest generation
-   older than the *running* one. It no longer uses `nixos-rebuild
-   --rollback`, which went one profile generation back, onto a system that
+   older than the _running_ one. It no longer uses `nixos-rebuild
+--rollback`, which went one profile generation back, onto a system that
    never ran after staged boots. Root callers activate directly, and the
    unprivileged reconciler goes through gitops-activate. It is again the
    single rollback authority (the reconciler calls it). The shared request
@@ -1358,7 +1361,7 @@ MR 1 contents (merged):
    The key is in SOPS (#97) and rotates monthly (resend-key-rotate.timer).
    The first key was pasted into a chat, so run one rotation right after
    the first boot of this generation: `sudo systemctl start
-   resend-key-rotate`.
+resend-key-rotate`.
 8. Observed once: PID 1 D-Bus queries timed out for several minutes.
    `nixos-exporter` restarts and leaves stray `socat` processes in its
    cgroup.

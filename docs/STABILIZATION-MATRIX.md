@@ -26,15 +26,15 @@ It answers five questions:
 
 The matrix is a contract between:
 
-* local development;
-* `ivali flow`;
-* architecture enforcement;
-* GitLab CI;
-* GitHub Actions;
-* GitOps reconciliation;
-* manual rebuild operations;
-* deployment health checks;
-* rollback and recovery workflows.
+- local development;
+- `ivali flow`;
+- architecture enforcement;
+- GitLab CI;
+- GitHub Actions;
+- GitOps reconciliation;
+- manual rebuild operations;
+- deployment health checks;
+- rollback and recovery workflows.
 
 A gate is not considered complete merely because a command exists.
 
@@ -113,11 +113,11 @@ The following status vocabulary is authoritative.
 
 | Status     | Meaning                                      |
 | ---------- | -------------------------------------------- |
-| ✅ PASS     | Gate exists and is currently enforced        |
+| ✅ PASS    | Gate exists and is currently enforced        |
 | 🟡 WARN    | Gate runs but does not block progression     |
-| ⚪ OPT-IN   | Gate exists but requires explicit invocation |
+| ⚪ OPT-IN  | Gate exists but requires explicit invocation |
 | 🔴 FAIL    | Gate currently prevents progression          |
-| ❌ MISSING  | Required gate does not exist                 |
+| ❌ MISSING | Required gate does not exist                 |
 | N/A        | Gate does not apply to the execution surface |
 | HISTORICAL | Former gap that has been remediated          |
 
@@ -129,23 +129,23 @@ A historical gap must **not** be represented as a current stabilization blocker.
 
 ## 5.1 Developer Validation Surfaces
 
-| Gate                             | `flow validate` | `flow run` | `flow quick` | `ivali verify` | `ivali doctor` |      Blocking?     |
+| Gate                             | `flow validate` | `flow run` | `flow quick` | `ivali verify` | `ivali doctor` |     Blocking?      |
 | -------------------------------- | :-------------: | :--------: | :----------: | :------------: | :------------: | :----------------: |
-| `nix fmt -- --check .`           |        ✅        |      ✅     |       ✅      |        ✅       |        ✅       |         Yes        |
-| `shellcheck --severity=warning`  |        ✅        |      ✅     |       ✅      |        —       |        —       |         Yes        |
-| `go build ./...`                 |        ✅        |      ✅     |       ✅      |        —       |        —       |         Yes        |
-| `go vet ./...`                   |        ✅        |      ✅     |       ✅      |        —       |        —       |         Yes        |
-| `go test -race -count=1 ./...`   |        ✅        |      ✅     |       ✅      |        —       |        —       |         Yes        |
-| `gosec -exclude-generated ./...` |        ✅        |      ✅     |       ✅      |        —       |        —       |         Yes        |
-| `nix flake check --no-build`     |        ✅        |      ✅     |       ✅      |        ✅       |        ✅       |         Yes        |
-| Host `nix eval`                  |    ⚪ `--host`   |      ⚪     |       ⚪      |        —       |        —       | Yes when requested |
-| Architecture linter              |        ✅        |      ✅     |       ✅      |        ✅       |        ✅       |         Yes        |
-| `deadnix`                        |        —        |      —     |       —      |        —       |        ✅       |     Diagnostic     |
-| `statix`                         |        —        |      —     |       —      |        —       |        ✅       |     Diagnostic     |
-| Duplicate imports                |        —        |      —     |       —      |        ✅       |        ✅       |         Yes        |
-| Orphan modules                   |        —        |      —     |       —      |        ✅       |        ✅       |         Yes        |
-| Security diagnostics             |        —        |      —     |       —      |        ✅       |        ✅       |         Yes        |
-| Runtime/system health            |        —        |      —     |       —      |        —       |        ✅       | Yes for deployment |
+| `nix fmt -- --check .`           |       ✅        |     ✅     |      ✅      |       ✅       |       ✅       |        Yes         |
+| `shellcheck --severity=warning`  |       ✅        |     ✅     |      ✅      |       —        |       —        |        Yes         |
+| `go build ./...`                 |       ✅        |     ✅     |      ✅      |       —        |       —        |        Yes         |
+| `go vet ./...`                   |       ✅        |     ✅     |      ✅      |       —        |       —        |        Yes         |
+| `go test -race -count=1 ./...`   |       ✅        |     ✅     |      ✅      |       —        |       —        |        Yes         |
+| `gosec -exclude-generated ./...` |       ✅        |     ✅     |      ✅      |       —        |       —        |        Yes         |
+| `nix flake check --no-build`     |       ✅        |     ✅     |      ✅      |       ✅       |       ✅       |        Yes         |
+| Host `nix eval`                  |   ⚪ `--host`   |     ⚪     |      ⚪      |       —        |       —        | Yes when requested |
+| Architecture linter              |       ✅        |     ✅     |      ✅      |       ✅       |       ✅       |        Yes         |
+| `deadnix`                        |        —        |     —      |      —       |       —        |       ✅       |     Diagnostic     |
+| `statix`                         |        —        |     —      |      —       |       —        |       ✅       |     Diagnostic     |
+| Duplicate imports                |        —        |     —      |      —       |       ✅       |       ✅       |        Yes         |
+| Orphan modules                   |        —        |     —      |      —       |       ✅       |       ✅       |        Yes         |
+| Security diagnostics             |        —        |     —      |      —       |       ✅       |       ✅       |        Yes         |
+| Runtime/system health            |        —        |     —      |      —       |       —        |       ✅       | Yes for deployment |
 
 ### Local contract
 
@@ -223,13 +223,13 @@ Architecture enforcement is a mandatory stabilization gate.
 
 It verifies at minimum:
 
-* forbidden imports;
-* circular dependencies;
-* filesystem boundaries;
-* duplicate ownership;
-* declared dependencies;
-* internal API boundaries;
-* service-state ownership.
+- forbidden imports;
+- circular dependencies;
+- filesystem boundaries;
+- duplicate ownership;
+- declared dependencies;
+- internal API boundaries;
+- service-state ownership.
 
 Architecture is represented through:
 
@@ -258,14 +258,14 @@ The stabilization baseline requires:
 
 State ownership must be explicit for:
 
-* GitOps state;
-* backup state;
-* service state;
-* secrets;
-* generated configuration;
-* caches;
-* deployment metadata;
-* recovery metadata.
+- GitOps state;
+- backup state;
+- service state;
+- secrets;
+- generated configuration;
+- caches;
+- deployment metadata;
+- recovery metadata.
 
 In particular:
 
@@ -285,18 +285,18 @@ Observability may consume state, but must not become an accidental owner of anot
 
 | Gate                           | GitLab CI | Enforcement                           |
 | ------------------------------ | :-------: | ------------------------------------- |
-| `nix fmt -- --check .`         |     ✅     | Blocking                              |
-| ShellCheck                     |     ✅     | Blocking                              |
-| `golangci-lint run`            |     ✅     | Blocking                              |
-| Architecture linter            |     ✅     | Blocking                              |
-| `go build ./...`               |     ✅     | Blocking                              |
-| `go vet ./...`                 |     ✅     | Blocking                              |
-| `go test -race -count=1 ./...` |     ✅     | Blocking                              |
-| `gosec`                        |     ✅     | Blocking                              |
-| `nix flake check --no-build`   |     ✅     | Blocking                              |
-| Host `nix eval`                |     ✅     | Blocking                              |
-| CI summary                     |     ✅     | Blocking                              |
-| Deployment gate                |     ✅     | Blocking when deployment path invoked |
+| `nix fmt -- --check .`         |    ✅     | Blocking                              |
+| ShellCheck                     |    ✅     | Blocking                              |
+| `golangci-lint run`            |    ✅     | Blocking                              |
+| Architecture linter            |    ✅     | Blocking                              |
+| `go build ./...`               |    ✅     | Blocking                              |
+| `go vet ./...`                 |    ✅     | Blocking                              |
+| `go test -race -count=1 ./...` |    ✅     | Blocking                              |
+| `gosec`                        |    ✅     | Blocking                              |
+| `nix flake check --no-build`   |    ✅     | Blocking                              |
+| Host `nix eval`                |    ✅     | Blocking                              |
+| CI summary                     |    ✅     | Blocking                              |
+| Deployment gate                |    ✅     | Blocking when deployment path invoked |
 
 ---
 
@@ -304,17 +304,17 @@ Observability may consume state, but must not become an accidental owner of anot
 
 | Gate                           | GitHub Actions | Enforcement              |
 | ------------------------------ | :------------: | ------------------------ |
-| `nix fmt -- --check .`         |        ✅       | Blocking                 |
-| ShellCheck                     |        ✅       | Blocking                 |
-| `golangci-lint run`            |        ✅       | Blocking                 |
-| Architecture linter            |        ✅       | Blocking                 |
-| `go build ./...`               |        ✅       | Blocking                 |
-| `go vet ./...`                 |        ✅       | Blocking                 |
-| `go test -race -count=1 ./...` |        ✅       | Blocking                 |
-| `gosec`                        |        ✅       | Blocking                 |
-| `nix flake check --no-build`   |        —       | Not currently duplicated |
-| Host `nix eval`                |        —       | Not currently duplicated |
-| CI summary                     |        —       | Provider-specific        |
+| `nix fmt -- --check .`         |       ✅       | Blocking                 |
+| ShellCheck                     |       ✅       | Blocking                 |
+| `golangci-lint run`            |       ✅       | Blocking                 |
+| Architecture linter            |       ✅       | Blocking                 |
+| `go build ./...`               |       ✅       | Blocking                 |
+| `go vet ./...`                 |       ✅       | Blocking                 |
+| `go test -race -count=1 ./...` |       ✅       | Blocking                 |
+| `gosec`                        |       ✅       | Blocking                 |
+| `nix flake check --no-build`   |       —        | Not currently duplicated |
+| Host `nix eval`                |       —        | Not currently duplicated |
+| CI summary                     |       —        | Provider-specific        |
 
 GitHub Actions is therefore a **secondary CI surface**, not an assumption that every GitLab deployment gate must be duplicated identically.
 
@@ -356,19 +356,19 @@ Exceptions must be:
 
 | Gate                              |     GitOps Reconcile     |       `rebuild.sh`       |      `ci-deploy.sh`      |
 | --------------------------------- | :----------------------: | :----------------------: | :----------------------: |
-| Lock acquisition                  |             ✅            |             —            |             ✅            |
-| Dirty-tree guard                  |             ✅            |             —            |             ✅            |
-| `git fetch`                       |             ✅            |             ✅            |             —            |
-| Repository integrity / `git fsck` |             ✅            |             —            |             —            |
-| Rebase / synchronization          |             ✅            |             ✅            |             —            |
-| Hardware UUID verification        |             ✅            |             ✅            |             ✅            |
-| Go vendor hash verification       |             ✅            |       ✅ conditional      |             ✅            |
-| Nix flake check                   |             ✅            |             ✅            |             ✅            |
-| Nix host evaluation               |             ✅            |             ✅            |             ✅            |
-| Nix build                         |             ✅            |         implicit         |             ✅            |
-| `nixos-rebuild switch`            |             ✅            |             ✅            |             ✅            |
-| Post-deployment health            |             ✅            |             —            |             ✅            |
-| Rollback                          |             ✅            |             —            |             ✅            |
+| Lock acquisition                  |            ✅            |            —             |            ✅            |
+| Dirty-tree guard                  |            ✅            |            —             |            ✅            |
+| `git fetch`                       |            ✅            |            ✅            |            —             |
+| Repository integrity / `git fsck` |            ✅            |            —             |            —             |
+| Rebase / synchronization          |            ✅            |            ✅            |            —             |
+| Hardware UUID verification        |            ✅            |            ✅            |            ✅            |
+| Go vendor hash verification       |            ✅            |      ✅ conditional      |            ✅            |
+| Nix flake check                   |            ✅            |            ✅            |            ✅            |
+| Nix host evaluation               |            ✅            |            ✅            |            ✅            |
+| Nix build                         |            ✅            |         implicit         |            ✅            |
+| `nixos-rebuild switch`            |            ✅            |            ✅            |            ✅            |
+| Post-deployment health            |            ✅            |            —             |            ✅            |
+| Rollback                          |            ✅            |            —             |            ✅            |
 | Deployment notification           | implementation-dependent | implementation-dependent | implementation-dependent |
 
 ---
@@ -421,18 +421,18 @@ Therefore:
 
 # 14. Combined Gate View
 
-| Scenario        | fmt | shell | build | vet | test | gosec |    flake   | eval |    arch    |     HW     | build system | health |  rollback  |
+| Scenario        | fmt | shell | build | vet | test | gosec |   flake    | eval |    arch    |     HW     | build system | health |  rollback  |
 | --------------- | :-: | :---: | :---: | :-: | :--: | :---: | :--------: | :--: | :--------: | :--------: | :----------: | :----: | :--------: |
-| `flow validate` |  ✅  |   ✅   |   ✅   |  ✅  |   ✅  |   ✅   |      ✅     |   ⚪  |      ✅     |      —     |       —      |    —   |      —     |
-| `flow quick`    |  ✅  |   ✅   |   ✅   |  ✅  |   ✅  |   ✅   |      ✅     |   ⚪  |      ✅     |      —     |       —      |    —   |      —     |
-| `flow run`      |  ✅  |   ✅   |   ✅   |  ✅  |   ✅  |   ✅   |      ✅     |   ⚪  |      ✅     |      —     |       —      |    —   |      —     |
-| GitLab CI       |  ✅  |   ✅   |   ✅   |  ✅  |   ✅  |   ✅   |      ✅     |   ✅  |      ✅     |      —     |       —      |    —   |      —     |
-| GitHub CI       |  ✅  |   ✅   |   ✅   |  ✅  |   ✅  |   ✅   |      ✅     |   —  |      ✅     |      —     |       —      |    —   |      —     |
-| GitOps deploy   |  —  |   —   |   —   |  —  |   —  |   —   |      ✅     |   ✅  |      —     |      ✅     |       ✅      |    ✅   |      ✅     |
-| Manual rebuild  |  —  |   —   |   —   |  —  |   —  |   —   |      ✅     |   ✅  |      —     |      ✅     |       ✅      |    —   |      —     |
-| CI deploy       |  —  |   —   |   —   |  —  |   —  |   —   |      ✅     |   ✅  |      —     |      ✅     |       ✅      |    ✅   |      ✅     |
-| `ivali verify`  |  —  |   —   |   —   |  —  |   —  |   —   |      ✅     |   —  |      ✅     |      —     |       —      |    —   |      —     |
-| `ivali doctor`  |  —  |   —   |   —   |  —  |   —  |   —   | diagnostic |   —  | diagnostic | diagnostic |  diagnostic  |    ✅   | diagnostic |
+| `flow validate` | ✅  |  ✅   |  ✅   | ✅  |  ✅  |  ✅   |     ✅     |  ⚪  |     ✅     |     —      |      —       |   —    |     —      |
+| `flow quick`    | ✅  |  ✅   |  ✅   | ✅  |  ✅  |  ✅   |     ✅     |  ⚪  |     ✅     |     —      |      —       |   —    |     —      |
+| `flow run`      | ✅  |  ✅   |  ✅   | ✅  |  ✅  |  ✅   |     ✅     |  ⚪  |     ✅     |     —      |      —       |   —    |     —      |
+| GitLab CI       | ✅  |  ✅   |  ✅   | ✅  |  ✅  |  ✅   |     ✅     |  ✅  |     ✅     |     —      |      —       |   —    |     —      |
+| GitHub CI       | ✅  |  ✅   |  ✅   | ✅  |  ✅  |  ✅   |     ✅     |  —   |     ✅     |     —      |      —       |   —    |     —      |
+| GitOps deploy   |  —  |   —   |   —   |  —  |  —   |   —   |     ✅     |  ✅  |     —      |     ✅     |      ✅      |   ✅   |     ✅     |
+| Manual rebuild  |  —  |   —   |   —   |  —  |  —   |   —   |     ✅     |  ✅  |     —      |     ✅     |      ✅      |   —    |     —      |
+| CI deploy       |  —  |   —   |   —   |  —  |  —   |   —   |     ✅     |  ✅  |     —      |     ✅     |      ✅      |   ✅   |     ✅     |
+| `ivali verify`  |  —  |   —   |   —   |  —  |  —   |   —   |     ✅     |  —   |     ✅     |     —      |      —       |   —    |     —      |
+| `ivali doctor`  |  —  |   —   |   —   |  —  |  —   |   —   | diagnostic |  —   | diagnostic | diagnostic |  diagnostic  |   ✅   | diagnostic |
 
 `⚪` = host evaluation available when explicitly requested.
 
@@ -452,20 +452,20 @@ rather than:
 
 Diagnostics may cover:
 
-* SOPS/age availability;
-* `/run/secrets`;
-* Restic state;
-* current NixOS generation;
-* disk capacity;
-* service state;
-* CPU/RAM;
-* networking;
-* deployment state;
-* security state;
-* architecture state;
-* dead Nix code;
-* orphan modules;
-* duplicate imports.
+- SOPS/age availability;
+- `/run/secrets`;
+- Restic state;
+- current NixOS generation;
+- disk capacity;
+- service state;
+- CPU/RAM;
+- networking;
+- deployment state;
+- security state;
+- architecture state;
+- dead Nix code;
+- orphan modules;
+- duplicate imports.
 
 A diagnostic warning is not automatically equivalent to a source-code failure.
 
@@ -489,14 +489,14 @@ It must validate the **running system**, not merely the build artifact.
 
 At minimum, deployment health should establish:
 
-* expected system generation is active;
-* critical services are running;
-* required secrets are available;
-* storage is usable;
-* required network paths are operational;
-* GitOps state is coherent;
-* deployment state is not partially applied;
-* no critical failure condition is present.
+- expected system generation is active;
+- critical services are running;
+- required secrets are available;
+- storage is usable;
+- required network paths are operational;
+- GitOps state is coherent;
+- deployment state is not partially applied;
+- no critical failure condition is present.
 
 A deployment must not be declared healthy solely because:
 
@@ -526,10 +526,10 @@ as one reliability unit.
 
 Rollback controls include the established hysteresis protections:
 
-* commit-count delta cap;
-* consecutive rollback guard;
-* last-rollback timestamp;
-* prevention of uncontrolled rollback loops.
+- commit-count delta cap;
+- consecutive rollback guard;
+- last-rollback timestamp;
+- prevention of uncontrolled rollback loops.
 
 The goal is:
 
@@ -571,11 +571,11 @@ They are **not current blockers**.
 
 **Resolution:** added:
 
-* flake validation;
-* host evaluation;
-* Go vendor hash verification;
-* health validation;
-* rollback behavior.
+- flake validation;
+- host evaluation;
+- Go vendor hash verification;
+- health validation;
+- rollback behavior.
 
 `TimeoutStartSec` was also increased from 300 seconds to 3600 seconds.
 
@@ -731,31 +731,31 @@ The migration must additionally validate:
 
 ### Desktop platform
 
-* KDE Plasma session;
-* KWin;
-* Wayland/X11 behavior as required;
-* SDDM;
-* D-Bus;
-* XDG portals;
-* PipeWire;
-* WirePlumber;
-* NetworkManager;
-* Bluetooth;
-* external displays;
-* suspend/resume.
+- KDE Plasma session;
+- KWin;
+- Wayland/X11 behavior as required;
+- SDDM;
+- D-Bus;
+- XDG portals;
+- PipeWire;
+- WirePlumber;
+- NetworkManager;
+- Bluetooth;
+- external displays;
+- suspend/resume.
 
 ### User experience
 
-* Garuda Mokka theme;
-* KDE-native application integration;
-* Firefox + Sidebery;
-* launcher/application workflow;
-* desktop notifications;
-* file manager integration;
-* clipboard;
-* screenshots;
-* screen sharing;
-* audio input/output.
+- Garuda Mokka theme;
+- KDE-native application integration;
+- Firefox + Sidebery;
+- launcher/application workflow;
+- desktop notifications;
+- file manager integration;
+- clipboard;
+- screenshots;
+- screen sharing;
+- audio input/output.
 
 ### Remote administration
 
@@ -783,15 +783,15 @@ Stabilization does not authorize replacing the Go control plane.
 
 Before migration:
 
-* service contracts must be documented;
-* ownership boundaries must remain unchanged;
-* architecture dependencies must remain valid;
-* observability contracts must be preserved;
-* recovery behavior must be defined;
-* supervision trees must be designed;
-* failure semantics must be documented;
-* migration must be incremental;
-* rollback must remain possible.
+- service contracts must be documented;
+- ownership boundaries must remain unchanged;
+- architecture dependencies must remain valid;
+- observability contracts must be preserved;
+- recovery behavior must be defined;
+- supervision trees must be designed;
+- failure semantics must be documented;
+- migration must be incremental;
+- rollback must remain possible.
 
 The first Elixir service should be migrated only after the architecture gate in `MIGRATION-READINESS.md` is satisfied.
 
@@ -801,14 +801,14 @@ The first Elixir service should be migrated only after the architecture gate in 
 
 Stabilization requires:
 
-* SOPS/age integration to remain functional;
-* secrets not committed in plaintext;
-* generated secrets not exposed through logs;
-* break-glass procedures documented;
-* service credentials scoped to purpose;
-* Tailscale treated as transport rather than blanket authorization;
-* host firewall enforcement retained;
-* privileged operations explicitly bounded.
+- SOPS/age integration to remain functional;
+- secrets not committed in plaintext;
+- generated secrets not exposed through logs;
+- break-glass procedures documented;
+- service credentials scoped to purpose;
+- Tailscale treated as transport rather than blanket authorization;
+- host firewall enforcement retained;
+- privileged operations explicitly bounded.
 
 A successful build with broken secret delivery is **not** a healthy deployment.
 
@@ -842,13 +842,13 @@ not necessarily deployment failure
 
 However, resource pressure becomes a blocking condition when it causes:
 
-* service failure;
-* deployment failure;
-* repeated OOM conditions;
-* inability to complete required builds;
-* degraded recovery;
-* unsafe thermal/power behavior;
-* persistent system instability.
+- service failure;
+- deployment failure;
+- repeated OOM conditions;
+- inability to complete required builds;
+- degraded recovery;
+- unsafe thermal/power behavior;
+- persistent system instability.
 
 ---
 
@@ -887,12 +887,12 @@ The engineering rule is:
 
 A contributor, developer, or automation process must not claim:
 
-* tests passed;
-* CI passed;
-* deployment succeeded;
-* health passed;
-* rollback succeeded;
-* architecture is compliant;
+- tests passed;
+- CI passed;
+- deployment succeeded;
+- health passed;
+- rollback succeeded;
+- architecture is compliant;
 
 unless the relevant evidence exists.
 
@@ -922,17 +922,17 @@ unless the relevant evidence exists.
 
 | Area                           | Status                            |
 | ------------------------------ | --------------------------------- |
-| P0 Foundation                  | ✅ COMPLETE                        |
-| P1 Operations                  | ✅ COMPLETE                        |
-| P2 Rollback hysteresis         | ✅ COMPLETE                        |
-| P3 Doctor runtime              | ✅ COMPLETE                        |
-| P4 CI deploy gate              | ✅ COMPLETE                        |
-| Core local gates               | ✅ ALIGNED                         |
-| Security gate                  | ✅ BLOCKING                        |
-| Architecture enforcement       | ✅ ENFORCED                        |
-| CI deployment alignment        | ✅ COMPLETE                        |
-| Runtime health gate            | ✅ OPERATIONAL                     |
-| Rollback protection            | ✅ OPERATIONAL                     |
+| P0 Foundation                  | ✅ COMPLETE                       |
+| P1 Operations                  | ✅ COMPLETE                       |
+| P2 Rollback hysteresis         | ✅ COMPLETE                       |
+| P3 Doctor runtime              | ✅ COMPLETE                       |
+| P4 CI deploy gate              | ✅ COMPLETE                       |
+| Core local gates               | ✅ ALIGNED                        |
+| Security gate                  | ✅ BLOCKING                       |
+| Architecture enforcement       | ✅ ENFORCED                       |
+| CI deployment alignment        | ✅ COMPLETE                       |
+| Runtime health gate            | ✅ OPERATIONAL                    |
+| Rollback protection            | ✅ OPERATIONAL                    |
 | GNOME → KDE migration          | 🟡 NEXT GATE                      |
 | Go → Elixir/OTP                | 🔒 BLOCKED ON MIGRATION READINESS |
 | SOPS break-glass               | 🟡 OPERATOR ITEM                  |
@@ -984,20 +984,20 @@ No production migration of the Go runtime should begin until the architecture an
 
 The following should be considered future enhancements rather than current stabilization blockers unless explicitly promoted into the acceptance contract:
 
-* integration tests against real deployment environments;
-* KDE desktop integration tests;
-* graphical-session health checks;
-* PipeWire functional tests;
-* Bluetooth functional tests;
-* suspend/resume verification;
-* external display verification;
-* RDP functional tests;
-* disaster-recovery drills;
-* backup restoration tests;
-* Oracle ARM64 `oracle-edge` validation;
-* cross-architecture CI;
-* Elixir/OTP dual-run validation;
-* service contract compatibility tests.
+- integration tests against real deployment environments;
+- KDE desktop integration tests;
+- graphical-session health checks;
+- PipeWire functional tests;
+- Bluetooth functional tests;
+- suspend/resume verification;
+- external display verification;
+- RDP functional tests;
+- disaster-recovery drills;
+- backup restoration tests;
+- Oracle ARM64 `oracle-edge` validation;
+- cross-architecture CI;
+- Elixir/OTP dual-run validation;
+- service contract compatibility tests.
 
 ---
 
@@ -1085,14 +1085,14 @@ P4 CI Deploy Gate          COMPLETE
 
 The system therefore has a defined baseline for:
 
-* source validation;
-* architecture enforcement;
-* security validation;
-* Nix evaluation;
-* deployment;
-* health verification;
-* rollback;
-* operational diagnostics.
+- source validation;
+- architecture enforcement;
+- security validation;
+- Nix evaluation;
+- deployment;
+- health verification;
+- rollback;
+- operational diagnostics.
 
 The next change is not considered part of stabilization merely because it uses the stabilized system.
 
@@ -1111,4 +1111,3 @@ The stabilization baseline is therefore:
 > **Known-good, evidence-backed, deployable, observable, and recoverable.**
 
 Any future migration must demonstrate that it preserves these properties before the migration can become part of the new baseline.
-

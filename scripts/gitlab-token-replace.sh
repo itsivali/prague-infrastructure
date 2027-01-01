@@ -30,16 +30,31 @@ EXPECT_USER="${GITLAB_EXPECT_USER:-willisivali}"
 SOPS_FILE="${SCRIPT_DIR}/../secrets/gitlab.yaml"
 OPEN_BROWSER=1
 
-while (( $# )); do
+while (($#)); do
   case "$1" in
-    --sops-file) SOPS_FILE="${2:?--sops-file needs a path}"; shift 2 ;;
-    --no-browser) OPEN_BROWSER=0; shift ;;
-    -h | --help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "unknown argument: $1" >&2; exit 2 ;;
+    --sops-file)
+      SOPS_FILE="${2:?--sops-file needs a path}"
+      shift 2
+      ;;
+    --no-browser)
+      OPEN_BROWSER=0
+      shift
+      ;;
+    -h | --help)
+      sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      echo "unknown argument: $1" >&2
+      exit 2
+      ;;
   esac
 done
 
-die() { echo "gitlab-token-replace: $*" >&2; exit 1; }
+die() {
+  echo "gitlab-token-replace: $*" >&2
+  exit 1
+}
 
 [[ -f "$SOPS_FILE" ]] || die "no such file: $SOPS_FILE"
 
@@ -57,7 +72,7 @@ Create a personal access token on GitLab:
 
 EOF
 
-if (( OPEN_BROWSER )) && [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v xdg-open >/dev/null; then
+if ((OPEN_BROWSER)) && [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v xdg-open >/dev/null; then
   xdg-open "$page" >/dev/null 2>&1 &
 fi
 

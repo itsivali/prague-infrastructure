@@ -11,8 +11,15 @@ const reads: Record<string, unknown> = {
   "/api/v1/me": { name: "ivali", role: "admin" },
   "/api/v1/health": { healthy: true, status: "healthy", components: { disk: { name: "disk", healthy: true, status: "pass" } } },
   "/api/v1/drift": {
-    timestamp: now, git_desired_commit: sha, git_deployed_commit: sha, git_drift: false,
-    generation_expected: 50, generation_active: 50, generation_drift: false, services_drift: false, overall_drift: false,
+    timestamp: now,
+    git_desired_commit: sha,
+    git_deployed_commit: sha,
+    git_drift: false,
+    generation_expected: 50,
+    generation_active: 50,
+    generation_drift: false,
+    services_drift: false,
+    overall_drift: false,
   },
   "/api/v1/status": { id: "d", commit_sha: sha, generation: 50, actor: "gitops", source: "reconciler", timestamp: now, state: "succeeded", status: "success" },
   "/api/v1/deployments": [],
@@ -26,17 +33,48 @@ const reads: Record<string, unknown> = {
   "/api/v1/system": {
     timestamp: now,
     live: {
-      cpu_percent: 12, cores: 2, load: [0.5, 0.4, 0.3], mem_total: 16e9, mem_used: 4e9, mem_available: 12e9, mem_cached: 2e9,
-      swap_total: 8e9, swap_used: 1e8, uptime_seconds: 7300, temp_celsius: 51, battery: { percent: 97, status: "Charging" },
-      disks: [{ mount: "/", total: 2e11, used: 4e10 }], processes: [{ pid: 42, name: "firefox", rss: 6e8, mem_percent: 3.8 }],
+      cpu_percent: 12,
+      cores: 2,
+      load: [0.5, 0.4, 0.3],
+      mem_total: 16e9,
+      mem_used: 4e9,
+      mem_available: 12e9,
+      mem_cached: 2e9,
+      swap_total: 8e9,
+      swap_used: 1e8,
+      uptime_seconds: 7300,
+      temp_celsius: 51,
+      battery: { percent: 97, status: "Charging" },
+      disks: [{ mount: "/", total: 2e11, used: 4e10 }],
+      processes: [{ pid: 42, name: "firefox", rss: 6e8, mem_percent: 3.8 }],
     },
-    about: { user: "ivali", host: "prague", os: "NixOS 26.11 (Zokor)", kernel: "7.2.10-zen1 x86_64", packages: "1293 (nix-system)", shell: "zsh", wm: "Hyprland 0.56.2 (Wayland)", cpu: "AMD A6-9225", gpu: ["AMD Radeon R4"] },
+    about: {
+      user: "ivali",
+      host: "prague",
+      os: "NixOS 26.11 (Zokor)",
+      kernel: "7.2.10-zen1 x86_64",
+      packages: "1293 (nix-system)",
+      shell: "zsh",
+      wm: "Hyprland 0.56.2 (Wayland)",
+      cpu: "AMD A6-9225",
+      gpu: ["AMD Radeon R4"],
+    },
   },
   "/api/v1/desktop/controls": { volume: 0.4, muted: false, brightness: 80, media: { player: "spotify", status: "Playing", title: "Says" }, workspace: 1 },
   "/api/v1/desktop/windows": [{ address: "0xa", class: "foot", title: "zsh", workspace: 1, pid: 1, focused: true }],
   "/api/v1/desktop/apps": [{ id: "firefox.desktop", name: "Firefox", comment: "Browse the web" }],
   "/api/v1/routines": [{ name: "focus", description: "Pause media, mute and dim" }],
-  "/api/v1/repo": { path: "/r", branch: "main", upstream: "gitlab/main", ahead: 0, behind: 2, head: sha, changes: [], changed: 0, commits: [{ sha, subject: "feat: phone control", author: "Willis", date: now }] },
+  "/api/v1/repo": {
+    path: "/r",
+    branch: "main",
+    upstream: "gitlab/main",
+    ahead: 0,
+    behind: 2,
+    head: sha,
+    changes: [],
+    changed: 0,
+    commits: [{ sha, subject: "feat: phone control", author: "Willis", date: now }],
+  },
   "/api/v1/repo/checks": ["api-polkit", "prague-only"],
   "/api/v1/focus": {
     modes: [
@@ -47,7 +85,16 @@ const reads: Record<string, unknown> = {
     shortcut: { configured: false },
   },
   "/api/v1/schedules": [
-    { id: "aaaaaaaaaaaa", routine: "focus", time: "07:00", days: [1, 2, 3, 4, 5], enabled: true, actor: "ivali", created: now, next: new Date(Date.now() + 3_600_000).toISOString() },
+    {
+      id: "aaaaaaaaaaaa",
+      routine: "focus",
+      time: "07:00",
+      days: [1, 2, 3, 4, 5],
+      enabled: true,
+      actor: "ivali",
+      created: now,
+      next: new Date(Date.now() + 3_600_000).toISOString(),
+    },
   ],
 };
 
@@ -85,7 +132,9 @@ beforeEach(() => {
           ? json(202, { data: { id: "j-new", kind: "deploy", state: "queued", actor: "ivali", created: now }, meta: { request_id: "r" } })
           : json(401, { error: { code: "unauthorized", message: "PIN required", request_id: "r" } });
       }
-      return url in reads ? json(200, { data: reads[url], meta: { request_id: "r" } }) : json(404, { error: { code: "not_found", message: "no", request_id: "r" } });
+      return url in reads
+        ? json(200, { data: reads[url], meta: { request_id: "r" } })
+        : json(404, { error: { code: "not_found", message: "no", request_id: "r" } });
     }),
   );
 });
@@ -165,7 +214,9 @@ describe("App", () => {
     expect(JSON.parse(init.body as string)).toEqual({ routine: "focus", time: "23:30", days: [0] });
 
     fireEvent.click(screen.getByRole("button", { name: "Pause focus at 07:00" }));
-    await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/schedules/aaaaaaaaaaaa" && i.method === "PATCH" && i.body === '{"enabled":false}')).toBe(true));
+    await waitFor(() =>
+      expect(calls.some(([u, i]) => u === "/api/v1/schedules/aaaaaaaaaaaa" && i.method === "PATCH" && i.body === '{"enabled":false}')).toBe(true),
+    );
   });
 
   it("turns a Focus on for an hour, like the iPhone", async () => {
@@ -248,7 +299,10 @@ describe("App", () => {
   });
 
   it("explains a stranger", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => json(401, { error: { code: "unauthorized", message: "this tailnet user is not an operator", request_id: "r" } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => json(401, { error: { code: "unauthorized", message: "this tailnet user is not an operator", request_id: "r" } })),
+    );
     render(<App />);
     expect(await screen.findByText(/not an operator/i)).toBeInTheDocument();
   });

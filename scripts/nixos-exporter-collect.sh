@@ -80,6 +80,6 @@ collect() {
 
 mkdir -p "$(dirname "$METRICS_FILE")"
 tmp="$(mktemp "${METRICS_FILE}.XXXXXX")"
-collect > "$tmp"
+collect >"$tmp"
 chmod 0644 "$tmp"
 mv -f "$tmp" "$METRICS_FILE"

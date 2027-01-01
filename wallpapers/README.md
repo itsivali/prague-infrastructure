@@ -4,10 +4,10 @@ Place your wallpaper images in this directory.
 
 ## Required Files
 
-| File | Purpose |
-|------|---------|
-| `default.jpg` | Desktop wallpaper (dark theme recommended) |
-| `lockscreen.jpg` | Lock screen wallpaper |
+| File             | Purpose                                    |
+| ---------------- | ------------------------------------------ |
+| `default.jpg`    | Desktop wallpaper (dark theme recommended) |
+| `lockscreen.jpg` | Lock screen wallpaper                      |
 
 ## Recommended
 
@@ -23,14 +23,15 @@ between light and dark wallpapers at sunset/sunrise.
 
 To use this feature, add light variants:
 
-| File | Purpose |
-|------|---------|
-| `default-light.jpg` | Light desktop wallpaper |
+| File                   | Purpose                     |
+| ---------------------- | --------------------------- |
+| `default-light.jpg`    | Light desktop wallpaper     |
 | `lockscreen-light.jpg` | Light lock screen wallpaper |
 
 ## Sources
 
 Good wallpaper sources for dark themes:
+
 - https://wallhaven.cc (search: "dark minimal")
 - https://simpledesktops.com
 - https://github.com/daviessm/gnome-wallpapers

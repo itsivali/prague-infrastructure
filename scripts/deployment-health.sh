@@ -60,7 +60,7 @@ fi
 ################################################################################
 
 ts() { date --iso-8601=seconds; }
-log()  { echo "[$(ts)] $*"; }
+log() { echo "[$(ts)] $*"; }
 
 # Check results accumulator
 CHECK_RESULTS=()
@@ -72,11 +72,11 @@ START_TIME=$SECONDS
 
 record_check() {
   local name="$1" status="$2" message="$3"
-  TOTAL=$((TOTAL+1))
+  TOTAL=$((TOTAL + 1))
   case "$status" in
-    pass) PASS=$((PASS+1)) ;;
-    warn) WARN=$((WARN+1)) ;;
-    fail) FAIL=$((FAIL+1)) ;;
+    pass) PASS=$((PASS + 1)) ;;
+    warn) WARN=$((WARN + 1)) ;;
+    fail) FAIL=$((FAIL + 1)) ;;
   esac
   CHECK_RESULTS+=("{\"name\":\"${name}\",\"status\":\"${status}\",\"message\":\"$(echo "$message" | sed 's/"/\\"/g')\"}")
 }
@@ -101,7 +101,7 @@ wait_for_services() {
   local max_wait="${1:-60}"
   local interval=2
   local elapsed=0
-  while (( elapsed < max_wait )); do
+  while ((elapsed < max_wait)); do
     local all_ok=true
     for unit in sshd.service NetworkManager.service; do
       if systemctl is-active --quiet "$unit" 2>/dev/null; then
@@ -150,12 +150,12 @@ NETWORK_RETRY_DELAY="${NETWORK_RETRY_DELAY:-2}"
 # retry_probe <cmd...>: print the first non-empty output of a successful try.
 retry_probe() {
   local i out
-  for (( i = 1; i <= NETWORK_ATTEMPTS; i++ )); do
+  for ((i = 1; i <= NETWORK_ATTEMPTS; i++)); do
     if out="$("$@" 2>/dev/null)" && [[ -n "$out" ]]; then
       printf '%s\n' "$out"
       return 0
     fi
-    (( i < NETWORK_ATTEMPTS )) && sleep "$NETWORK_RETRY_DELAY"
+    ((i < NETWORK_ATTEMPTS)) && sleep "$NETWORK_RETRY_DELAY"
   done
   return 1
 }
@@ -164,7 +164,7 @@ check_network() {
   local ping_out
   if ping_out="$(retry_probe ping -c 1 -W 2 1.1.1.1)"; then
     local rtt
-    rtt="$(sed -n 's/.*time=\([0-9.]*\).*/\1/p' <<< "$ping_out" | head -1)"
+    rtt="$(sed -n 's/.*time=\([0-9.]*\).*/\1/p' <<<"$ping_out" | head -1)"
     record_check "ping" "pass" "1.1.1.1 reachable${rtt:+, ${rtt}ms}"
   else
     gate "ping" "no internet connectivity"
@@ -209,9 +209,16 @@ check_gitlab() {
 gitops_probe_url() {
   local repo="$1"
   case "$repo" in
-    ssh://*) repo="${repo#ssh://}"; repo="${repo#*@}"; echo "https://${repo}" ;;
+    ssh://*)
+      repo="${repo#ssh://}"
+      repo="${repo#*@}"
+      echo "https://${repo}"
+      ;;
     *://*) echo "$repo" ;;
-    *@*:*) repo="${repo#*@}"; echo "https://${repo%%:*}/${repo#*:}" ;;
+    *@*:*)
+      repo="${repo#*@}"
+      echo "https://${repo%%:*}/${repo#*:}"
+      ;;
     *) echo "$repo" ;;
   esac
 }
@@ -257,7 +264,7 @@ check_worktree() {
     local lock_mtime now_epoch lock_age_days
     lock_mtime="$(date -r "$flake_lock" +%s 2>/dev/null || date +%s)"
     now_epoch="$(date +%s)"
-    lock_age_days=$(( (now_epoch - lock_mtime) / 86400 ))
+    lock_age_days=$(((now_epoch - lock_mtime) / 86400))
     record_check "flake-lock" "pass" "${lock_age_days}d old"
   else
     record_check "flake-lock" "warn" "missing"
@@ -363,9 +370,9 @@ check_disk() {
   local disk_pct
   disk_pct="$(df -h / | awk 'NR==2 {print $5}' | tr -d '%')"
   if [[ "$disk_pct" =~ ^[0-9]+$ ]]; then
-    if (( disk_pct >= 90 )); then
+    if ((disk_pct >= 90)); then
       record_check "disk" "fail" "${disk_pct}% used (/)"
-    elif (( disk_pct >= 80 )); then
+    elif ((disk_pct >= 80)); then
       record_check "disk" "warn" "${disk_pct}% used (/)"
     else
       record_check "disk" "pass" "${disk_pct}% used (/)"
@@ -378,9 +385,9 @@ check_disk() {
   local nix_pct
   nix_pct="$(df -h /nix/store 2>/dev/null | awk 'NR==2 {print $5}' | tr -d '%')"
   if [[ "$nix_pct" =~ ^[0-9]+$ ]]; then
-    if (( nix_pct >= 90 )); then
+    if ((nix_pct >= 90)); then
       record_check "nix-store" "fail" "${nix_pct}% used (/nix/store)"
-    elif (( nix_pct >= 80 )); then
+    elif ((nix_pct >= 80)); then
       record_check "nix-store" "warn" "${nix_pct}% used (/nix/store)"
     else
       record_check "nix-store" "pass" "${nix_pct}% used (/nix/store)"
@@ -403,9 +410,9 @@ check_generations() {
   gen_count="$(find /nix/var/nix/profiles -maxdepth 1 -name 'system-*-link' 2>/dev/null | wc -l || true)"
   gen_count="$(printf '%s\n' "$gen_count" | tr -d '[:space:]')"
   if [[ "$gen_count" =~ ^[0-9]+$ ]]; then
-    if (( gen_count >= 2 )); then
+    if ((gen_count >= 2)); then
       record_check "generations" "pass" "${gen_count} generations (rollback available)"
-    elif (( gen_count == 1 )); then
+    elif ((gen_count == 1)); then
       record_check "generations" "warn" "only 1 generation (no rollback possible)"
     else
       record_check "generations" "warn" "could not determine generation count"
@@ -507,7 +514,7 @@ write_results() {
   chmod 0755 "$results_dir" "$results_dir/history" 2>/dev/null || true
 
   # Write current results
-  emit_json > "$results_dir/last-results.json" 2>/dev/null || true
+  emit_json >"$results_dir/last-results.json" 2>/dev/null || true
   chmod 0644 "$results_dir/last-results.json" 2>/dev/null || true
 
   # Write last-ok marker for Prometheus
@@ -573,7 +580,7 @@ skip_if_rebuilding() {
   local mgr_state
   mgr_state="$(systemctl is-system-running 2>/dev/null || true)"
   case "$mgr_state" in
-    activating|deactivating|maintenance)
+    activating | deactivating | maintenance)
       log "systemd is ${mgr_state} — skipping health check"
       exit 0
       ;;

@@ -12,7 +12,8 @@
 #
 # Responsibilities
 # ----------------
-# - auto-format.nix — Nix file auto-formatter as a systemd user service
+# - auto-format.nix — format changed files of every type on save
+# - autoship.nix    — saved changes go to GitLab (MR, auto-merge) and deploy
 #
 ##############################################################################
 
@@ -21,5 +22,6 @@
 {
   imports = [
     ./auto-format.nix
+    ./autoship.nix
   ];
 }

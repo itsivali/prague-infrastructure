@@ -42,7 +42,7 @@ load_session() {
 }
 
 save_session() {
-  printf '%s' "$BW_SESSION" > "$SESSION_FILE"
+  printf '%s' "$BW_SESSION" >"$SESSION_FILE"
   chmod 600 "$SESSION_FILE"
 }
 
@@ -82,7 +82,7 @@ unlock() {
       fi
       ;;
     "unauthenticated")
-      bw login --apikey > /dev/null 2>&1 || true
+      bw login --apikey >/dev/null 2>&1 || true
       ;;
     "locked")
       ;;
@@ -112,14 +112,14 @@ unlock() {
 }
 
 lock() {
-  bw lock > /dev/null 2>&1 || true
+  bw lock >/dev/null 2>&1 || true
   rm -f "$SESSION_FILE"
   unset BW_SESSION 2>/dev/null || true
   echo "Vault locked."
 }
 
 logout() {
-  bw logout > /dev/null 2>&1 || true
+  bw logout >/dev/null 2>&1 || true
   rm -f "$SESSION_FILE" "$CACHE_FILE" "$CACHE_TIME" 2>/dev/null
   unset BW_SESSION 2>/dev/null || true
   echo "Logged out."
@@ -133,8 +133,14 @@ sync_bw() {
 }
 
 doctor() {
-  command -v bw >/dev/null || { echo "Missing: bw"; exit 1; }
-  command -v jq >/dev/null || { echo "Missing: jq"; exit 1; }
+  command -v bw >/dev/null || {
+    echo "Missing: bw"
+    exit 1
+  }
+  command -v jq >/dev/null || {
+    echo "Missing: jq"
+    exit 1
+  }
 
   echo "Status: $(status_field status)"
   [[ -f "$SESSION_FILE" ]] && echo "Cached session: yes" || echo "Cached session: no"
@@ -149,7 +155,7 @@ get_item() {
 cache_get() {
   if [[ -f "$CACHE_TIME" ]] && [[ -f "$CACHE_FILE" ]]; then
     local age
-    age=$(( $(date +%s) - $(<"$CACHE_TIME") ))
+    age=$(($(date +%s) - $(<"$CACHE_TIME")))
     if [[ "$age" -lt "${CACHE_TTL:-300}" ]]; then
       cat "$CACHE_FILE"
       return 0
@@ -160,8 +166,8 @@ cache_get() {
   local items
   items=$(bw list items 2>/dev/null)
   if [[ $? -eq 0 ]] && [[ -n "$items" ]]; then
-    printf '%s' "$items" > "$CACHE_FILE"
-    date +%s > "$CACHE_TIME"
+    printf '%s' "$items" >"$CACHE_FILE"
+    date +%s >"$CACHE_TIME"
     echo "$items"
   else
     echo "Error: Failed to fetch items" >&2
@@ -248,37 +254,46 @@ copy_field() {
 
 # ─── Main ───────────────────────────────────────────────────────────────────
 case "${1:-help}" in
-  unlock)   unlock ;;
-  lock)     lock ;;
-  logout)   logout ;;
-  status)   status_json | jq '.' ;;
-  sync)     sync_bw ;;
-  doctor)   doctor ;;
-  session)  load_session && echo "$BW_SESSION" ;;
+  unlock) unlock ;;
+  lock) lock ;;
+  logout) logout ;;
+  status) status_json | jq '.' ;;
+  sync) sync_bw ;;
+  doctor) doctor ;;
+  session) load_session && echo "$BW_SESSION" ;;
   cache)
     case "${2:-get}" in
-      update)     load_session || true; cache_get ;;
-      get)        cache_get ;;
+      update)
+        load_session || true
+        cache_get
+        ;;
+      get) cache_get ;;
       invalidate) cache_invalidate ;;
-      *)          echo "Usage: $0 cache {update|get|invalidate}" ;;
+      *) echo "Usage: $0 cache {update|get|invalidate}" ;;
     esac
     ;;
   get)
-    [[ $# -ge 2 ]] || { echo "Usage: $0 get <item-id>"; exit 1; }
+    [[ $# -ge 2 ]] || {
+      echo "Usage: $0 get <item-id>"
+      exit 1
+    }
     get_item "$2"
     ;;
   find)
     find_items "${2:-}"
     ;;
   copy)
-    [[ $# -ge 3 ]] || { echo "Usage: $0 copy <item-id> <field>"; exit 1; }
+    [[ $# -ge 3 ]] || {
+      echo "Usage: $0 copy <item-id> <field>"
+      exit 1
+    }
     copy_field "$2" "$3"
     ;;
   clear)
     rm -f "$SESSION_FILE"
     echo "Session cache cleared."
     ;;
-  help|*)
+  help | *)
     cat <<'EOF'
 Usage: bitwarden.sh <command> [args]
 

@@ -102,7 +102,7 @@ header_line() {
 
 elapsed() {
   local s=$1
-  printf "%dm%02ds" $((s/60)) $((s%60))
+  printf "%dm%02ds" $((s / 60)) $((s % 60))
 }
 
 START=$SECONDS
@@ -250,7 +250,7 @@ sudo nixos-rebuild switch --flake "${REPO_DIR}#${HOST}" --show-trace 2>&1 | whil
     *" flakes:"*)
       echo -e "  ${DIM}│${RESET}  ${ICON_NETWORK}  Resolving flake inputs..."
       ;;
-    *"fetching"*|*"downloading"*|*"unpacking"*)
+    *"fetching"* | *"downloading"* | *"unpacking"*)
       echo -e "  ${DIM}│${RESET}  ${ICON_FETCH}  ${DIM}${line}${RESET}"
       ;;
     *"computing new closure"*)
@@ -263,7 +263,7 @@ sudo nixos-rebuild switch --flake "${REPO_DIR}#${HOST}" --show-trace 2>&1 | whil
       drv=$(echo "$line" | sed "s/.*building '\(.*\)'.*/\1/" | sed "s|/nix/store/[a-z0-9]*-||" | cut -c1-55)
       echo -e "  ${DIM}│${RESET}  ${ICON_HOOK}  ${DIM}${drv}${RESET}"
       ;;
-    *"running patchelf"*|*"running patch"*|*"running configure"*|*"running build"*|*"running install"*|*"running fixup"*)
+    *"running patchelf"* | *"running patch"* | *"running configure"* | *"running build"* | *"running install"* | *"running fixup"*)
       echo -e "  ${DIM}│${RESET}  ${ICON_HOOK}  ${DIM}${line}${RESET}"
       ;;
     *"activating the configuration"*)
@@ -272,16 +272,16 @@ sudo nixos-rebuild switch --flake "${REPO_DIR}#${HOST}" --show-trace 2>&1 | whil
     *"setting up /etc..."*)
       echo -e "  ${DIM}│${RESET}  ${ICON_CONF}  Configuring /etc..."
       ;;
-    *"reloading the following units"*|*"restarting the following units"*)
+    *"reloading the following units"* | *"restarting the following units"*)
       echo -e "  ${DIM}│${RESET}  ${ICON_SVC}  ${GREEN}Reloading services...${RESET}"
       ;;
     *"stopping the following units"*)
       echo -e "  ${DIM}│${RESET}  ${ICON_STOP}  ${YELLOW}Stopping services...${RESET}"
       ;;
-    *"starting the following units"*|*"the following new units"*started*)
+    *"starting the following units"* | *"the following new units"*started*)
       echo -e "  ${DIM}│${RESET}  ${ICON_START}  ${GREEN}Starting services...${RESET}"
       ;;
-    *"error:"*|*"FAILED"*)
+    *"error:"* | *"FAILED"*)
       echo -e "  ${DIM}│${RESET}  ${ICON_ERR}  ${RED}${line}${RESET}"
       ;;
   esac
@@ -309,7 +309,7 @@ echo ""
 header_line
 echo ""
 
-DURATION=$(( SECONDS - START ))
+DURATION=$((SECONDS - START))
 
 echo -e "  ${WHITE}${BOLD}┌──────────────────────────────────────────────────────────┐${RESET}"
 echo -e "  ${WHITE}${BOLD}│${RESET}  ${ICON_DONE}  ${GREEN}${BOLD}Rebuild Complete${RESET}  ${DIM}·${RESET}  ${ICON_CLOCK}  ${DIM}$(elapsed $DURATION)${RESET}"

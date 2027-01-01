@@ -20,15 +20,15 @@ trap 'rm -rf "$tmp"' EXIT
 
 # pgrep reports a running nixos-rebuild; systemctl reports $STUB_STATE.
 mkdir -p "$tmp/bin"
-printf '#!/bin/sh\n[ "$STUB_REBUILD" = 1 ]\n' > "$tmp/bin/pgrep"
-printf '#!/bin/sh\necho "${STUB_STATE:-running}"\n' > "$tmp/bin/systemctl"
+printf '#!/bin/sh\n[ "$STUB_REBUILD" = 1 ]\n' >"$tmp/bin/pgrep"
+printf '#!/bin/sh\necho "${STUB_STATE:-running}"\n' >"$tmp/bin/systemctl"
 chmod +x "$tmp/bin"/*
 
 # skipped <strict> <rebuild 0|1> <systemd state> -> "skip" or "check"
 skipped() {
   env PATH="$tmp/bin:$PATH" STRICT_HEALTH="$1" STUB_REBUILD="$2" STUB_STATE="$3" \
-    bash -c 'source "$1"; skip_if_rebuilding; echo check' _ "$health" 2>/dev/null \
-    | grep -q '^check$' && echo check || echo skip
+    bash -c 'source "$1"; skip_if_rebuilding; echo check' _ "$health" 2>/dev/null |
+    grep -q '^check$' && echo check || echo skip
 }
 
 check() { # check <desc> <expected> <actual>

@@ -1,4 +1,19 @@
-import { ClipboardCopy, ClipboardPaste, Crosshair, ExternalLink, MessageSquare, Pause, Play, Search, SkipBack, SkipForward, Sun, Volume2, VolumeX, X } from "lucide-react";
+import {
+  ClipboardCopy,
+  ClipboardPaste,
+  Crosshair,
+  ExternalLink,
+  MessageSquare,
+  Pause,
+  Play,
+  Search,
+  SkipBack,
+  SkipForward,
+  Sun,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Empty, Row, Section } from "@/components/parts";
 import { Button } from "@/components/ui/button";
@@ -35,12 +50,25 @@ export function DesktopPanel({ index, act }: { index: number; act: Act }) {
       <Card>
         <p className="eyebrow">Now playing</p>
         <p className="mt-3 truncate font-display text-2xl text-ink">{c?.media?.title || (c?.media ? c.media.player : "Nothing playing")}</p>
-        <p className="mt-1 truncate text-sm text-muted">{c?.media ? [c.media.artist, c.media.player, c.media.status].filter(Boolean).join(" · ") : "Start something on the laptop to control it here."}</p>
+        <p className="mt-1 truncate text-sm text-muted">
+          {c?.media ? [c.media.artist, c.media.player, c.media.status].filter(Boolean).join(" · ") : "Start something on the laptop to control it here."}
+        </p>
         <div className="mt-5 flex items-center gap-2">
-          <Button size="icon" variant="outline" aria-label="Previous" disabled={!can || !c?.media} onClick={() => post("Previous track", "/desktop/media/previous")}>
+          <Button
+            size="icon"
+            variant="outline"
+            aria-label="Previous"
+            disabled={!can || !c?.media}
+            onClick={() => post("Previous track", "/desktop/media/previous")}
+          >
             <SkipBack />
           </Button>
-          <Button size="icon" aria-label={playing ? "Pause" : "Play"} disabled={!can || !c?.media} onClick={() => post(playing ? "Pause" : "Play", "/desktop/media/play-pause")}>
+          <Button
+            size="icon"
+            aria-label={playing ? "Pause" : "Play"}
+            disabled={!can || !c?.media}
+            onClick={() => post(playing ? "Pause" : "Play", "/desktop/media/play-pause")}
+          >
             {playing ? <Pause /> : <Play />}
           </Button>
           <Button size="icon" variant="outline" aria-label="Next" disabled={!can || !c?.media} onClick={() => post("Next track", "/desktop/media/next")}>
@@ -106,10 +134,25 @@ export function DesktopPanel({ index, act }: { index: number; act: Act }) {
               </span>
               {can && (
                 <>
-                  <Button size="icon" variant="ghost" aria-label={`Focus ${w.class}`} onClick={() => post(`Focus ${w.class}`, `/desktop/windows/${w.address}/focus`, {}, () => { windows.refresh(); controls.refresh(); })}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Focus ${w.class}`}
+                    onClick={() =>
+                      post(`Focus ${w.class}`, `/desktop/windows/${w.address}/focus`, {}, () => {
+                        windows.refresh();
+                        controls.refresh();
+                      })
+                    }
+                  >
                     <Crosshair />
                   </Button>
-                  <Button size="icon" variant="ghost" aria-label={`Close ${w.class}`} onClick={() => post(`Close ${w.class}`, `/desktop/windows/${w.address}/close`, {}, () => windows.refresh())}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Close ${w.class}`}
+                    onClick={() => post(`Close ${w.class}`, `/desktop/windows/${w.address}/close`, {}, () => windows.refresh())}
+                  >
                     <X />
                   </Button>
                 </>
@@ -121,14 +164,33 @@ export function DesktopPanel({ index, act }: { index: number; act: Act }) {
         </div>
       </div>
 
-      <Apps apps={apps.data} can={can} onLaunch={(a) => post(`Open ${a.name}`, `/desktop/apps/${encodeURIComponent(a.id)}/launch`, {}, () => { act.say(`${a.name} is opening`, "ok"); setTimeout(() => windows.refresh(), 1500); })} />
+      <Apps
+        apps={apps.data}
+        can={can}
+        onLaunch={(a) =>
+          post(`Open ${a.name}`, `/desktop/apps/${encodeURIComponent(a.id)}/launch`, {}, () => {
+            act.say(`${a.name} is opening`, "ok");
+            setTimeout(() => windows.refresh(), 1500);
+          })
+        }
+      />
 
       <Send act={act} can={can} />
     </Section>
   );
 }
 
-function Slider({ label, icon, value, min = 0, disabled, onCommit, onIcon, iconLabel, muted }: {
+function Slider({
+  label,
+  icon,
+  value,
+  min = 0,
+  disabled,
+  onCommit,
+  onIcon,
+  iconLabel,
+  muted,
+}: {
   label: string;
   icon: React.ReactNode;
   value?: number;
@@ -184,7 +246,13 @@ function Apps({ apps, can, onLaunch }: { apps?: App[]; can: boolean; onLaunch: (
       </div>
       <label className="mt-3 flex items-center gap-2 border-b border-line pb-2 focus-within:border-gold">
         <Search className="size-4 text-muted" />
-        <input aria-label="Search apps" placeholder="Search apps" value={q} onChange={(e) => setQ(e.target.value)} className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
+        <input
+          aria-label="Search apps"
+          placeholder="Search apps"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
+        />
       </label>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {shown.map((a) => (
@@ -230,7 +298,14 @@ function Send({ act, can }: { act: Act; can: boolean }) {
         }}
       >
         <p className="eyebrow">Notification</p>
-        <input aria-label="Notification" placeholder="Say something" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className={cn(field, "mt-3")} />
+        <input
+          aria-label="Notification"
+          placeholder="Say something"
+          maxLength={120}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className={cn(field, "mt-3")}
+        />
         <Button type="submit" size="sm" variant="outline" className="mt-3" disabled={!can || !title.trim()}>
           <MessageSquare /> Send
         </Button>

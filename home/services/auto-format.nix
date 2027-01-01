@@ -1,10 +1,14 @@
 ##############################################################################
 #
-# Automatic Nix Repository Formatting
+# Format on save
 #
 # Purpose
 # -------
-# Watch the prague-infrastructure repository and format changed Nix files.
+# Watch the prague-infrastructure checkout and, a second after a save,
+# format the files that differ from git (modified, added and new files)
+# with the repository's formatter, lib/formatter.nix: Nix, Go, shell,
+# TypeScript, CSS, HTML, JSON, YAML and Markdown. Secrets, patches, lock
+# files and QML are never touched.
 #
 # Ownership
 # ---------
@@ -12,57 +16,66 @@
 #
 # Responsibilities
 # ----------------
-# - Watch ~/prague-infrastructure for changes
-# - Auto-format .nix files with nix fmt
+# - Watch ~/prague-infrastructure (not .git) for saves
+# - Format only the changed files; a run is idempotent, so its own writes
+#   trigger one more run that changes nothing
 # - Low CPU priority (nice 10, idle IO)
 #
 ##############################################################################
-
 { config, pkgs, ... }:
-
 let
   repoDir = "${config.home.homeDirectory}/prague-infrastructure";
+  fmt = import ../../lib/formatter.nix { inherit pkgs; };
 
-  autoFormatNix = pkgs.writeShellApplication {
-    name = "auto-format-nix-repo";
-
-    runtimeInputs = with pkgs; [
-      bash
-      git
-      nix
-      watchexec
-    ];
-
+  formatChanged = pkgs.writeShellApplication {
+    name = "format-changed-files";
+    runtimeInputs = [ pkgs.git fmt ];
     text = ''
-      set -euo pipefail
+      cd "${repoDir}"
+      # Paths that differ from HEAD or are new: porcelain v1, NUL-separated;
+      # a rename lists the new path first.
+      files=()
+      while IFS= read -r -d "" entry; do
+        status="''${entry:0:2}"
+        path="''${entry:3}"
+        [[ "$status" == R* || "$status" == C* ]] && IFS= read -r -d "" _
+        [[ "$status" == *D* ]] && continue
+        [[ -f "$path" ]] && files+=("$path")
+      done < <(git status --porcelain=v1 -z --untracked-files=all)
+      [[ ''${#files[@]} -eq 0 ]] && exit 0
+      ivali-fmt "''${files[@]}"
+    '';
+  };
 
+  watcher = pkgs.writeShellApplication {
+    name = "auto-format-repo";
+    runtimeInputs = [ pkgs.watchexec formatChanged ];
+    text = ''
       repo="${repoDir}"
-
       if [ ! -d "$repo" ]; then
         echo "Repository not found: $repo"
         exec sleep infinity
       fi
-
       exec watchexec \
         --watch "$repo" \
-        --ignore "$repo/.git" \
+        --ignore "$repo/.git/**" \
+        --ignore "**/node_modules/**" \
         --debounce 1000ms \
-        --restart \
-        -- bash -lc \
-        "cd \"$repo\" && nix --extra-experimental-features 'nix-command flakes' fmt"
+        --on-busy-update queue \
+        --postpone \
+        -- format-changed-files
     '';
   };
-
 in
 {
   systemd.user.services.nix-repo-auto-format = {
     Unit = {
-      Description = "Automatically format Nix files in prague-infrastructure";
+      Description = "Format changed files in prague-infrastructure on save";
       After = [ "graphical-session.target" ];
     };
 
     Service = {
-      ExecStart = "${autoFormatNix}/bin/auto-format-nix-repo";
+      ExecStart = "${watcher}/bin/auto-format-repo";
       Restart = "on-failure";
       RestartSec = "5s";
 

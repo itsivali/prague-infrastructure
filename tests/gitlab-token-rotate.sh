@@ -39,9 +39,9 @@ check() { # check <desc> <expected> <actual>
 }
 
 mkdir -p "$tmp/bin"
-printf '#!/bin/sh\nexit 22\n' > "$tmp/bin/curl"
+printf '#!/bin/sh\nexit 22\n' >"$tmp/bin/curl"
 chmod +x "$tmp/bin/curl"
-printf 'glpat-revoked\n' > "$tmp/token"
+printf 'glpat-revoked\n' >"$tmp/token"
 
 # setup <name>: origin bare repo + a worktree one rotation commit ahead of it
 setup() {
@@ -49,11 +49,11 @@ setup() {
   git init --quiet --bare "$d/origin.git"
   git clone --quiet "$d/origin.git" "$d/seed" 2>/dev/null
   mkdir -p "$d/seed/secrets"
-  echo 'gitlab_token: ENC[old]' > "$d/seed/secrets/gitlab.yaml"
+  echo 'gitlab_token: ENC[old]' >"$d/seed/secrets/gitlab.yaml"
   git -C "$d/seed" add . && git -C "$d/seed" commit --quiet -m init
   git -C "$d/seed" push --quiet origin HEAD:main
   git clone --quiet "$d/origin.git" "$d/wt"
-  echo 'gitlab_token: ENC[new]' > "$d/wt/secrets/gitlab.yaml"
+  echo 'gitlab_token: ENC[new]' >"$d/wt/secrets/gitlab.yaml"
   git -C "$d/wt" commit --quiet -am "chore(secrets): rotate gitlab host token"
   echo "$d"
 }
@@ -63,7 +63,7 @@ run_rotate() { # run_rotate <dir> -> rc, output in <dir>/out.log
   env PATH="$tmp/bin:$PATH" NOTIFY_DISABLE=1 \
     GITLAB_REPO="$1/origin.git" GITLAB_BRANCH=main \
     GITLAB_TOKEN_FILE="$tmp/token" WORKTREE="$1/wt" \
-    bash "$rotate" > "$1/out.log" 2>&1
+    bash "$rotate" >"$1/out.log" 2>&1
   rc=$?
   set -e
 }
@@ -81,8 +81,8 @@ check "pending rotation: the revoked token is not used for the API" "no" \
 
 # 2. origin moved on: the rotation commit is rebased, nothing is lost.
 d="$(setup moved)"
-echo docs > "$d/seed/NOTES" && git -C "$d/seed" add NOTES \
-  && git -C "$d/seed" commit --quiet -m docs && git -C "$d/seed" push --quiet origin HEAD:main
+echo docs >"$d/seed/NOTES" && git -C "$d/seed" add NOTES &&
+  git -C "$d/seed" commit --quiet -m docs && git -C "$d/seed" push --quiet origin HEAD:main
 run_rotate "$d"
 check "origin moved: exits 0" "0" "$rc"
 check "origin moved: the new token reaches origin" "gitlab_token: ENC[new]" "$(origin_token "$d")"
@@ -90,7 +90,7 @@ check "origin moved: the other commit is kept" "docs" "$(git -C "$d/origin.git" 
 
 # 3. The push fails again: the commit stays for the next run.
 d="$(setup rejected)"
-printf '#!/bin/sh\nexit 1\n' > "$d/origin.git/hooks/pre-receive"
+printf '#!/bin/sh\nexit 1\n' >"$d/origin.git/hooks/pre-receive"
 chmod +x "$d/origin.git/hooks/pre-receive"
 run_rotate "$d"
 check "push rejected: exits non-zero" "1" "$rc"
@@ -104,5 +104,8 @@ run_rotate "$d"
 check "nothing pending: the API is queried" "yes" \
   "$(grep -q 'failed to query token info' "$d/out.log" && echo yes || echo no)"
 
-[[ "$fail" == 0 ]] || { echo "--- last run output"; cat "$d/out.log"; }
+[[ "$fail" == 0 ]] || {
+  echo "--- last run output"
+  cat "$d/out.log"
+}
 exit "$fail"

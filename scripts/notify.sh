@@ -32,13 +32,13 @@ if [[ -n "$DEDUP_DIR" ]]; then
   DEDUP_FILE="${DEDUP_DIR}/${MSG_HASH}"
 
   if [[ -f "$DEDUP_FILE" ]]; then
-    AGE=$(( $(date +%s) - $(stat -c %Y "$DEDUP_FILE") ))
+    AGE=$(($(date +%s) - $(stat -c %Y "$DEDUP_FILE")))
     if [[ "$AGE" -lt 600 ]]; then
       echo "notify.sh: duplicate message suppressed (${AGE}s < 600s)" >&2
       exit 0
     fi
   fi
-  date -Iseconds > "$DEDUP_FILE" 2>/dev/null || true
+  date -Iseconds >"$DEDUP_FILE" 2>/dev/null || true
 fi
 
 HOST="$(hostname)"
@@ -287,9 +287,9 @@ send_push() {
     printf 'Title: %s · %s\n' "$HOST" "$label"
     printf 'Priority: %s\n' "$priority"
     printf 'Tags: %s\n' "$tags"
-  } > "$headers"
-  "$curl" -sS --max-time 10 -H "@${headers}" --data-binary "$MESSAGE" "${url%/}/${topic}" >/dev/null 2>&1 \
-    || echo "notify.sh: ntfy push failed" >&2
+  } >"$headers"
+  "$curl" -sS --max-time 10 -H "@${headers}" --data-binary "$MESSAGE" "${url%/}/${topic}" >/dev/null 2>&1 ||
+    echo "notify.sh: ntfy push failed" >&2
   rm -f "$headers"
 }
 

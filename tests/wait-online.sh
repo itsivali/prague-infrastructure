@@ -18,7 +18,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 # getent resolves once it has been asked more than $STUB_FAILS times.
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/getent" <<EOF
+cat >"$tmp/bin/getent" <<EOF
 #!/bin/sh
 n=\$(cat "$tmp/count" 2>/dev/null || echo 0)
 n=\$((n + 1))
@@ -32,7 +32,7 @@ run() { # run <fails> <timeout> -> rc, calls
   rm -f "$tmp/count"
   set +e
   env PATH="$tmp/bin:$PATH" STUB_FAILS="$1" WAIT_ONLINE_TIMEOUT="$2" WAIT_ONLINE_INTERVAL=0.1 \
-    WAIT_ONLINE_PROBE=gitlab.com bash "$wait_online" > "$tmp/out.log" 2>&1
+    WAIT_ONLINE_PROBE=gitlab.com bash "$wait_online" >"$tmp/out.log" 2>&1
   rc=$?
   set -e
   calls="$(cat "$tmp/count" 2>/dev/null || echo 0)"

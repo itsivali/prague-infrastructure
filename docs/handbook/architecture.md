@@ -74,6 +74,7 @@ directly from:
 ## Data Flow
 
 ### Deployment Flow
+
 ```
 git push (GitLab, source of truth) → GitHub mirror → GitHub Actions validate
   → posts status to GitLab → GitOps reconciler: pull → flake check → build
@@ -81,16 +82,19 @@ git push (GitLab, source of truth) → GitHub mirror → GitHub Actions validate
 ```
 
 ### Self-Heal Flow
+
 ```
 deployment-health timer (5min) → detect failure → gitops-reconciler
 ```
 
 ### Rollback Flow
+
 ```
 health check fail → rollback to previous generation → notify via Telegram
 ```
 
 ### Reconciliation Flow
+
 ```
 gitops-reconcile timer (15min) → git pull → nix flake check → rebuild → health
 ```

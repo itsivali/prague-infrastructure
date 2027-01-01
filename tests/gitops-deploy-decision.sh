@@ -50,7 +50,7 @@ echo "## gitops_deployed_sha"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-printf '{"state":"complete","commit_sha":"deadbeef"}' > "$tmp/last-deploy.json"
+printf '{"state":"complete","commit_sha":"deadbeef"}' >"$tmp/last-deploy.json"
 got="$(gitops_deployed_sha "$tmp/last-deploy.json")"
 if [[ "$got" == "deadbeef" ]]; then
   echo "ok   - reads commit_sha from a complete deploy"
@@ -59,7 +59,7 @@ else
   fail=1
 fi
 
-printf '{"state":"failed","commit_sha":"deadbeef"}' > "$tmp/last-deploy.json"
+printf '{"state":"failed","commit_sha":"deadbeef"}' >"$tmp/last-deploy.json"
 got="$(gitops_deployed_sha "$tmp/last-deploy.json")"
 if [[ -z "$got" ]]; then
   echo "ok   - a failed deploy is not treated as deployed"

@@ -255,7 +255,7 @@ Examples:
 			}
 			gates := []gateEntry{
 				{"nix fmt", func() (string, error) {
-					return gitRun(repoDir, "nix", "fmt", "--", "--check", ".")
+					return gitRun(repoDir, "nix", "fmt", "--", "--fail-on-change")
 				}},
 				{"shellcheck", func() (string, error) {
 					out, err := gitRun(repoDir, "sh", "-c", "shellcheck --severity=warning scripts/*.sh")
@@ -461,7 +461,7 @@ Runs the same gates as CI:
 
 			gates := []gateEntry{
 				{"nix fmt", func() (string, error) {
-					return gitRun(f.repoDir, "nix", "fmt", "--", "--check", ".")
+					return gitRun(f.repoDir, "nix", "fmt", "--", "--fail-on-change")
 				}},
 				{"shellcheck", func() (string, error) {
 					// exec.Command doesn't expand globs — run through sh

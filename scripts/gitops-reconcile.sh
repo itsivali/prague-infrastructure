@@ -25,11 +25,11 @@ HOST="${HOST_NAME:-$(hostname)}"
 BRANCH="${GITOPS_BRANCH:-main}"
 GIT_REMOTE="${GITOPS_REPO:-git@gitlab.com:willisivali/prague-infrastructure.git}"
 LOCK_FILE="/run/deploy.lock"
-LOCK_MAX_AGE=1800  # 30 min — if lock is older, assume crash and remove
+LOCK_MAX_AGE=1800 # 30 min — if lock is older, assume crash and remove
 
 # Retry config (overridable via env)
 MAX_RETRIES="${GITOPS_MAX_RETRIES:-3}"
-RETRY_DELAY="${GITOPS_RETRY_DELAY:-5}"  # initial delay in seconds
+RETRY_DELAY="${GITOPS_RETRY_DELAY:-5}" # initial delay in seconds
 USE_IVALI="${GITOPS_USE_IVALI_DOCTOR:-true}"
 
 ###########################################################################
@@ -48,12 +48,12 @@ step() {
 }
 
 step_ok() {
-  local elapsed=$(( SECONDS - step_start ))
+  local elapsed=$((SECONDS - step_start))
   log "✓ ${step_name} (${elapsed}s)"
 }
 
 step_fail() {
-  local elapsed=$(( SECONDS - step_start ))
+  local elapsed=$((SECONDS - step_start))
   log "✗ ${step_name} (${elapsed}s)"
 }
 
@@ -93,8 +93,8 @@ retry() {
     fi
     log "Retry ${attempt}/${MAX_RETRIES} for: ${cmd_desc} — waiting ${delay}s..."
     sleep "$delay"
-    attempt=$(( attempt + 1 ))
-    delay=$(( delay * 2 ))  # exponential backoff
+    attempt=$((attempt + 1))
+    delay=$((delay * 2)) # exponential backoff
   done
 }
 
@@ -110,7 +110,7 @@ write_deploy_state() {
   deploy_id="$(date +%Y%m%d-%H%M%S)-${HOST}"
   local gen
   gen="$(readlink /nix/var/nix/profiles/system 2>/dev/null | sed -E 's/.*system-([0-9]+)-link.*/\1/' || echo 0)"
-  local duration=$(( SECONDS - GLOBAL_START ))
+  local duration=$((SECONDS - GLOBAL_START))
 
   local state_dir="${DEPLOY_STATE_DIR:-/var/lib/deployment}"
   mkdir -p "$state_dir/history" 2>/dev/null || return 0
@@ -139,7 +139,7 @@ write_deploy_state() {
         timestamp: $ts,
         branch: $branch,
         duration: ($duration | tostring) + "s"
-      }' > "$state_dir/last-deploy.json" 2>/dev/null || true
+      }' >"$state_dir/last-deploy.json" 2>/dev/null || true
     cp "$state_dir/last-deploy.json" "$state_dir/history/${deploy_id}.json" 2>/dev/null || true
     # Keep only last 50 history entries
     ls -t "$state_dir"/history/*.json 2>/dev/null | tail -n +51 | xargs rm -f 2>/dev/null || true
@@ -157,7 +157,7 @@ gitops_write_desired() {
   mkdir -p "$dir" 2>/dev/null || return 0
   tmp="$(mktemp "$dir/.desired.XXXXXX")" || return 0
   if jq -n --arg branch "$branch" --arg sha "$sha" --arg ts "$(date -Iseconds)" \
-    '{branch: $branch, commit_sha: $sha, fetched_at: $ts}' > "$tmp"; then
+    '{branch: $branch, commit_sha: $sha, fetched_at: $ts}' >"$tmp"; then
     chmod 0644 "$tmp"
     mv -f "$tmp" "$dir/desired.json"
   else
@@ -190,7 +190,10 @@ gitops_activation_mode() {
   local current="${1:-}" new="${2:-}"
   local unit="etc/systemd/system/display-manager.service"
   local sessions="sw/share/wayland-sessions"
-  [[ -d "$current" ]] || { echo boot; return 0; }
+  [[ -d "$current" ]] || {
+    echo boot
+    return 0
+  }
 
   local cur_dm new_dm
   cur_dm="$(readlink -f "$current/$unit" 2>/dev/null || true)"
@@ -287,9 +290,9 @@ gitops_changes() {
   while IFS= read -r sha; do
     subject="$(git log -1 --format=%s "$sha")"
     body="$(git log -1 --format=%b "$sha")"
-    mr="$(grep -oE 'See merge request [^ ]*![0-9]+' <<< "$body" | grep -oE '![0-9]+$' || true)"
+    mr="$(grep -oE 'See merge request [^ ]*![0-9]+' <<<"$body" | grep -oE '![0-9]+$' || true)"
     if [[ -n "$mr" ]]; then
-      title="$(grep -vE '^\s*$|^See merge request ' <<< "$body" | head -n 1)"
+      title="$(grep -vE '^\s*$|^See merge request ' <<<"$body" | head -n 1)"
       printf '• %s (%s)\n' "${title:-$subject}" "$mr"
     else
       printf '• %s\n' "$subject"
@@ -327,7 +330,7 @@ if ! flock -n 9; then
   if [[ -f "$LOCK_FILE" ]]; then
     now="$(date +%s)"
     mtime="$(stat -c %Y "$LOCK_FILE" 2>/dev/null || echo 0)"
-    lock_age=$(( now - mtime ))
+    lock_age=$((now - mtime))
   fi
 
   if [[ "$lock_age" -gt "$LOCK_MAX_AGE" ]]; then
@@ -350,21 +353,21 @@ fi
 
 if [[ ! -d "${REPO_DIR}/.git" ]]; then
   log "Git repository missing at ${REPO_DIR} — provisioning..."
-  
+
   # Ensure parent directory exists
   mkdir -p "$(dirname "${REPO_DIR}")"
-  
+
   # Clone the repository
   if ! retry "git clone" git clone --depth 1 --branch "${BRANCH}" "${GIT_REMOTE}" "${REPO_DIR}"; then
     notify "❌ GitOps failure: failed to clone repository on ${HOST}"
     log "Failed to clone repository from ${GIT_REMOTE}"
     exit 1
   fi
-  
+
   # Set proper ownership
   chown -R ivali:users "${REPO_DIR}"
   chmod 700 "${REPO_DIR}"
-  
+
   log "Repository provisioned at ${REPO_DIR}"
 fi
 
@@ -662,8 +665,8 @@ if ! "$health_passed"; then
   # notification); give it the exact system that ran before this deploy.
   log "Rolling back to ${PREVIOUS_TOPLEVEL}..."
   ROLLBACK_TARGET="$PREVIOUS_TOPLEVEL" ROLLBACK_COMMIT="$REMOTE" \
-    "$(dirname "${BASH_SOURCE[0]}")/rollback.sh" \
-    || notify "🚨 Rollback FAILED on ${HOST} — manual recovery needed (docs/DESKTOP.md Recovery)"
+    "$(dirname "${BASH_SOURCE[0]}")/rollback.sh" ||
+    notify "🚨 Rollback FAILED on ${HOST} — manual recovery needed (docs/DESKTOP.md Recovery)"
   step_fail
   exit 1
 fi
@@ -675,7 +678,7 @@ step_ok
 
 NEW_GEN="$(readlink /nix/var/nix/profiles/system | sed -E 's/.*system-([0-9]+)-link.*/\1/')"
 
-TOTAL_ELAPSED=$(( SECONDS - GLOBAL_START ))
+TOTAL_ELAPSED=$((SECONDS - GLOBAL_START))
 
 notify_desktop "GitOps deploy complete" "${HOST}: generation ${CURRENT_GEN} → ${NEW_GEN} (${SHORT_SHA})" normal system-update
 

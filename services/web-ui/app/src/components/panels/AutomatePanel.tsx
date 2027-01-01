@@ -81,12 +81,19 @@ export function AutomatePanel({ index, act, jobs }: { index: number; act: Act; j
             <TerminalSquare /> Run
           </Button>
           {recent.map((c) => (
-            <button key={c} type="button" onClick={() => setCommand(c)} className="max-w-[14rem] truncate rounded-full border border-line px-3 py-1 font-mono text-[0.7rem] text-muted hover:text-ink">
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCommand(c)}
+              className="max-w-[14rem] truncate rounded-full border border-line px-3 py-1 font-mono text-[0.7rem] text-muted hover:text-ink"
+            >
               {c}
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs text-muted">Runs as you, outside the API's sandbox. Every command is confirmed with the PIN and kept in the job and audit log.</p>
+        <p className="mt-3 text-xs text-muted">
+          Runs as you, outside the API's sandbox. Every command is confirmed with the PIN and kept in the job and audit log.
+        </p>
       </form>
 
       <div className="mt-8">

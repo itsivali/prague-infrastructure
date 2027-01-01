@@ -33,50 +33,50 @@ sops-nix · Prometheus · Grafana · Loki · Go · React · Hyprland · Wayland 
 
 A laptop run like production. What is built and running on `prague` today:
 
-| Capability | How it works |
-| --- | --- |
-| **Everything declared** | One Nix flake describes the bootloader, kernel, services, desktop, user environment and secrets. 233 Nix modules, 69 flake checks. |
-| **GitOps deploys** | Changes reach `main` only through `ivali flow` (issue → branch → tests first → MR → CI → merge). On prague, `gitops-reconciler` (unprivileged) builds the new commit and asks `gitops-activate` (root, one request file) to switch. |
-| **Health gate** | After every switch, `deployment-health` checks critical units, network (retried, so one dropped ping is not a failure), DNS, disk, Tailscale, the GitOps remote and flake evaluation. |
-| **Automatic rollback** | A failed gate switches back to the exact generation that ran before the deploy: no manual step. A lock, a cooldown and generation checks keep it from looping. |
-| **Control plane** | `ivali`, a Go CLI and REST API (OpenAPI v1): health, drift, generations, deployments, services, jobs with live logs over Server-Sent Events, audit. Named operators with roles (viewer, operator, admin); each operator signs mutations with their own key. |
-| **Phone remote** | A React web app served by the API over **Tailscale Serve** at `https://prague.codlet-trench.ts.net/`. Tailscale vouches for the user; every action also needs a PIN (bcrypt in SOPS, locks after 5 wrong tries). Deploy, roll back, restart a fixed list of services, lock the screen, take a screenshot, reboot, power off. |
-| **Public status** | A separate read-only socket published through **Tailscale Funnel** by a separate tailnet node, `prague-status` (`https://prague-status.codlet-trench.ts.net:10000/status`): overall state, generation, commit, uptime, each check's pass/fail. No addresses, no identity, no actions; cached 30 s. Feeds the project page. |
-| **Alerts** | Deploys, failures and rollbacks are pushed to the phone through a self-hosted ntfy on the tailnet; Alertmanager emails what needs attention. |
-| **Observability** | Prometheus, Grafana, Loki, Alertmanager; exporters for deploys, NixOS generations and the Tailscale link. |
-| **Security** | SOPS + age secrets, sandboxed systemd units, one polkit rule for the API (no sudo), auditd, fail2ban, AppArmor, nftables, security scanning, gosec/shellcheck in CI. No inbound ports: everything private is on the tailnet. |
+| Capability              | How it works                                                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Everything declared** | One Nix flake describes the bootloader, kernel, services, desktop, user environment and secrets. 233 Nix modules, 69 flake checks.                                                                                                                                                                                           |
+| **GitOps deploys**      | Changes reach `main` only through `ivali flow` (issue → branch → tests first → MR → CI → merge). On prague, `gitops-reconciler` (unprivileged) builds the new commit and asks `gitops-activate` (root, one request file) to switch.                                                                                          |
+| **Health gate**         | After every switch, `deployment-health` checks critical units, network (retried, so one dropped ping is not a failure), DNS, disk, Tailscale, the GitOps remote and flake evaluation.                                                                                                                                        |
+| **Automatic rollback**  | A failed gate switches back to the exact generation that ran before the deploy: no manual step. A lock, a cooldown and generation checks keep it from looping.                                                                                                                                                               |
+| **Control plane**       | `ivali`, a Go CLI and REST API (OpenAPI v1): health, drift, generations, deployments, services, jobs with live logs over Server-Sent Events, audit. Named operators with roles (viewer, operator, admin); each operator signs mutations with their own key.                                                                  |
+| **Phone remote**        | A React web app served by the API over **Tailscale Serve** at `https://prague.codlet-trench.ts.net/`. Tailscale vouches for the user; every action also needs a PIN (bcrypt in SOPS, locks after 5 wrong tries). Deploy, roll back, restart a fixed list of services, lock the screen, take a screenshot, reboot, power off. |
+| **Public status**       | A separate read-only socket published through **Tailscale Funnel** by a separate tailnet node, `prague-status` (`https://prague-status.codlet-trench.ts.net:10000/status`): overall state, generation, commit, uptime, each check's pass/fail. No addresses, no identity, no actions; cached 30 s. Feeds the project page.   |
+| **Alerts**              | Deploys, failures and rollbacks are pushed to the phone through a self-hosted ntfy on the tailnet; Alertmanager emails what needs attention.                                                                                                                                                                                 |
+| **Observability**       | Prometheus, Grafana, Loki, Alertmanager; exporters for deploys, NixOS generations and the Tailscale link.                                                                                                                                                                                                                    |
+| **Security**            | SOPS + age secrets, sandboxed systemd units, one polkit rule for the API (no sudo), auditd, fail2ban, AppArmor, nftables, security scanning, gosec/shellcheck in CI. No inbound ports: everything private is on the tailnet.                                                                                                 |
 
 ---
 
 ## Table of Contents
 
-* [Highlights](#highlights)
-* [What This Repository Is](#what-this-repository-is)
-* [Engineering Principles](#engineering-principles)
-* [Architecture at a Glance](#architecture-at-a-glance)
-* [Technology Stack](#technology-stack)
-* [Repository Structure](#repository-structure)
-* [NixOS Architecture](#nixos-architecture)
-* [Desktop Architecture](#desktop-architecture)
-* [Linux and System Architecture](#linux-and-system-architecture)
-* [Control Plane](#control-plane)
-* [GitOps and Deployment](#gitops-and-deployment)
-* [Testing and Verification](#testing-and-verification)
-* [Security](#security)
-* [Networking and Tailscale](#networking-and-tailscale)
-* [Observability and SRE](#observability-and-sre)
-* [Recovery and Self-Healing](#recovery-and-self-healing)
-* [Secrets](#secrets)
-* [Home Manager](#home-manager)
-* [Engineering Governance](#engineering-governance)
-* [Development Workflow](#development-workflow)
-* [Installation](#installation)
-* [Daily Operations](#daily-operations)
-* [Host Management](#host-management)
-* [Documentation](#documentation)
-* [Architecture Governance](#architecture-governance)
-* [Roadmap](#roadmap)
-* [License](#license)
+- [Highlights](#highlights)
+- [What This Repository Is](#what-this-repository-is)
+- [Engineering Principles](#engineering-principles)
+- [Architecture at a Glance](#architecture-at-a-glance)
+- [Technology Stack](#technology-stack)
+- [Repository Structure](#repository-structure)
+- [NixOS Architecture](#nixos-architecture)
+- [Desktop Architecture](#desktop-architecture)
+- [Linux and System Architecture](#linux-and-system-architecture)
+- [Control Plane](#control-plane)
+- [GitOps and Deployment](#gitops-and-deployment)
+- [Testing and Verification](#testing-and-verification)
+- [Security](#security)
+- [Networking and Tailscale](#networking-and-tailscale)
+- [Observability and SRE](#observability-and-sre)
+- [Recovery and Self-Healing](#recovery-and-self-healing)
+- [Secrets](#secrets)
+- [Home Manager](#home-manager)
+- [Engineering Governance](#engineering-governance)
+- [Development Workflow](#development-workflow)
+- [Installation](#installation)
+- [Daily Operations](#daily-operations)
+- [Host Management](#host-management)
+- [Documentation](#documentation)
+- [Architecture Governance](#architecture-governance)
+- [Roadmap](#roadmap)
+- [License](#license)
 
 ---
 
@@ -88,32 +88,32 @@ The repository treats the laptop as an **engineered infrastructure platform**, r
 
 Everything that should be reproducible is represented as code:
 
-* operating-system configuration
-* boot configuration
-* Linux kernel configuration
-* hardware behavior
-* networking
-* firewall policy
-* Tailscale networking
-* SSH
-* secrets integration
-* Hyprland + Caelestia desktop
-* Wayland session
-* audio and Bluetooth
-* applications
-* development environments
-* user environment
-* system services
-* observability
-* security controls
-* backups
-* recovery
-* GitOps
-* deployment
-* health checking
-* automation
-* the `ivali` control plane
-* architecture governance
+- operating-system configuration
+- boot configuration
+- Linux kernel configuration
+- hardware behavior
+- networking
+- firewall policy
+- Tailscale networking
+- SSH
+- secrets integration
+- Hyprland + Caelestia desktop
+- Wayland session
+- audio and Bluetooth
+- applications
+- development environments
+- user environment
+- system services
+- observability
+- security controls
+- backups
+- recovery
+- GitOps
+- deployment
+- health checking
+- automation
+- the `ivali` control plane
+- architecture governance
 
 The objective is simple:
 
@@ -187,14 +187,14 @@ Every important resource should have a clear owner.
 
 This applies to:
 
-* configuration
-* filesystem state
-* services
-* ports
-* secrets
-* runtime state
-* deployment authority
-* recovery authority
+- configuration
+- filesystem state
+- services
+- ports
+- secrets
+- runtime state
+- deployment authority
+- recovery authority
 
 ### 6. Observability is part of the design
 
@@ -202,12 +202,12 @@ A service is not complete merely because it starts.
 
 It should have appropriate:
 
-* health checks
-* logs
-* metrics
-* failure visibility
-* recovery behavior
-* operational documentation
+- health checks
+- logs
+- metrics
+- failure visibility
+- recovery behavior
+- operational documentation
 
 ### 7. Recovery is a feature
 
@@ -215,14 +215,14 @@ The system should know how to recover from expected failures.
 
 Examples include:
 
-* failed deployments
-* unhealthy generations
-* failed services
-* network failures
-* stale GitOps state
-* resource exhaustion
-* corrupted working state
-* boot failures
+- failed deployments
+- unhealthy generations
+- failed services
+- network failures
+- stale GitOps state
+- resource exhaustion
+- corrupted working state
+- boot failures
 
 ### 8. Security by default
 
@@ -234,12 +234,12 @@ Automation should never become a black box.
 
 Automated operations must leave enough evidence to answer:
 
-* what happened?
-* why did it happen?
-* what changed?
-* what generation is running?
-* what failed?
-* what recovery action occurred?
+- what happened?
+- why did it happen?
+- what changed?
+- what generation is running?
+- what failed?
+- what recovery action occurred?
 
 ### 10. Human approval remains authoritative
 
@@ -313,38 +313,38 @@ The fundamental invariant is:
 
 # Technology Stack
 
-| Layer               | Technology                                      |
-| ------------------- | ----------------------------------------------- |
-| OS                  | NixOS 26.11                                     |
-| Configuration       | Nix                                             |
-| Reproducibility     | Nix Flakes                                      |
-| User configuration  | Home Manager                                    |
-| Desktop             | Hyprland + UWSM + Caelestia (Quickshell)    |
-| Display             | Wayland                                         |
-| Login               | greetd + tuigreet (UWSM session)                |
-| Audio               | PipeWire / WirePlumber                          |
-| Networking          | NetworkManager                                  |
-| DNS                 | Blocky (filtering) + systemd-resolved           |
+| Layer               | Technology                                                      |
+| ------------------- | --------------------------------------------------------------- |
+| OS                  | NixOS 26.11                                                     |
+| Configuration       | Nix                                                             |
+| Reproducibility     | Nix Flakes                                                      |
+| User configuration  | Home Manager                                                    |
+| Desktop             | Hyprland + UWSM + Caelestia (Quickshell)                        |
+| Display             | Wayland                                                         |
+| Login               | greetd + tuigreet (UWSM session)                                |
+| Audio               | PipeWire / WirePlumber                                          |
+| Networking          | NetworkManager                                                  |
+| DNS                 | Blocky (filtering) + systemd-resolved                           |
 | Overlay network     | Tailscale (Serve for the tailnet, Funnel for the public status) |
-| Firewall            | nftables                                        |
-| SSH                 | OpenSSH / Tailscale                             |
-| Security            | AppArmor, fail2ban, kernel hardening, SOPS      |
-| Secrets             | SOPS + age                                      |
-| Control plane       | Go (Cobra CLI, REST API v1 with OpenAPI, SSE)   |
-| Phone remote        | React 19 + Vite + Tailwind 4 + Radix/shadcn     |
-| Project page        | Static HTML/CSS/JS on GitHub Pages (`site/`)    |
-| Push alerts         | ntfy (self-hosted, tailnet)                     |
-| CLI                 | `ivali`                                         |
-| Observability       | Prometheus, Grafana, Loki, Alertmanager         |
-| Security monitoring | auditd, fail2ban, security scanning             |
-| Deployment          | GitOps                                          |
-| CI                  | GitLab + mirrored GitHub validation             |
-| Shell               | Zsh                                             |
-| Editor              | Zed                                             |
-| Browser             | Firefox + Sidebery                              |
-| Storage             | BTRFS / Nix store / zRAM                        |
-| Containerization    | Docker where required                           |
-| Automation          | systemd + NixOS modules + Go + shell            |
+| Firewall            | nftables                                                        |
+| SSH                 | OpenSSH / Tailscale                                             |
+| Security            | AppArmor, fail2ban, kernel hardening, SOPS                      |
+| Secrets             | SOPS + age                                                      |
+| Control plane       | Go (Cobra CLI, REST API v1 with OpenAPI, SSE)                   |
+| Phone remote        | React 19 + Vite + Tailwind 4 + Radix/shadcn                     |
+| Project page        | Static HTML/CSS/JS on GitHub Pages (`site/`)                    |
+| Push alerts         | ntfy (self-hosted, tailnet)                                     |
+| CLI                 | `ivali`                                                         |
+| Observability       | Prometheus, Grafana, Loki, Alertmanager                         |
+| Security monitoring | auditd, fail2ban, security scanning                             |
+| Deployment          | GitOps                                                          |
+| CI                  | GitLab + mirrored GitHub validation                             |
+| Shell               | Zsh                                                             |
+| Editor              | Zed                                                             |
+| Browser             | Firefox + Sidebery                                              |
+| Storage             | BTRFS / Nix store / zRAM                                        |
+| Containerization    | Docker where required                                           |
+| Automation          | systemd + NixOS modules + Go + shell                            |
 
 ---
 
@@ -443,14 +443,14 @@ They should not contain large amounts of domain implementation logic.
 
 `flake.nix` defines:
 
-* inputs
-* NixOS configurations
-* Home Manager integration
-* development shells
-* packages
-* checks
-* tests
-* deployment-related outputs where applicable
+- inputs
+- NixOS configurations
+- Home Manager integration
+- development shells
+- packages
+- checks
+- tests
+- deployment-related outputs where applicable
 
 Typical host evaluation:
 
@@ -509,12 +509,12 @@ instead of switching them under a live session.
 
 The desktop configuration should remain:
 
-* declarative
-* reproducible
-* resource-conscious
-* integrated with Linux security
-* observable
-* recoverable
+- declarative
+- reproducible
+- resource-conscious
+- integrated with Linux security
+- observable
+- recoverable
 
 ---
 
@@ -524,25 +524,25 @@ NixOS provides the declarative layer, but Linux behavior remains fundamental.
 
 The system is therefore designed with explicit knowledge of:
 
-* Linux processes
-* systemd
-* cgroups
-* namespaces
-* capabilities
-* filesystems
-* permissions
-* sockets
-* networking
-* kernel parameters
-* kernel modules
-* device management
-* udev
-* journald
-* bootloader behavior
-* initrd
-* memory pressure
-* CPU scheduling
-* power management
+- Linux processes
+- systemd
+- cgroups
+- namespaces
+- capabilities
+- filesystems
+- permissions
+- sockets
+- networking
+- kernel parameters
+- kernel modules
+- device management
+- udev
+- journald
+- bootloader behavior
+- initrd
+- memory pressure
+- CPU scheduling
+- power management
 
 The engineering rule is:
 
@@ -572,21 +572,21 @@ ivali
 
 The control plane provides operational capabilities including:
 
-* status
-* health
-* diagnostics
-* repository inspection
-* architecture inspection
-* dependency graphs
-* verification
-* deployment
-* reconciliation
-* rollback
-* metrics
-* dashboards
-* documentation generation
-* repository scanning
-* API access
+- status
+- health
+- diagnostics
+- repository inspection
+- architecture inspection
+- dependency graphs
+- verification
+- deployment
+- reconciliation
+- rollback
+- metrics
+- dashboards
+- documentation generation
+- repository scanning
+- API access
 
 The Go architecture follows:
 
@@ -613,11 +613,11 @@ Service contracts provide the abstraction boundary.
 `ivali api` (`services/web-ui`, unit `operations-web-ui`, user `ivali`,
 `NoNewPrivileges`) serves three listeners:
 
-| Listener | Reached from | Who | What |
-| --- | --- | --- | --- |
-| `127.0.0.1:8080` | the laptop only | bearer token per operator | the full v1 API; mutations signed with the operator's own key |
-| `/run/operations-web-ui/tailnet.sock` | the tailnet, through Tailscale Serve on 443 | the Tailscale login (`Tailscale-User-Login`) mapped to an operator | the phone web app and the same API; mutations need the PIN |
-| `/run/operations-web-ui/public.sock` | the internet, through Tailscale Funnel on 10000 | anyone | `GET /status` only |
+| Listener                              | Reached from                                    | Who                                                                | What                                                          |
+| ------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `127.0.0.1:8080`                      | the laptop only                                 | bearer token per operator                                          | the full v1 API; mutations signed with the operator's own key |
+| `/run/operations-web-ui/tailnet.sock` | the tailnet, through Tailscale Serve on 443     | the Tailscale login (`Tailscale-User-Login`) mapped to an operator | the phone web app and the same API; mutations need the PIN    |
+| `/run/operations-web-ui/public.sock`  | the internet, through Tailscale Funnel on 10000 | anyone                                                             | `GET /status` only                                            |
 
 Roles: **viewer** reads state, jobs and events; **operator** also restarts
 the allowlisted units, locks the screen and takes screenshots; **admin**
@@ -739,19 +739,19 @@ The engineering rules are intentionally strict.
 
 Contributors must:
 
-* inspect the repository before changing it
-* read applicable architecture documentation
-* follow `ENGINEERING_CONTRACT.md`
-* follow `IVALi_FLOW.md`
-* write tests before implementation for new behavior
-* reproduce bugs before fixing them
-* never invent files or commands
-* never claim tests passed without evidence
-* never claim deployment succeeded without evidence
-* preserve architecture boundaries
-* avoid unnecessary rewrites
-* avoid bypassing CI
-* avoid weakening security to make a problem disappear
+- inspect the repository before changing it
+- read applicable architecture documentation
+- follow `ENGINEERING_CONTRACT.md`
+- follow `IVALi_FLOW.md`
+- write tests before implementation for new behavior
+- reproduce bugs before fixing them
+- never invent files or commands
+- never claim tests passed without evidence
+- never claim deployment succeeded without evidence
+- preserve architecture boundaries
+- avoid unnecessary rewrites
+- avoid bypassing CI
+- avoid weakening security to make a problem disappear
 
 Git lifecycle operations are performed through the repository's approved Ivali Flow mechanisms rather than ad-hoc Git operations.
 
@@ -788,25 +788,25 @@ shellcheck scripts/*.sh
 
 Architecture validation covers areas such as:
 
-* forbidden imports
-* dependency direction
-* circular dependencies
-* filesystem ownership
-* duplicate ownership
-* declared dependencies
-* internal API boundaries
-* service state ownership
+- forbidden imports
+- dependency direction
+- circular dependencies
+- filesystem ownership
+- duplicate ownership
+- declared dependencies
+- internal API boundaries
+- service state ownership
 
 ## NixOS
 
 Where appropriate:
 
-* NixOS VM tests
-* service tests
-* security smoke tests
-* observability tests
-* Home Manager tests
-* integration tests
+- NixOS VM tests
+- service tests
+- security smoke tests
+- observability tests
+- Home Manager tests
+- integration tests
 
 ## Verification philosophy
 
@@ -879,12 +879,12 @@ What is exposed, and to whom (the tailnet policy is mirrored in
 `security/tailscale-policy.hujson` and checked by the `tailscale-policy`
 flake check):
 
-| Port | Mechanism | Audience | Service |
-| --- | --- | --- | --- |
-| 443 | Tailscale Serve | the owner's devices | phone remote + API (tailnet socket) |
-| 8443 | Tailscale Serve | the owner's devices | ntfy push alerts |
-| 22000 | tailnet | the owner's devices | Syncthing |
-| 10000 | **Tailscale Funnel**, from the separate node `prague-status` | the internet | read-only `GET /status` |
+| Port  | Mechanism                                                    | Audience            | Service                             |
+| ----- | ------------------------------------------------------------ | ------------------- | ----------------------------------- |
+| 443   | Tailscale Serve                                              | the owner's devices | phone remote + API (tailnet socket) |
+| 8443  | Tailscale Serve                                              | the owner's devices | ntfy push alerts                    |
+| 22000 | tailnet                                                      | the owner's devices | Syncthing                           |
+| 10000 | **Tailscale Funnel**, from the separate node `prague-status` | the internet        | read-only `GET /status`             |
 
 Funnel is granted in the policy (`nodeAttrs`) to `tag:public-status`, the
 tag of `prague-status`: a second tailscaled on prague (its own state, socket
@@ -917,14 +917,14 @@ Tailscale
 
 The tailnet provides:
 
-* private connectivity
-* MagicDNS
-* secure SSH access
-* exit-node capability where configured
-* remote administration
-* service access
-* monitoring access
-* emergency access
+- private connectivity
+- MagicDNS
+- secure SSH access
+- exit-node capability where configured
+- remote administration
+- service access
+- monitoring access
+- emergency access
 
 Firewall rules must preserve a clear ownership model.
 
@@ -952,16 +952,16 @@ Recovery
 
 Primary components include:
 
-* Prometheus
-* Grafana
-* Loki
-* Grafana Alloy
-* OpenTelemetry
-* Alertmanager
-* Falco
-* NixOS/system exporters
-* custom health endpoints
-* `ivali` diagnostics
+- Prometheus
+- Grafana
+- Loki
+- Grafana Alloy
+- OpenTelemetry
+- Alertmanager
+- Falco
+- NixOS/system exporters
+- custom health endpoints
+- `ivali` diagnostics
 
 ## Service observability
 
@@ -980,16 +980,16 @@ Every important service should answer:
 
 The system emphasizes:
 
-* reliability
-* availability
-* observability
-* recoverability
-* capacity awareness
-* graceful degradation
-* failure isolation
-* automation
-* operational simplicity
-* measurable health
+- reliability
+- availability
+- observability
+- recoverability
+- capacity awareness
+- graceful degradation
+- failure isolation
+- automation
+- operational simplicity
+- measurable health
 
 ---
 
@@ -1015,19 +1015,19 @@ Previous known-good generation
 
 Recovery actions must be:
 
-* deterministic
-* observable
-* bounded
-* auditable
-* reversible where possible
+- deterministic
+- observable
+- bounded
+- auditable
+- reversible where possible
 
 The system should avoid recovery loops and deployment thrashing through:
 
-* locking
-* cooldowns
-* hysteresis
-* health gates
-* generation validation
+- locking
+- cooldowns
+- hysteresis
+- health gates
+- generation validation
 
 Rollback is treated as a first-class operational capability.
 
@@ -1045,12 +1045,12 @@ Secrets must never be committed in plaintext.
 
 Typical secret categories include:
 
-* Tailscale credentials
-* SMTP credentials
-* GitLab credentials
-* service credentials
-* host-specific secrets
-* application secrets
+- Tailscale credentials
+- SMTP credentials
+- GitLab credentials
+- service credentials
+- host-specific secrets
+- application secrets
 
 Runtime secret material should be exposed only to the authorized consumer.
 
@@ -1074,19 +1074,19 @@ Home Manager provides the user-level configuration layer.
 
 Typical responsibilities include:
 
-* Zsh
-* shell aliases
-* terminal tooling
-* Git configuration
-* editor configuration
-* Firefox
-* fonts
-* MIME defaults
-* XDG configuration
-* user packages
-* desktop integration
-* application preferences
-* development tooling
+- Zsh
+- shell aliases
+- terminal tooling
+- Git configuration
+- editor configuration
+- Firefox
+- fonts
+- MIME defaults
+- XDG configuration
+- user packages
+- desktop integration
+- application preferences
+- development tooling
 
 The system-level and user-level boundaries are intentional:
 
@@ -1133,55 +1133,55 @@ Working on the repository means understanding four engineering domains:
 
 ### NixOS
 
-* Nix language
-* flakes
-* module system
-* options
-* overlays
-* derivations
-* NixOS evaluation
-* Home Manager
-* system generations
-* reproducibility
+- Nix language
+- flakes
+- module system
+- options
+- overlays
+- derivations
+- NixOS evaluation
+- Home Manager
+- system generations
+- reproducibility
 
 ### Linux
 
-* systemd
-* journald
-* networking
-* filesystems
-* permissions
-* processes
-* cgroups
-* kernel behavior
-* hardware
-* boot
-* troubleshooting
+- systemd
+- journald
+- networking
+- filesystems
+- permissions
+- processes
+- cgroups
+- kernel behavior
+- hardware
+- boot
+- troubleshooting
 
 ### Desktop
 
-* Hyprland (Lua config) and UWSM
-* Quickshell / Caelestia (QML)
-* Wayland and XWayland
-* greetd
-* portals
-* PipeWire
-* WirePlumber
-* desktop performance
-* application integration
+- Hyprland (Lua config) and UWSM
+- Quickshell / Caelestia (QML)
+- Wayland and XWayland
+- greetd
+- portals
+- PipeWire
+- WirePlumber
+- desktop performance
+- application integration
 
 ### SRE
 
-* reliability
-* monitoring
-* alerting
-* SLOs
-* incident response
-* capacity
-* failure domains
-* recovery
-* rollback
-* operational automation
+- reliability
+- monitoring
+- alerting
+- SLOs
+- incident response
+- capacity
+- failure domains
+- recovery
+- rollback
+- operational automation
 
 Every change must preserve the repository's architecture and operational invariants.
 
@@ -1405,7 +1405,7 @@ The repository intentionally separates architectural truth from operational docu
 | Document                   | Purpose                                   |
 | -------------------------- | ----------------------------------------- |
 | `README.md`                | Repository entry point                    |
-| `ENGINEERING_CONTRACT.md`                | Engineering operating rules               |
+| `ENGINEERING_CONTRACT.md`  | Engineering operating rules               |
 | `IVALi_FLOW.md`            | Mandatory engineering/deployment workflow |
 | `ENGINEERING.md`           | Engineering standards                     |
 | `CONTRIBUTING.md`          | Contribution rules                        |
@@ -1413,7 +1413,7 @@ The repository intentionally separates architectural truth from operational docu
 | `ARCHITECTURE_AUDIT.md`    | Current-state architecture conformance    |
 | `ARCHITECTURE_PROGRESS.md` | Migration and implementation progress     |
 | `docs/INFRASTRUCTURE.md`   | Detailed infrastructure reference         |
-| `docs/handbook/`                | Operator handbook                         |
+| `docs/handbook/`           | Operator handbook                         |
 | `docs/`                    | Operational and subsystem documentation   |
 
 ### Documentation authority
@@ -1454,23 +1454,23 @@ architecture/
 
 These definitions describe concepts such as:
 
-* domains
-* dependencies
-* ownership
-* exceptions
-* service boundaries
+- domains
+- dependencies
+- ownership
+- exceptions
+- service boundaries
 
 Architecture validation should detect:
 
-* invalid domains
-* forbidden dependencies
-* dependency cycles
-* filesystem ownership conflicts
-* duplicate ownership
-* undeclared dependencies
-* internal API violations
-* invalid exceptions
-* service-state ownership violations
+- invalid domains
+- forbidden dependencies
+- dependency cycles
+- filesystem ownership conflicts
+- duplicate ownership
+- undeclared dependencies
+- internal API violations
+- invalid exceptions
+- service-state ownership violations
 
 The goal is progressive enforcement:
 
@@ -1559,18 +1559,18 @@ The long-term goal is not simply to have a highly configured laptop.
 
 The goal is to build a **small, disciplined infrastructure platform** that demonstrates production engineering principles:
 
-* declarative infrastructure
-* reproducibility
-* architecture governance
-* automated testing
-* secure networking
-* least privilege
-* observability
-* SRE practices
-* automated recovery
-* controlled deployment
-* explicit ownership
-* operational simplicity
+- declarative infrastructure
+- reproducibility
+- architecture governance
+- automated testing
+- secure networking
+- least privilege
+- observability
+- SRE practices
+- automated recovery
+- controlled deployment
+- explicit ownership
+- operational simplicity
 
 The system should remain understandable even as it grows.
 
@@ -1582,40 +1582,40 @@ Major areas of ongoing development include:
 
 ### Architecture
 
-* continuous architecture auditing
-* complete service-contract migration
-* removal of legacy coupling
-* stronger dependency enforcement
-* configuration ownership consolidation
-* filesystem ownership enforcement
+- continuous architecture auditing
+- complete service-contract migration
+- removal of legacy coupling
+- stronger dependency enforcement
+- configuration ownership consolidation
+- filesystem ownership enforcement
 
 ### NixOS
 
-* continued modularization
-* reproducible host provisioning
-* improved hardware abstraction
-* stronger NixOS test coverage
-* automated generation validation
+- continued modularization
+- reproducible host provisioning
+- improved hardware abstraction
+- stronger NixOS test coverage
+- automated generation validation
 
 ### Desktop
 
-* polished Hyprland + Caelestia environment
-* Mokka visual system (one token set for the shell, greeter, GRUB and apps)
-* Wayland-first configuration
-* PipeWire/WirePlumber reliability
-* display and suspend reliability
-* remote GUI administration
-* resource-conscious desktop operation
+- polished Hyprland + Caelestia environment
+- Mokka visual system (one token set for the shell, greeter, GRUB and apps)
+- Wayland-first configuration
+- PipeWire/WirePlumber reliability
+- display and suspend reliability
+- remote GUI administration
+- resource-conscious desktop operation
 
 ### SRE
 
-* stronger SLO coverage
-* improved health models
-* richer incident diagnostics
-* better recovery automation
-* capacity monitoring
-* deployment safety
-* failure-domain isolation
+- stronger SLO coverage
+- improved health models
+- richer incident diagnostics
+- better recovery automation
+- capacity monitoring
+- deployment safety
+- failure-domain isolation
 
 ### Control Plane
 
@@ -1625,19 +1625,19 @@ actions, push alerts, automatic rollback, the public status page.
 
 Next:
 
-* richer `ivali` diagnostics
-* architecture-aware operations
-* health and recovery visualization over time
+- richer `ivali` diagnostics
+- architecture-aware operations
+- health and recovery visualization over time
 
 ### Infrastructure
 
-* ARM64 `oracle-edge`
-* hardened always-on control-plane infrastructure
-* remote monitoring
-* backup and recovery services
-* emergency access
-* encrypted off-site backup (restic to Backblaze B2; waiting on the bucket)
-* resilient external watchdog capability
+- ARM64 `oracle-edge`
+- hardened always-on control-plane infrastructure
+- remote monitoring
+- backup and recovery services
+- emergency access
+- encrypted off-site backup (restic to Backblaze B2; waiting on the bucket)
+- resilient external watchdog capability
 
 ---
 
@@ -1682,4 +1682,3 @@ The principle does not:
 # License
 
 MIT — see [`LICENSE`](LICENSE).
-

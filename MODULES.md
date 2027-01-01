@@ -664,14 +664,14 @@ The simplest module is:
 
 Modules should:
 
-* declare only the configuration they own;
-* use `lib` for conditional configuration;
-* avoid unnecessary imports;
-* avoid hidden side effects;
-* avoid hard-coded host assumptions;
-* avoid direct filesystem manipulation;
-* avoid shell scripts when native NixOS options exist;
-* avoid duplicating configuration owned elsewhere.
+- declare only the configuration they own;
+- use `lib` for conditional configuration;
+- avoid unnecessary imports;
+- avoid hidden side effects;
+- avoid hard-coded host assumptions;
+- avoid direct filesystem manipulation;
+- avoid shell scripts when native NixOS options exist;
+- avoid duplicating configuration owned elsewhere.
 
 ---
 
@@ -793,15 +793,15 @@ desktop/everything.nix
 
 containing:
 
-* KDE
-* PipeWire
-* Bluetooth
-* Tailscale
-* firewall
-* Docker
-* Prometheus
-* SSH
-* backups
+- KDE
+- PipeWire
+- Bluetooth
+- Tailscale
+- firewall
+- Docker
+- Prometheus
+- SSH
+- backups
 
 Good:
 
@@ -939,20 +939,20 @@ When a module creates a systemd service, the service must be treated as an opera
 
 Document and verify:
 
-* owner;
-* purpose;
-* configuration;
-* state;
-* dependencies;
-* privileges;
-* sandboxing;
-* restart policy;
-* startup ordering;
-* health behavior;
-* logs;
-* failure behavior;
-* recovery behavior;
-* network exposure.
+- owner;
+- purpose;
+- configuration;
+- state;
+- dependencies;
+- privileges;
+- sandboxing;
+- restart policy;
+- startup ordering;
+- health behavior;
+- logs;
+- failure behavior;
+- recovery behavior;
+- network exposure.
 
 Security-sensitive services should use appropriate systemd hardening such as:
 
@@ -1011,13 +1011,13 @@ Modules must follow the repository's SOPS/age secret architecture.
 
 Do not:
 
-* hard-code credentials;
-* commit secrets;
-* create alternate secret stores without architectural approval;
-* copy secrets into arbitrary world-readable paths;
-* print secrets during evaluation;
-* expose secrets through logs;
-* embed credentials into generated scripts.
+- hard-code credentials;
+- commit secrets;
+- create alternate secret stores without architectural approval;
+- copy secrets into arbitrary world-readable paths;
+- print secrets during evaluation;
+- expose secrets through logs;
+- embed credentials into generated scripts.
 
 Preferred model:
 
@@ -1264,17 +1264,17 @@ as applicable.
 
 Architecture validation should detect at least:
 
-* invalid domains;
-* undeclared dependencies;
-* forbidden imports;
-* dependency cycles;
-* duplicate ownership;
-* filesystem boundary violations;
-* state ownership violations;
-* configuration ownership violations;
-* internal API boundary violations;
-* invalid exceptions;
-* host/domain boundary violations.
+- invalid domains;
+- undeclared dependencies;
+- forbidden imports;
+- dependency cycles;
+- duplicate ownership;
+- filesystem boundary violations;
+- state ownership violations;
+- configuration ownership violations;
+- internal API boundary violations;
+- invalid exceptions;
+- host/domain boundary violations.
 
 Auto-importing a file does not make that file architecturally valid.
 
@@ -1294,16 +1294,16 @@ Deployment
 
 A contributor must not:
 
-* create a new top-level domain casually;
-* bypass the auto-import architecture;
-* manually enumerate modules unnecessarily;
-* duplicate configuration;
-* create hidden cross-domain dependencies;
-* hard-code host-specific behavior into generic modules;
-* create unowned state;
-* create unowned network listeners;
-* bypass architecture tests;
-* claim a module works without verification.
+- create a new top-level domain casually;
+- bypass the auto-import architecture;
+- manually enumerate modules unnecessarily;
+- duplicate configuration;
+- create hidden cross-domain dependencies;
+- hard-code host-specific behavior into generic modules;
+- create unowned state;
+- create unowned network listeners;
+- bypass architecture tests;
+- claim a module works without verification.
 
 Contributors should inspect:
 
@@ -1497,18 +1497,18 @@ Retired
 
 Removing a module should include checking:
 
-* consumers;
-* dependencies;
-* state;
-* systemd units;
-* firewall rules;
-* secrets;
-* packages;
-* monitoring;
-* dashboards;
-* backups;
-* documentation;
-* architecture manifests.
+- consumers;
+- dependencies;
+- state;
+- systemd units;
+- firewall rules;
+- secrets;
+- packages;
+- monitoring;
+- dashboards;
+- backups;
+- documentation;
+- architecture manifests.
 
 Removing a file is not necessarily the same thing as removing a capability.
 
@@ -2025,16 +2025,16 @@ A module is not complete merely because Nix evaluates it.
 
 A production-quality module must be:
 
-* architecturally valid;
-* discoverable;
-* deterministic;
-* testable;
-* secure;
-* observable where appropriate;
-* recoverable where appropriate;
-* operationally understandable;
-* correctly owned;
-* compatible with the control plane where relevant.
+- architecturally valid;
+- discoverable;
+- deterministic;
+- testable;
+- secure;
+- observable where appropriate;
+- recoverable where appropriate;
+- operationally understandable;
+- correctly owned;
+- compatible with the control plane where relevant.
 
 ---
 
@@ -2083,4 +2083,3 @@ Adding an undeclared dependency should fail architecture checks.
 Breaking auto-discovery should fail tests.
 
 And changing the system should always leave the repository in a state that another senior engineer—or a contributor—can understand without relying on tribal knowledge.
-

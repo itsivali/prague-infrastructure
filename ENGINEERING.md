@@ -69,27 +69,27 @@ This document defines how engineering work is performed in the
 
 It governs:
 
-* development methodology;
-* testing;
-* verification;
-* implementation quality;
-* architecture-aware development;
-* security engineering;
-* reliability engineering;
-* NixOS/Home Manager development;
-* Go development;
-* shell scripting;
-* systemd services;
-* networking;
-* secrets;
-* observability;
-* backup and recovery;
-* GitOps;
-* CI/CD;
-* dependency management;
-* documentation;
-* Git workflow;
-* automated tooling.
+- development methodology;
+- testing;
+- verification;
+- implementation quality;
+- architecture-aware development;
+- security engineering;
+- reliability engineering;
+- NixOS/Home Manager development;
+- Go development;
+- shell scripting;
+- systemd services;
+- networking;
+- secrets;
+- observability;
+- backup and recovery;
+- GitOps;
+- CI/CD;
+- dependency management;
+- documentation;
+- Git workflow;
+- automated tooling.
 
 The objective is not merely to make the repository compile.
 
@@ -260,12 +260,12 @@ understand
 
 Where practical, important requirements should become:
 
-* tests;
-* assertions;
-* schemas;
-* linters;
-* CI gates;
-* runtime health checks.
+- tests;
+- assertions;
+- schemas;
+- linters;
+- CI gates;
+- runtime health checks.
 
 ---
 
@@ -273,13 +273,13 @@ Where practical, important requirements should become:
 
 An engineer MUST NOT claim that something was:
 
-* built;
-* tested;
-* deployed;
-* restored;
-* verified;
-* scanned;
-* observed;
+- built;
+- tested;
+- deployed;
+- restored;
+- verified;
+- scanned;
+- observed;
 
 unless it actually was.
 
@@ -303,10 +303,10 @@ systemd healthy
 
 Changes should be:
 
-* attributable;
-* reviewable;
-* focused;
-* traceable.
+- attributable;
+- reviewable;
+- focused;
+- traceable.
 
 ---
 
@@ -383,51 +383,51 @@ Every material change should be classified.
 
 Examples:
 
-* documentation wording;
-* formatting;
-* comments.
+- documentation wording;
+- formatting;
+- comments.
 
 ## R1 — Low-risk code/configuration
 
 Examples:
 
-* isolated refactor;
-* non-critical developer tooling;
-* harmless cleanup.
+- isolated refactor;
+- non-critical developer tooling;
+- harmless cleanup.
 
 ## R2 — Operational change
 
 Examples:
 
-* service configuration;
-* network rule;
-* package replacement;
-* user environment changes.
+- service configuration;
+- network rule;
+- package replacement;
+- user environment changes.
 
 ## R3 — High-risk infrastructure change
 
 Examples:
 
-* firewall;
-* SSH;
-* Tailscale;
-* boot;
-* secrets;
-* systemd privilege;
-* GitOps;
-* deployment;
-* storage;
-* recovery.
+- firewall;
+- SSH;
+- Tailscale;
+- boot;
+- secrets;
+- systemd privilege;
+- GitOps;
+- deployment;
+- storage;
+- recovery.
 
 ## R4 — Critical infrastructure change
 
 Examples:
 
-* root/deployment authority;
-* encryption/recovery keys;
-* irreversible storage changes;
-* boot/recovery chain;
-* broad trust-boundary changes.
+- root/deployment authority;
+- encryption/recovery keys;
+- irreversible storage changes;
+- boot/recovery chain;
+- broad trust-boundary changes.
 
 R3/R4 changes require stronger verification, smaller scopes, and explicit
 rollback procedures.
@@ -570,11 +570,11 @@ Implement only what is needed to satisfy the requirement.
 
 Do not prematurely add:
 
-* speculative abstraction;
-* future features;
-* unused interfaces;
-* unrelated refactors;
-* unrequested optimization.
+- speculative abstraction;
+- future features;
+- unused interfaces;
+- unrelated refactors;
+- unrequested optimization.
 
 The smallest correct implementation is preferred.
 
@@ -584,12 +584,12 @@ The smallest correct implementation is preferred.
 
 Once behavior is GREEN:
 
-* simplify;
-* rename;
-* remove duplication;
-* improve boundaries;
-* improve error handling;
-* reduce accidental complexity.
+- simplify;
+- rename;
+- remove duplication;
+- improve boundaries;
+- improve error handling;
+- reduce accidental complexity.
 
 Tests MUST remain green.
 
@@ -645,12 +645,12 @@ Testing must occur at multiple levels.
 
 Use for:
 
-* pure logic;
-* validation;
-* parsing;
-* state transitions;
-* security decisions;
-* error handling.
+- pure logic;
+- validation;
+- parsing;
+- state transitions;
+- security decisions;
+- error handling.
 
 ---
 
@@ -658,13 +658,13 @@ Use for:
 
 Use for:
 
-* Nix options;
-* defaults;
-* assertions;
-* generated configuration;
-* service definitions;
-* disabled behavior;
-* enabled behavior.
+- Nix options;
+- defaults;
+- assertions;
+- generated configuration;
+- service definitions;
+- disabled behavior;
+- enabled behavior.
 
 ---
 
@@ -672,14 +672,14 @@ Use for:
 
 Use when crossing:
 
-* filesystem;
-* systemd;
-* Nix;
-* Git;
-* APIs;
-* databases;
-* external services;
-* operating-system boundaries.
+- filesystem;
+- systemd;
+- Nix;
+- Git;
+- APIs;
+- databases;
+- external services;
+- operating-system boundaries.
 
 Do not replace meaningful integration behavior with unrealistic mocking.
 
@@ -814,11 +814,11 @@ explicit exception
 
 NixOS configuration MUST remain:
 
-* declarative;
-* reproducible;
-* composable;
-* explicit;
-* testable.
+- declarative;
+- reproducible;
+- composable;
+- explicit;
+- testable.
 
 ---
 
@@ -887,11 +887,11 @@ security mode requires authentication
 
 Avoid unnecessary dependency on:
 
-* environment variables;
-* undeclared filesystem state;
-* mutable downloads;
-* manual operator state;
-* host-specific hidden assumptions.
+- environment variables;
+- undeclared filesystem state;
+- mutable downloads;
+- manual operator state;
+- host-specific hidden assumptions.
 
 ---
 
@@ -913,12 +913,12 @@ and similar mechanisms unless there is a deliberate and documented reason.
 
 Home Manager configuration MUST:
 
-* remain declarative;
-* respect host boundaries;
-* avoid duplicate ownership;
-* avoid hidden imperative installation;
-* preserve user state where required;
-* integrate with system configuration through explicit interfaces.
+- remain declarative;
+- respect host boundaries;
+- avoid duplicate ownership;
+- avoid hidden imperative installation;
+- preserve user state where required;
+- integrate with system configuration through explicit interfaces.
 
 User configuration must not silently become a second system-configuration
 authority.
@@ -944,10 +944,10 @@ centers.
 
 Use interfaces where they provide:
 
-* meaningful abstraction;
-* testability;
-* dependency inversion;
-* architecture boundaries.
+- meaningful abstraction;
+- testability;
+- dependency inversion;
+- architecture boundaries.
 
 Do not create interfaces purely because an abstraction seems theoretically
 clean.
@@ -1031,13 +1031,13 @@ set -euo pipefail
 
 Scripts MUST:
 
-* validate input;
-* quote variables;
-* check failures;
-* avoid `eval`;
-* avoid secret leakage;
-* use explicit dependencies;
-* behave idempotently where practical.
+- validate input;
+- quote variables;
+- check failures;
+- avoid `eval`;
+- avoid secret leakage;
+- use explicit dependencies;
+- behave idempotently where practical.
 
 At minimum:
 
@@ -1170,13 +1170,13 @@ explicit consumer scope
 
 Secrets MUST NOT be stored as plaintext in:
 
-* Git;
-* Nix expressions;
-* Go source;
-* shell scripts;
-* documentation;
-* CI logs;
-* debug output.
+- Git;
+- Nix expressions;
+- Go source;
+- shell scripts;
+- documentation;
+- CI logs;
+- debug output.
 
 Secrets SHOULD be scoped by:
 
@@ -1264,10 +1264,10 @@ Do not change the ACL merely to modernize syntax.
 
 Any policy migration requires:
 
-* syntax validation;
-* policy validation;
-* client testing;
-* rollback.
+- syntax validation;
+- policy validation;
+- client testing;
+- rollback.
 
 ---
 
@@ -1613,11 +1613,11 @@ Documentation MUST accurately describe behavior.
 
 Update documentation when:
 
-* architecture changes;
-* operational procedures change;
-* security assumptions change;
-* deployment behavior changes;
-* recovery behavior changes.
+- architecture changes;
+- operational procedures change;
+- security assumptions change;
+- deployment behavior changes;
+- recovery behavior changes.
 
 Do not duplicate the same source of truth across multiple documents without
 a clear reason.
@@ -1641,10 +1641,10 @@ docs/<name>
 
 Changes should be:
 
-* focused;
-* reviewable;
-* attributable;
-* reversible where practical.
+- focused;
+- reviewable;
+- attributable;
+- reversible where practical.
 
 ---
 
@@ -1703,15 +1703,15 @@ They are not architectural authorities.
 
 Contributors MUST:
 
-* inspect before changing;
-* follow repository rules;
-* follow TDD;
-* preserve existing changes;
-* respect architecture;
-* run relevant verification;
-* report actual results;
-* document meaningful changes;
-* maintain session continuity.
+- inspect before changing;
+- follow repository rules;
+- follow TDD;
+- preserve existing changes;
+- respect architecture;
+- run relevant verification;
+- report actual results;
+- document meaningful changes;
+- maintain session continuity.
 
 ---
 
@@ -1719,20 +1719,20 @@ Contributors MUST:
 
 Contributors MUST NOT:
 
-* fabricate verification;
-* fabricate runtime results;
-* invent files;
-* invent Nix options;
-* invent desktop IDs;
-* silently alter architecture policy;
-* weaken tests to obtain GREEN;
-* remove security controls without justification;
-* add arbitrary root execution;
-* add plaintext secrets;
-* bypass Git workflow;
-* discard user changes;
-* silently expand scope;
-* claim a deployment succeeded when it was not verified.
+- fabricate verification;
+- fabricate runtime results;
+- invent files;
+- invent Nix options;
+- invent desktop IDs;
+- silently alter architecture policy;
+- weaken tests to obtain GREEN;
+- remove security controls without justification;
+- add arbitrary root execution;
+- add plaintext secrets;
+- bypass Git workflow;
+- discard user changes;
+- silently expand scope;
+- claim a deployment succeeded when it was not verified.
 
 ---
 
@@ -1817,12 +1817,12 @@ identify
 
 Before creating a new:
 
-* service;
-* module;
-* package;
-* helper;
-* script;
-* abstraction;
+- service;
+- module;
+- package;
+- helper;
+- script;
+- abstraction;
 
 search for existing implementations.
 
@@ -1873,11 +1873,11 @@ A contributor must never infer runtime success from a static build.
 
 Emergency work is permitted when required to:
 
-* restore service;
-* preserve data;
-* prevent active security compromise;
-* recover access;
-* prevent imminent damage.
+- restore service;
+- preserve data;
+- prevent active security compromise;
+- recover access;
+- prevent imminent damage.
 
 Emergency work may temporarily bypass ordinary sequencing.
 
@@ -2014,65 +2014,65 @@ A material change is complete only when applicable criteria are satisfied.
 
 ## Requirement
 
-* [ ] Requirement understood.
-* [ ] Scope defined.
-* [ ] Acceptance criteria defined.
+- [ ] Requirement understood.
+- [ ] Scope defined.
+- [ ] Acceptance criteria defined.
 
 ## Architecture
 
-* [ ] Correct domain identified.
-* [ ] Capability ownership is correct.
-* [ ] Dependencies are valid.
-* [ ] State ownership is valid.
-* [ ] Architecture policy remains satisfied.
-* [ ] Required manifests updated.
+- [ ] Correct domain identified.
+- [ ] Capability ownership is correct.
+- [ ] Dependencies are valid.
+- [ ] State ownership is valid.
+- [ ] Architecture policy remains satisfied.
+- [ ] Required manifests updated.
 
 ## TDD
 
-* [ ] Test written first where applicable.
-* [ ] RED demonstrated where meaningful.
-* [ ] Failure understood.
-* [ ] Minimum implementation completed.
-* [ ] GREEN demonstrated.
-* [ ] Refactoring completed where useful.
-* [ ] Regression coverage exists.
+- [ ] Test written first where applicable.
+- [ ] RED demonstrated where meaningful.
+- [ ] Failure understood.
+- [ ] Minimum implementation completed.
+- [ ] GREEN demonstrated.
+- [ ] Refactoring completed where useful.
+- [ ] Regression coverage exists.
 
 ## Security
 
-* [ ] Least privilege considered.
-* [ ] Secret handling reviewed.
-* [ ] Network exposure reviewed.
-* [ ] Filesystem access reviewed.
-* [ ] Negative security behavior tested where appropriate.
+- [ ] Least privilege considered.
+- [ ] Secret handling reviewed.
+- [ ] Network exposure reviewed.
+- [ ] Filesystem access reviewed.
+- [ ] Negative security behavior tested where appropriate.
 
 ## Reliability
 
-* [ ] Failure behavior understood.
-* [ ] Recovery behavior defined where required.
-* [ ] Rollback considered.
-* [ ] Observability exists where required.
+- [ ] Failure behavior understood.
+- [ ] Recovery behavior defined where required.
+- [ ] Rollback considered.
+- [ ] Observability exists where required.
 
 ## Verification
 
-* [ ] Relevant tests pass.
-* [ ] Relevant architecture tests pass.
-* [ ] Nix evaluation passes.
-* [ ] Build passes where required.
-* [ ] Runtime behavior verified where required.
-* [ ] No required verification was silently skipped.
+- [ ] Relevant tests pass.
+- [ ] Relevant architecture tests pass.
+- [ ] Nix evaluation passes.
+- [ ] Build passes where required.
+- [ ] Runtime behavior verified where required.
+- [ ] No required verification was silently skipped.
 
 ## Git
 
-* [ ] Existing user work preserved.
-* [ ] Diff reviewed.
-* [ ] No unrelated changes remain.
-* [ ] Change follows repository workflow.
+- [ ] Existing user work preserved.
+- [ ] Diff reviewed.
+- [ ] No unrelated changes remain.
+- [ ] Change follows repository workflow.
 
 ## Documentation
 
-* [ ] Documentation updated where behavior changed.
-* [ ] ADR updated where required.
-* [ ] Handoff updated where session continuity requires it.
+- [ ] Documentation updated where behavior changed.
+- [ ] ADR updated where required.
+- [ ] Handoff updated where session continuity requires it.
 
 ---
 

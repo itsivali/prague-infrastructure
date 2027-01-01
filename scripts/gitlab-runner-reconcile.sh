@@ -208,7 +208,7 @@ fi
 
 DURATION=$((SECONDS))
 RESULT="success"
-if (( FAILURES > 0 )); then
+if ((FAILURES > 0)); then
   RESULT="failure"
 fi
 
@@ -218,7 +218,7 @@ log "=== Summary: ${FAILURES} failure(s) — ${RESULT} (${DURATION}s)"
 mkdir -p "$(dirname "$STATE_FILE")"
 STEPS_JSON=$(printf '%s,' "${STEPS[@]}" | sed 's/,$//')
 
-cat > "$STATE_FILE" <<EOF
+cat >"$STATE_FILE" <<EOF
 {
   "timestamp": "$(date -Iseconds)",
   "host": "${HOST}",
@@ -251,7 +251,7 @@ ${REPORT}"
 
 failure_signature() { printf '%s\n' "$REPORT" | grep '❌' | sort | md5sum | cut -d' ' -f1; }
 
-if (( FAILURES == 0 )); then
+if ((FAILURES == 0)); then
   if [[ -f "$NOTIFY_STATE" ]]; then
     notify "GitLab Runner recovered on ${HOST}
 
@@ -263,14 +263,14 @@ fi
 
 signature="$(failure_signature)"
 last="$(head -n1 "$NOTIFY_STATE" 2>/dev/null || true)"
-age=$(( $(date +%s) - $(stat -c %Y "$NOTIFY_STATE" 2>/dev/null || echo 0) ))
-if [[ "$signature" != "$last" ]] || (( age >= 86400 )); then
+age=$(($(date +%s) - $(stat -c %Y "$NOTIFY_STATE" 2>/dev/null || echo 0)))
+if [[ "$signature" != "$last" ]] || ((age >= 86400)); then
   notify "GitLab Runner: ${FAILURES} problem(s) on ${HOST}
 
 ${REPORT_MSG}"
   mkdir -p "$(dirname "$NOTIFY_STATE")"
-  printf '%s\n' "$signature" > "$NOTIFY_STATE"
+  printf '%s\n' "$signature" >"$NOTIFY_STATE"
 else
-  log "Unchanged failure, already notified $(( age / 3600 ))h ago; not mailing again."
+  log "Unchanged failure, already notified $((age / 3600))h ago; not mailing again."
 fi
 exit 1

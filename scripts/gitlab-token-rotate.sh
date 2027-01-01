@@ -31,7 +31,10 @@ ROTATE_NOW="${ROTATE_NOW:-0}"
 for arg in "$@"; do
   case "$arg" in
     --now) ROTATE_NOW=1 ;;
-    *) echo "gitlab-token-rotate: unknown argument: $arg" >&2; exit 2 ;;
+    *)
+      echo "gitlab-token-rotate: unknown argument: $arg" >&2
+      exit 2
+      ;;
   esac
 done
 
@@ -90,9 +93,9 @@ publish() {
 # token and the API query below can only fail. Push the pending commit first,
 # or it is never retried (issue #106).
 
-if [[ -d "${WORKTREE}/.git" ]] \
-  && git -C "$WORKTREE" fetch --quiet origin "$BRANCH" 2>/dev/null \
-  && [[ "$(git -C "$WORKTREE" rev-list --count "origin/${BRANCH}..${BRANCH}" 2>/dev/null || echo 0)" -gt 0 ]]; then
+if [[ -d "${WORKTREE}/.git" ]] &&
+  git -C "$WORKTREE" fetch --quiet origin "$BRANCH" 2>/dev/null &&
+  [[ "$(git -C "$WORKTREE" rev-list --count "origin/${BRANCH}..${BRANCH}" 2>/dev/null || echo 0)" -gt 0 ]]; then
   publish || die "pending rotation commit could not be pushed; kept in ${WORKTREE} for the next run"
   notify "Pushed a pending GitLab host token rotation to ${BRANCH}; the GitOps reconciler applies it on its next run."
   exit 0
@@ -124,11 +127,11 @@ TOKEN_ID="$(printf '%s' "$INFO" | jq -r '.id // empty')"
 
 NOW_EPOCH="$(date +%s)"
 EXP_EPOCH="$(date -d "$EXPIRES_AT" +%s)"
-DAYS_LEFT=$(( (EXP_EPOCH - NOW_EPOCH) / 86400 ))
+DAYS_LEFT=$(((EXP_EPOCH - NOW_EPOCH) / 86400))
 
 echo "gitlab-token-rotate: token id=${TOKEN_ID} expires=${EXPIRES_AT} (${DAYS_LEFT}d left)"
 
-if (( DAYS_LEFT > DROP_DAYS_BEFORE )) && [[ "$ROTATE_NOW" != "1" ]]; then
+if ((DAYS_LEFT > DROP_DAYS_BEFORE)) && [[ "$ROTATE_NOW" != "1" ]]; then
   echo "gitlab-token-rotate: more than ${DROP_DAYS_BEFORE}d remain; nothing to do"
   exit 0
 fi
@@ -140,8 +143,8 @@ fi
 NEW_EXPIRY="$(date -d "+${NEW_TTL_DAYS} days" +%Y-%m-%d)"
 echo "gitlab-token-rotate: rotating (new expiry ${NEW_EXPIRY})"
 
-RESP="$(api POST /personal_access_tokens/self/rotate -d "expires_at=${NEW_EXPIRY}")" \
-  || die "rotation request failed"
+RESP="$(api POST /personal_access_tokens/self/rotate -d "expires_at=${NEW_EXPIRY}")" ||
+  die "rotation request failed"
 NEW_TOKEN="$(printf '%s' "$RESP" | jq -r '.token // empty')"
 NEW_ID="$(printf '%s' "$RESP" | jq -r '.id // empty')"
 [[ -n "$NEW_TOKEN" ]] || die "rotation response contained no token"
@@ -176,9 +179,9 @@ if git -C "$WORKTREE" diff --cached --quiet; then
   echo "gitlab-token-rotate: no change to commit"
 else
   GIT_AUTHOR_NAME="Willis Ivali" GIT_AUTHOR_EMAIL="itsivali@outlook.com" \
-  GIT_COMMITTER_NAME="Willis Ivali" GIT_COMMITTER_EMAIL="itsivali@outlook.com" \
-    git -C "$WORKTREE" commit --quiet -m "chore(secrets): rotate gitlab host token" \
-    || die "git commit failed"
+    GIT_COMMITTER_NAME="Willis Ivali" GIT_COMMITTER_EMAIL="itsivali@outlook.com" \
+    git -C "$WORKTREE" commit --quiet -m "chore(secrets): rotate gitlab host token" ||
+    die "git commit failed"
 fi
 
 if ! publish; then

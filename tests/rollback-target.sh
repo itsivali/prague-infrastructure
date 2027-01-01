@@ -30,7 +30,10 @@ done
 ln -s system-9-link "$profiles/system"
 
 expect() { # expect <desc> <want> <got>
-  if [[ "$3" == "$2" ]]; then echo "ok   - $1"; else echo "FAIL - $1 (want '$2', got '$3')"; fail=1; fi
+  if [[ "$3" == "$2" ]]; then echo "ok   - $1"; else
+    echo "FAIL - $1 (want '$2', got '$3')"
+    fail=1
+  fi
 }
 
 expect "staged boots ahead: roll back below the running generation, not profile-1" \
@@ -62,7 +65,10 @@ expect "an unprivileged caller requests a rollback activation" \
   "$tmp/store/sys-8 rollback 306b71679e97dbe0d87a9ec6f92e7d9401bc5e75" "$requested"
 expect "an unprivileged caller never activates directly" "" "$direct"
 
-grep -q -- '--rollback' "$script" && { echo "FAIL - rollback.sh still uses nixos-rebuild --rollback"; fail=1; } \
-  || echo "ok   - rollback.sh no longer uses nixos-rebuild --rollback"
+grep -q -- '--rollback' "$script" && {
+  echo "FAIL - rollback.sh still uses nixos-rebuild --rollback"
+  fail=1
+} ||
+  echo "ok   - rollback.sh no longer uses nixos-rebuild --rollback"
 
 exit "$fail"

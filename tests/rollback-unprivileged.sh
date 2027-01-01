@@ -27,7 +27,10 @@ activator=""
 trap '[[ -n "$activator" ]] && kill "$activator" 2>/dev/null; rm -rf "$tmp"' EXIT
 
 expect() { # expect <desc> <want> <got>
-  if [[ "$3" == "$2" ]]; then echo "ok   - $1"; else echo "FAIL - $1 (want '$2', got '$3')"; fail=1; fi
+  if [[ "$3" == "$2" ]]; then echo "ok   - $1"; else
+    echo "FAIL - $1 (want '$2', got '$3')"
+    fail=1
+  fi
 }
 
 # Generations 49 (good) and 50 (the failed deploy, running).
@@ -42,8 +45,8 @@ ln -s system-50-link "$profiles/system"
 # The worktree's notify.sh records alerts; its health check passes.
 work="$tmp/worktree"
 mkdir -p "$work/scripts"
-printf '#!%s\nprintf "%%s\\n---\\n" "$1" >> %q\n' "$BASH" "$tmp/alerts" > "$work/scripts/notify.sh"
-printf '#!%s\nexit 0\n' "$BASH" > "$work/scripts/deployment-health.sh"
+printf '#!%s\nprintf "%%s\\n---\\n" "$1" >> %q\n' "$BASH" "$tmp/alerts" >"$work/scripts/notify.sh"
+printf '#!%s\nexit 0\n' "$BASH" >"$work/scripts/deployment-health.sh"
 chmod +x "$work/scripts/"*.sh
 
 act="$tmp/activate"
@@ -55,8 +58,8 @@ mkdir -p "$act"
     if [[ -f "$act/request.json" ]]; then
       req="$(cat "$act/request.json")"
       rm -f "$act/request.json"
-      printf '%s\n' "$req" >> "$tmp/requests"
-      jq -c '{commit, mode, status: "ok"}' <<< "$req" > "$act/result.json"
+      printf '%s\n' "$req" >>"$tmp/requests"
+      jq -c '{commit, mode, status: "ok"}' <<<"$req" >"$act/result.json"
     fi
     sleep 0.2
   done
@@ -70,7 +73,7 @@ rollback() { # rollback [env...]: one unprivileged rollback.sh run
   env ROLLBACK_UID=1000 GITOPS_WORKTREE="$work" GITOPS_ACTIVATE_DIR="$act" GITOPS_ACTIVATE_TIMEOUT=20 \
     ROLLBACK_PROFILES="$profiles" ROLLBACK_RUNNING="$tmp/store/sys-50" ROLLBACK_SETTLE_SECONDS=0 \
     HOST_NAME=prague ROLLBACK_COMMIT="$commit" "$@" \
-    bash "$scripts/rollback.sh" > "$tmp/out" 2>&1 && echo 0 || echo $?
+    bash "$scripts/rollback.sh" >"$tmp/out" 2>&1 && echo 0 || echo $?
 }
 
 requested() { jq -r '"\(.toplevel) \(.mode)"' "$tmp/requests" 2>/dev/null || true; }
@@ -98,7 +101,7 @@ expect "an implicit rollback within the cooldown is skipped" "0 " "$code $(reque
 expect "the skip says why" yes "$(grep -q 'cooldown' "$tmp/out" && echo yes || echo no)"
 
 # 5. Outside the cooldown an implicit rollback picks the generation below.
-echo 0 > "$act/last-remediation"
+echo 0 >"$act/last-remediation"
 code="$(rollback)"
 expect "an implicit rollback outside the cooldown runs" "0 $tmp/store/sys-49 rollback" "$code $(requested)"
 

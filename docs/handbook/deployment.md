@@ -17,6 +17,7 @@ sudo nixos-rebuild switch --flake .#prague
 ### 3. GitOps Reconciler
 
 Runs every 15 minutes automatically:
+
 ```
 git pull --ff-only → nix flake check → nix build → nixos-rebuild switch → health check
 ```
@@ -59,6 +60,7 @@ ivali deploy --host prague
 ## Health Checks
 
 `scripts/deployment-health.sh` checks:
+
 - System sanity (systemd, network)
 - DNS resolution
 - GitLab availability
@@ -69,12 +71,14 @@ ivali deploy --host prague
 ## Rollback
 
 Automatic rollback on deployment failure:
+
 1. Health check detects failure
 2. `scripts/rollback.sh` reverts to previous generation
 3. Health check runs again
 4. User notified via Telegram + email
 
 Manual rollback:
+
 ```bash
 sudo nixos-rebuild switch --rollback
 # or
@@ -84,6 +88,7 @@ sudo nixos-rebuild switch --rollback
 ## CI Pipeline
 
 GitHub Actions (`.github/workflows/ci.yml`), run on the GitLab→GitHub mirror:
+
 1. **test** — Go lint/test/build, shell lint
 2. **build** — `nix fmt --check`, `nix flake check`, gitleaks
 3. **validate** — build NixOS toplevel + Home Manager (self-hosted)
@@ -94,6 +99,7 @@ Deployment is performed by the GitOps reconciler, not by CI.
 ## Secrets in CI
 
 GitHub Actions uses repository secrets:
+
 - `GITLAB_TOKEN` — posts commit status back to GitLab (source of truth)
 - `GITHUB_TOKEN` — checkout / artifact upload
 - (Telegram/email notifications are sent by the running host, not CI)
@@ -101,11 +107,13 @@ GitHub Actions uses repository secrets:
 ## Generation Tracking
 
 Each deployment creates a NixOS generation with:
+
 - Git commit hash
 - Timestamp
 - Changelog of changed files
 
 View generations:
+
 ```bash
 sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
 ```

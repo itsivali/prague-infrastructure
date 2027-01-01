@@ -30,19 +30,19 @@ HOST="prague"
 # be valid. When a new metrics service is added, register it here AND in
 # observability/prometheus.nix.
 declare -A SERVICE_PORTS=(
-  [9090]="services.prometheus"        # Prometheus itself
-  [9093]="ivali.observability.alertmanager" # Alertmanager
-  [3000]="ivali.observability"        # Grafana (enabled with observability)
-  [3100]="ivali.observability.loki"   # Loki
-  [12345]="ivali.observability.alloy" # Grafana Alloy
-  [4000]="services.blocky"            # Blocky DNS metrics
-  [8888]="ivali.observability.otel"      # OTel collector metrics
-  [9120]="ivali.security.scanning"      # Security scanner metrics
+  [9090]="services.prometheus"                # Prometheus itself
+  [9093]="ivali.observability.alertmanager"   # Alertmanager
+  [3000]="ivali.observability"                # Grafana (enabled with observability)
+  [3100]="ivali.observability.loki"           # Loki
+  [12345]="ivali.observability.alloy"         # Grafana Alloy
+  [4000]="services.blocky"                    # Blocky DNS metrics
+  [8888]="ivali.observability.otel"           # OTel collector metrics
+  [9120]="ivali.security.scanning"            # Security scanner metrics
   [9100]="services.prometheus.exporters.node" # node_exporter
   [9101]="ivali.observability.exporters"      # nixos-exporter
-  [9121]="services.tailscale"         # tailscale metrics
+  [9121]="services.tailscale"                 # tailscale metrics
   [9710]="ivali.observability.healthEndpoint" # health endpoint
-  [8080]="ivali.services.webUI"       # ivali-api
+  [8080]="ivali.services.webUI"               # ivali-api
 )
 
 echo "Evaluating ${HOST} Prometheus scrape targets..."
@@ -125,20 +125,20 @@ while IFS= read -r target; do
     continue
   fi
   case "$service" in
-    services.prometheus)     enabled="prometheus";;
-    ivali.observability.alertmanager) enabled="alertmanager";;
-    ivali.observability)     enabled="observability";;
-    ivali.observability.loki) enabled="loki";;
-    ivali.observability.alloy) enabled="alloy";;
-    services.blocky)         enabled="blocky";;
-    services.prometheus.exporters.node) enabled="nodeExporter";;
-    ivali.observability.exporters) enabled="exporters";;
-    services.tailscale)      enabled="tailscale";;
-    ivali.observability.healthEndpoint) enabled="health";;
-    ivali.services.webUI)    enabled="webUI";;
-    ivali.observability.otel) enabled="otel";;
-    ivali.security.scanning) enabled="scanning";;
-    *) enabled="";;
+    services.prometheus) enabled="prometheus" ;;
+    ivali.observability.alertmanager) enabled="alertmanager" ;;
+    ivali.observability) enabled="observability" ;;
+    ivali.observability.loki) enabled="loki" ;;
+    ivali.observability.alloy) enabled="alloy" ;;
+    services.blocky) enabled="blocky" ;;
+    services.prometheus.exporters.node) enabled="nodeExporter" ;;
+    ivali.observability.exporters) enabled="exporters" ;;
+    services.tailscale) enabled="tailscale" ;;
+    ivali.observability.healthEndpoint) enabled="health" ;;
+    ivali.services.webUI) enabled="webUI" ;;
+    ivali.observability.otel) enabled="otel" ;;
+    ivali.security.scanning) enabled="scanning" ;;
+    *) enabled="" ;;
   esac
   if [ -z "$enabled" ]; then
     echo "FAIL: unknown service mapping for port ${port}"
@@ -149,7 +149,7 @@ while IFS= read -r target; do
   else
     echo "OK:   scrape target ${target} matches enabled service ${service}"
   fi
-done <<< "$targets"
+done <<<"$targets"
 
 echo
 if [ "$failures" -gt 0 ]; then

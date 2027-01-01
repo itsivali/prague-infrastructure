@@ -27,7 +27,7 @@ check() { # check <desc> <expected> <actual>
 
 # A fake git records its argv and environment, and answers ls-remote.
 mkdir -p "$tmp/bin"
-cat > "$tmp/bin/git" <<EOF
+cat >"$tmp/bin/git" <<EOF
 #!${BASH}
 printf '%s\n' "\$*" > "$tmp/git.argv"
 printf '%s\n' "\${GIT_TERMINAL_PROMPT:-unset}" > "$tmp/git.prompt"
@@ -46,13 +46,13 @@ out="$(probe git@gitlab.com:willisivali/prague-infrastructure.git)"
 check "an SSH remote is probed over HTTPS" \
   "ls-remote --heads https://gitlab.com/willisivali/prague-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
 check "the probe never prompts for credentials" 0 "$(cat "$tmp/git.prompt" 2>/dev/null)"
-check "a reachable repo passes" 1 "$(grep -c '"status":"pass"' <<< "$out" || true)"
+check "a reachable repo passes" 1 "$(grep -c '"status":"pass"' <<<"$out" || true)"
 
-probe ssh://git@gitlab.com/willisivali/prague-infrastructure.git > /dev/null
+probe ssh://git@gitlab.com/willisivali/prague-infrastructure.git >/dev/null
 check "an ssh:// remote is probed over HTTPS" \
   "ls-remote --heads https://gitlab.com/willisivali/prague-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
 
-probe https://gitlab.com/willisivali/prague-infrastructure.git > /dev/null
+probe https://gitlab.com/willisivali/prague-infrastructure.git >/dev/null
 check "an HTTPS remote is probed as is" \
   "ls-remote --heads https://gitlab.com/willisivali/prague-infrastructure.git main" "$(cat "$tmp/git.argv" 2>/dev/null)"
 

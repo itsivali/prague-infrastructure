@@ -128,7 +128,8 @@
       # ─────────────────────────────────────────────
       # Formatter
       # ─────────────────────────────────────────────
-      formatter.${system} = pkgs.nixpkgs-fmt;
+      # treefmt over every file type (lib/formatter.nix).
+      formatter.${system} = import ./lib/formatter.nix { inherit pkgs; };
 
       # ─────────────────────────────────────────────
       # Package sets

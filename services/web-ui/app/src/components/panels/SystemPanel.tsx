@@ -65,7 +65,11 @@ export function SystemPanel({ index }: { index: number }) {
           </div>
           <div className="mt-8 grid grid-cols-3 gap-4">
             <Stat label="Temp" value={l.temp_celsius ? `${Math.round(l.temp_celsius)}°` : "—"} hint="hottest CPU sensor" />
-            <Stat label="Battery" value={l.battery ? `${l.battery.percent}%` : "—"} hint={l.battery ? `${l.battery.status}${l.battery.watts ? ` · ${l.battery.watts.toFixed(1)} W` : ""}` : "none"} />
+            <Stat
+              label="Battery"
+              value={l.battery ? `${l.battery.percent}%` : "—"}
+              hint={l.battery ? `${l.battery.status}${l.battery.watts ? ` · ${l.battery.watts.toFixed(1)} W` : ""}` : "none"}
+            />
             <Stat label="Cache" value={bytes(l.mem_cached).split(" ")[0]} hint={`${bytes(l.mem_cached).split(" ")[1] ?? ""} page cache`} />
           </div>
           <div className="mt-8">
