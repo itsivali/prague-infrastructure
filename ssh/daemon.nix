@@ -72,7 +72,8 @@ in
       openssh.authorizedKeys.keys = cfg.authorizedKeys;
     });
 
-    # Tailscale-only: open on tailscale0, leave closed globally
+    # Tailscale-only: open on tailscale0, leave closed globally. (Touched to
+    # exercise keep-or-revert live, 2027-01-02: a comment, nothing changes.)
     networking.firewall.interfaces.tailscale0.allowedTCPPorts =
       lib.mkIf cfg.tailscaleOnly [ cfg.port ];
 
