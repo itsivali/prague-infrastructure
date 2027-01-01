@@ -261,8 +261,10 @@ func (s *Server) startScheduledFocus(sch Schedule, now, end time.Time) {
 	var errText string
 	if s.focus == nil {
 		errText = "Focus modes are unavailable"
-	} else if _, err := s.focus.On(context.Background(), sch.Focus, &end, sch.Actor+" (schedule)", "schedule"); err != nil {
+	} else if st, err := s.focus.On(context.Background(), sch.Focus, &end, sch.Actor+" (schedule)", "schedule"); err != nil {
 		errText = err.Error()
+	} else if p, ok := focusPush(sch.Focus, "on", "schedule", st, s.appURL); ok {
+		s.push("schedule "+sch.ID, p)
 	}
 	if s.audit != nil {
 		result := "success"

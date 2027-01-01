@@ -187,22 +187,52 @@ func resultTail(raw json.RawMessage, n int) string {
 // alertJob pushes a finished job when jobPush says so. It never blocks the
 // job manager: the push runs on its own goroutine with its own deadline.
 func (s *Server) alertJob(j jobs.Job) {
+	if p, ok := jobPush(j, s.appURL); ok {
+		s.push("job "+j.ID, p)
+	}
+}
+
+// focusPush is the push for a Focus change from the iPhone or a schedule
+// that did not fully apply: nobody is looking at the laptop to notice, and
+// a Shortcut only sees an error, not warnings. Changes made in the app show
+// their warnings there.
+func focusPush(mode, state, source string, st *operations.FocusStatus, appURL string) (Push, bool) {
+	if st == nil || len(st.Warnings) == 0 || (source != "shortcut" && source != "schedule") {
+		return Push{}, false
+	}
+	label := mode
+	for _, m := range st.Modes {
+		if strings.EqualFold(m.Name, mode) || strings.EqualFold(m.Label, mode) {
+			label = m.Label
+		}
+	}
+	host, _ := os.Hostname()
+	by := map[string]string{"shortcut": "from your iPhone", "schedule": "by a schedule"}[source]
+	lines := []string{fmt.Sprintf("%s Focus was turned %s %s, but these steps did not apply:", label, state, by)}
+	for _, w := range st.Warnings {
+		lines = append(lines, "• "+truncate(w, 200))
+	}
+	p := Push{Title: fmt.Sprintf("%s · %s Focus not fully applied", host, label), Message: strings.Join(lines, "\n"), Priority: 4, Tags: "warning"}
+	if appURL != "" {
+		p.Click = strings.TrimSuffix(appURL, "/") + "/#focus"
+	}
+	return p, true
+}
+
+// push sends p to the phone on its own goroutine, unless pushes are off
+// (`ivali phone alerts off`, Settings -> Phone & control plane).
+func (s *Server) push(what string, p Push) {
 	if s.notifier == nil {
 		return
 	}
-	// `ivali phone alerts off` (Settings -> Phone & control plane).
 	if _, err := os.Stat(filepath.Join(filepath.Dir(filepath.Clean(s.jobsDir)), "job-alerts-off")); err == nil {
-		return
-	}
-	p, ok := jobPush(j, s.appURL)
-	if !ok {
 		return
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 		if err := s.notifier.Push(ctx, p); err != nil {
-			log.Printf("job %s: push: %v", j.ID, err)
+			log.Printf("%s: push: %v", what, err)
 		}
 	}()
 }
