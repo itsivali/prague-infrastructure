@@ -85,14 +85,52 @@ in
     };
 
     blocklists = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [
-        "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
-        "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling-porn/hosts"
-      ];
+      type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+      # uBlock Origin's defaults, as DNS lists: its ad and privacy lists
+      # (EasyList, EasyPrivacy, uBO's own) are in HaGeZi Pro and OISD Big;
+      # Peter Lowe's list is one of uBO's defaults; HaGeZi TIF stands in for
+      # its malware lists; pop-up ads are the DNS side of its annoyances.
+      default = {
+        ads = [
+          "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt"
+          "https://big.oisd.nl/domainswild2"
+          "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext"
+        ];
+        annoyances = [
+          "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/popupads-onlydomains.txt"
+        ];
+        threats = [
+          "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt"
+        ];
+        content = [
+          "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling-porn/hosts"
+        ];
+        # Firefox's canary: when this does not resolve, Firefox does not turn
+        # on its own DNS-over-HTTPS, which would go around Blocky.
+        doh-canary = [ "use-application-dns.net" ];
+      };
       description = ''
-        Blocklist URLs. Each URL is downloaded at Blocky startup and
-        cached in memory. See https://filterlists.com for candidates.
+        Denylists by group: URLs of domain lists (hosts, plain or wildcard
+        format), or inline domains. Downloaded at startup and every hour.
+        See https://filterlists.com for candidates.
+      '';
+    };
+
+    allow = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "s.youtube.com" "*.example.org" ];
+      description = "Domains never blocked (a site a list breaks); wildcards allowed.";
+    };
+
+    systemResolver = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Route this host's own DNS through Blocky: systemd-resolved forwards
+        every query (but the tailnet's, which stay with Tailscale) to it, and
+        NetworkManager takes no DNS servers from DHCP, so nothing goes
+        around it.
       '';
     };
 
@@ -121,8 +159,9 @@ in
         };
 
         blocking = {
-          denylists.ads = cfg.blocklists;
-          clientGroupsBlock.default = [ "ads" ];
+          denylists = lib.mapAttrs (_: ls: map (l: if lib.hasInfix "://" l then l else l + "\n") ls) cfg.blocklists;
+          allowlists = lib.genAttrs (lib.attrNames cfg.blocklists) (_: lib.optional (cfg.allow != [ ]) (lib.concatStringsSep "\n" cfg.allow + "\n"));
+          clientGroupsBlock.default = lib.attrNames cfg.blocklists;
           # At boot blocky can start before Wi-Fi has an address: answer at
           # once, fetch the lists in the background and keep retrying for
           # ~2.5 min, then every hour; not an empty denylist for 4 h.
@@ -132,12 +171,31 @@ in
             downloads = {
               attempts = 10;
               cooldown = "15s";
+              # The big lists (HaGeZi Pro, OISD) are several MB: the 5 s
+              # default cut them off mid-file on this connection, leaving
+              # a tenth of each loaded.
+              timeout = "2m";
             };
           };
         };
 
         prometheus.enable = true;
+        # Popular names answered from cache, refreshed before they expire.
+        caching.prefetching = true;
       };
+    };
+
+    # This host's own DNS through Blocky (systemResolver).
+    services.resolved.settings.Resolve = lib.mkIf cfg.systemResolver {
+      DNS = lib.mkForce [ "127.0.0.1:${toString cfg.listenPort}" ];
+      # All names but the tailnet's (tailscale0 claims ~ts.net) go here.
+      Domains = [ "~." ];
+      # Blocky talks to the upstreams; local TLS to it would only fail.
+      DNSOverTLS = lib.mkForce "no";
+    };
+    networking.networkmanager.settings.connection = lib.mkIf cfg.systemResolver {
+      "ipv4.ignore-auto-dns" = true;
+      "ipv6.ignore-auto-dns" = true;
     };
 
     # ── Tailnet DNS: tailscale0:port -> listenPort ────────────────────────
