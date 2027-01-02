@@ -71,4 +71,41 @@ expect "a keep for another commit does not count; time runs out" no "$kept"
 expect "pending cleared after the window" no "$([[ -f "$DEPLOY_STATE_DIR/pending-keep.json" ]] && echo yes || echo no)"
 expect "the rollback is recorded for the app" "def456 rolled_back" "$(jq -r '.commit + " " + .outcome' "$DEPLOY_STATE_DIR/last-keep.json")"
 
+# Access verified: stub tailscale, systemctl and curl; sshd's banner comes
+# from a local listener.
+stub="$tmp/bin"
+mkdir -p "$stub"
+cat >"$stub/tailscale" <<'STUB'
+#!/usr/bin/env bash
+echo "{\"BackendState\":\"${TS_STATE:-Running}\",\"Self\":{\"TailscaleIPs\":[\"127.0.0.1\"]}}"
+STUB
+cat >"$stub/systemctl" <<'STUB'
+#!/usr/bin/env bash
+[[ "${SSHD_ACTIVE:-yes}" == yes ]]
+STUB
+cat >"$stub/curl" <<'STUB'
+#!/usr/bin/env bash
+printf '%s' "${APP_CODE:-200}"
+STUB
+# The sandbox has no /usr/bin/env: point the stubs at this bash.
+sed -i "1s|.*|#!$(command -v bash)|" "$stub"/*
+chmod +x "$stub"/*
+port=$((20000 + RANDOM % 20000))
+python3 -c "
+import socket,sys
+s=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(('127.0.0.1', $port)); s.listen(8)
+while True:
+    c,_=s.accept(); c.sendall(b'SSH-2.0-test\\r\\n'); c.close()
+" &
+banner=$!
+sleep 0.5
+verified() { PATH="$stub:$PATH" GITOPS_SSH_PORT="$port" GITOPS_APP_URL="https://app/" gitops_access_verified >/dev/null && echo yes || echo no; }
+expect "all answer: verified" yes "$(verified)"
+expect "Tailscale stopped: not verified" no "$(TS_STATE=Stopped verified)"
+expect "sshd down: not verified" no "$(SSHD_ACTIVE=no verified)"
+expect "control plane down: not verified" no "$(APP_CODE=502 verified)"
+expect "what failed is said" "the control plane does not answer on https://app/" "$(PATH="$stub:$PATH" GITOPS_SSH_PORT="$port" GITOPS_APP_URL="https://app/" APP_CODE=502 gitops_access_verified)"
+kill "$banner" 2>/dev/null || true
+expect "sshd not answering: not verified" no "$(verified)"
+
 exit "$fail"

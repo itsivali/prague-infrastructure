@@ -107,6 +107,18 @@ with lib;
         '';
       };
 
+      keepMode = mkOption {
+        type = types.enum [ "verify" "ask" "auto" ];
+        default = "verify";
+        description = ''
+          After a risky deploy switches: verify (keep it by itself when
+          Tailscale is up, sshd answers on the tailnet address and the
+          control plane answers on its tailnet URL; ask only when one does
+          not), ask (always wait keepWindow for the operator), or auto
+          (always keep; no protection against a lockout).
+        '';
+      };
+
       keepWindow = mkOption {
         type = types.ints.between 60 3600;
         default = 600;

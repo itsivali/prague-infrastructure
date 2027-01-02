@@ -123,3 +123,30 @@ gitops_keep_window() {
     >"$dir/last-keep.json" 2>/dev/null || true
   return 1
 }
+
+# gitops_access_verified — 0 when prague is still reachable the ways the
+# operator reaches it: Tailscale is up, sshd answers on the tailnet address,
+# and the control plane answers on its tailnet URL. Prints what failed.
+# GITOPS_KEEP_MODE=verify (the default) keeps a risky deploy by itself when
+# this passes, and asks (gitops_keep_window) only when it does not.
+gitops_access_verified() {
+  local ok=0 state ip ssh_port="${GITOPS_SSH_PORT:-22}" app="${GITOPS_APP_URL:-}"
+  state="$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty')"
+  ip="$(tailscale status --json 2>/dev/null | jq -r '.Self.TailscaleIPs[0] // empty')"
+  if [[ "$state" != "Running" || -z "$ip" ]]; then
+    echo "Tailscale is not running (state ${state:-unknown})"
+    ok=1
+  fi
+  if ! systemctl is-active -q sshd.service; then
+    echo "sshd is not active"
+    ok=1
+  elif [[ -n "$ip" ]] && ! timeout 5 bash -c "exec 3<>/dev/tcp/${ip}/${ssh_port}; head -c 4 <&3" 2>/dev/null | grep -q '^SSH-'; then
+    echo "sshd does not answer on ${ip}:${ssh_port}"
+    ok=1
+  fi
+  if [[ -n "$app" ]] && [[ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "${app}api/v1/health")" != "200" ]]; then
+    echo "the control plane does not answer on ${app}"
+    ok=1
+  fi
+  return "$ok"
+}

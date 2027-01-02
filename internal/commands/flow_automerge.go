@@ -54,11 +54,17 @@ func flowAutoMerge(f *flowCtx, iid string, wait time.Duration) error {
 		case err == nil && found && (status == "failed" || status == "canceled"):
 			return fmt.Errorf("the pipeline %s; not setting auto-merge", status)
 		case err == nil && found:
-			out, err := gitRun(f.repoDir, "glab", "mr", "merge", iid, "--auto-merge", "--remove-source-branch", "--yes")
-			if err != nil {
-				return fmt.Errorf("glab mr merge --auto-merge: %s", strings.TrimSpace(out))
+			// The merge API itself: `glab mr merge --auto-merge` got 405 while
+			// the pipeline was still pending. GitLab also answers 405 while it
+			// is still checking a new MR's mergeability: retry until wait.
+			out, err := gitRun(f.repoDir, "glab", "api", "-X", "PUT", "projects/:id/merge_requests/"+iid+"/merge",
+				"-f", "merge_when_pipeline_succeeds=true", "-f", "should_remove_source_branch=true")
+			if err == nil {
+				return nil
 			}
-			return nil
+			if !strings.Contains(out, "405") || time.Now().After(deadline) {
+				return fmt.Errorf("set auto-merge: %s", tail(strings.TrimSpace(out), 2))
+			}
 		}
 		if time.Now().After(deadline) {
 			return fmt.Errorf("no pipeline for !%s after %s; set auto-merge later with `ivali flow merge`", iid, wait)
