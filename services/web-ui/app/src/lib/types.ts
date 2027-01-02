@@ -241,3 +241,16 @@ export interface PendingKeep {
   deadline: string;
   files: string[];
 }
+
+// How the last one ended, shown for an hour.
+export interface KeepOutcome {
+  commit: string;
+  outcome: "kept" | "rolled_back";
+  at: string;
+  by?: string;
+}
+
+export interface KeepStatus {
+  pending: PendingKeep | null;
+  last: KeepOutcome | null;
+}

@@ -36,7 +36,7 @@ func TestKeep_PendingAndKeepWithThePIN(t *testing.T) {
 	s, _ := newTailnetServer(t)
 	s.keepDir = t.TempDir()
 
-	if w := tailnet(t, s, http.MethodGet, v1Prefix+"/deployments/pending-keep", viewerLogin, ""); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"data":null`) {
+	if w := tailnet(t, s, http.MethodGet, v1Prefix+"/deployments/pending-keep", viewerLogin, ""); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"data":{"pending":null,"last":null}`) {
 		t.Fatalf("nothing pending: %d %s", w.Code, w.Body.String())
 	}
 	if w := tailnetBody(t, s, v1Prefix+"/deployments/keep", `{}`, adminLogin, testPIN); w.Code != http.StatusNotFound {
@@ -56,6 +56,24 @@ func TestKeep_PendingAndKeepWithThePIN(t *testing.T) {
 	if b, _ := os.ReadFile(filepath.Join(s.keepDir, "keep")); string(b) != "abc1234\n" {
 		t.Errorf("keep file = %q", b)
 	}
+	// The app is told how it ended, and by what.
+	_ = os.Remove(filepath.Join(s.keepDir, "pending-keep.json"))
+	w := tailnet(t, s, http.MethodGet, v1Prefix+"/deployments/pending-keep", viewerLogin, "")
+	if !strings.Contains(w.Body.String(), `"pending":null`) || !strings.Contains(w.Body.String(), `"outcome":"kept"`) || !strings.Contains(w.Body.String(), `"by":"the app"`) {
+		t.Errorf("after keeping: %s", w.Body.String())
+	}
+}
+
+func TestKeep_OldOutcomesAreNotShown(t *testing.T) {
+	s, _ := newTailnetServer(t)
+	s.keepDir = t.TempDir()
+	old := fmt.Sprintf(`{"commit":"abc1234","outcome":"rolled_back","at":%q}`, time.Now().Add(-2*time.Hour).Format(time.RFC3339))
+	if err := os.WriteFile(filepath.Join(s.keepDir, "last-keep.json"), []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if w := tailnet(t, s, http.MethodGet, v1Prefix+"/deployments/pending-keep", viewerLogin, ""); !strings.Contains(w.Body.String(), `"last":null`) {
+		t.Errorf("a two-hour-old outcome is shown: %s", w.Body.String())
+	}
 }
 
 func TestKeep_TheButtonsTokenOnly(t *testing.T) {
@@ -73,6 +91,9 @@ func TestKeep_TheButtonsTokenOnly(t *testing.T) {
 	}
 	if w := keepToken(t, s, "secret"); w.Code != http.StatusOK {
 		t.Fatalf("keep-token: %d %s", w.Code, w.Body.String())
+	}
+	if b, _ := os.ReadFile(filepath.Join(s.keepDir, "last-keep.json")); !strings.Contains(string(b), `"by":"the phone notification"`) {
+		t.Errorf("last-keep = %s", b)
 	}
 
 	// Past its deadline nothing is waiting, whatever the token.

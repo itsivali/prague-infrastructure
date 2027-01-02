@@ -84,7 +84,7 @@ const reads: Record<string, unknown> = {
     ],
     shortcut: { configured: false },
   },
-  "/api/v1/deployments/pending-keep": null,
+  "/api/v1/deployments/pending-keep": { pending: null, last: null },
   "/api/v1/schedules": [
     {
       id: "aaaaaaaaaaaa",
@@ -253,7 +253,10 @@ describe("App", () => {
   });
 
   it("asks to keep a risky deploy, and keeps it with the PIN", async () => {
-    reads["/api/v1/deployments/pending-keep"] = { commit: "abc1234def", deadline: new Date(Date.now() + 300_000).toISOString(), files: ["ssh/daemon.nix"] };
+    reads["/api/v1/deployments/pending-keep"] = {
+      pending: { commit: "abc1234def", deadline: new Date(Date.now() + 300_000).toISOString(), files: ["ssh/daemon.nix"] },
+      last: null,
+    };
     try {
       render(<App />);
       expect(await screen.findByText("Keep this deploy?")).toBeInTheDocument();
@@ -265,7 +268,18 @@ describe("App", () => {
       const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
       await waitFor(() => expect(calls.some(([u, i]) => u === "/api/v1/deployments/keep" && i.method === "POST")).toBe(true));
     } finally {
-      reads["/api/v1/deployments/pending-keep"] = null;
+      reads["/api/v1/deployments/pending-keep"] = { pending: null, last: null };
+    }
+  });
+
+  it("says how the last risky deploy ended", async () => {
+    reads["/api/v1/deployments/pending-keep"] = { pending: null, last: { commit: "478ff3a9", outcome: "kept", at: now, by: "the phone notification" } };
+    try {
+      render(<App />);
+      expect(await screen.findByText(/^Kept 478ff3a at/)).toBeInTheDocument();
+      expect(screen.getByText(/Kept from the phone notification/)).toBeInTheDocument();
+    } finally {
+      reads["/api/v1/deployments/pending-keep"] = { pending: null, last: null };
     }
   });
 

@@ -44,6 +44,10 @@ func CmdKeep(_ *app.App) *cobra.Command {
 			if err := os.WriteFile(filepath.Join(dir, "keep"), []byte(p.Commit+"\n"), 0o600); err != nil {
 				return err
 			}
+			// The app shows how it ended (internal/api/v1_keep.go).
+			if b, err := json.Marshal(map[string]any{"commit": p.Commit, "outcome": "kept", "at": time.Now(), "by": "the laptop (ivali keep)"}); err == nil {
+				_ = os.WriteFile(filepath.Join(dir, "last-keep.json"), b, 0o600)
+			}
 			short := p.Commit
 			if len(short) > 7 {
 				short = short[:7]
