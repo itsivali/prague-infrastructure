@@ -76,8 +76,10 @@ in
 
     upstreams = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "1.1.1.1" "9.9.9.9" ];
-      example = [ "1.1.1.1" "9.9.9.9" ];
+      # Cloudflare, encrypted (DNS over HTTPS), by IP so no lookup is
+      # needed to reach it; Cloudflare validates DNSSEC.
+      default = [ "https://1.1.1.1/dns-query" "https://1.0.0.1/dns-query" ];
+      example = [ "https://1.1.1.1/dns-query" "tcp-tls:1.0.0.1:853" ];
       description = ''
         Upstream DNS resolvers Blocky forwards queries to.
         Supports plain DNS, DoH (https://) and DoT (tcp-tls://).
@@ -192,6 +194,12 @@ in
       Domains = [ "~." ];
       # Blocky talks to the upstreams; local TLS to it would only fail.
       DNSOverTLS = lib.mkForce "no";
+      # No DNSSEC validation here: Blocky does not pass the signatures
+      # through, so resolved rejected whole zones ("com IN DS:
+      # no-signature") and gitlab.com stopped resolving once Blocky was the
+      # only server (a health check rolled that deploy back, 2027-01-02).
+      # The upstream, Cloudflare, validates DNSSEC itself.
+      DNSSEC = lib.mkForce "false";
     };
     # NetworkManager hands resolved no DNS at all (not the router's from
     # DHCP, which a per-link server would let queries go around Blocky by):
