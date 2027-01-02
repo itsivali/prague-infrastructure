@@ -76,6 +76,10 @@
         "overlay" # needed for docker
         "bridge" # needed for docker
         "exfat"
+        # Encrypted swap (random key each boot, hosts/prague.nix) and LUKS
+        # volumes: device-mapper's crypt target, which can't be loaded
+        # later (lockKernelModules).
+        "dm_crypt"
       ];
 
 
