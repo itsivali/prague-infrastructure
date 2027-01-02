@@ -88,6 +88,8 @@ with lib;
           "security/*"
           "system/users.nix"
           "networking/*"
+          # The host's own DNS goes through Blocky (services/blocky).
+          "services/blocky/*"
           "boot/*"
           "hardware/*"
           "hosts/*/profile.nix"
