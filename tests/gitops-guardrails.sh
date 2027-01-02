@@ -69,5 +69,6 @@ echo other >"$DEPLOY_STATE_DIR/keep"
 if GITOPS_KEEP_WINDOW=1 gitops_keep_window def456 "ssh/daemon.nix"; then kept=yes; else kept=no; fi
 expect "a keep for another commit does not count; time runs out" no "$kept"
 expect "pending cleared after the window" no "$([[ -f "$DEPLOY_STATE_DIR/pending-keep.json" ]] && echo yes || echo no)"
+expect "the rollback is recorded for the app" "def456 rolled_back" "$(jq -r '.commit + " " + .outcome' "$DEPLOY_STATE_DIR/last-keep.json")"
 
 exit "$fail"

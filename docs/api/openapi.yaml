@@ -823,7 +823,7 @@ paths:
       x-ivali-role: viewer
       summary: A risky deploy waiting to be kept
       description: >-
-        After a deploy that changed access settings (fleet.gitopsReconciler.riskyPaths) the reconciler waits keepWindow seconds for the operator to keep it, else it rolls back. data is {commit, deadline, files} or null.
+        After a deploy that changed access settings (fleet.gitopsReconciler.riskyPaths) the reconciler waits keepWindow seconds for the operator to keep it, else it rolls back. data is {pending, last}: pending is {commit, deadline, files} or null; last is how the last one ended, {commit, outcome (kept or rolled_back), at, by}, for an hour afterwards, or null.
       responses:
         "200":
           description: The waiting deploy, or null.

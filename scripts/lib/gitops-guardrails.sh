@@ -79,8 +79,8 @@ gitops_keep_push() {
     printf 'Priority: 5\n'
     printf 'Tags: warning,lock\n'
     if [[ -n "$app" ]]; then
-      printf 'Actions: http, Keep, %sapi/v1/deployments/keep-token?token=%s, method=POST, clear=true; view, Open app, %s#deploy\n' "$app" "$token" "$app"
-      printf 'Click: %s#deploy\n' "$app"
+      printf 'Actions: http, Keep, %sapi/v1/deployments/keep-token?token=%s, method=POST, clear=true; view, Open app, %s#keep\n' "$app" "$token" "$app"
+      printf 'Click: %s#keep\n' "$app"
     fi
   } >"$headers"
   curl -sS --max-time 10 -H "@${headers}" \
@@ -117,5 +117,9 @@ gitops_keep_window() {
     sleep "$poll"
   done
   rm -f "$dir/pending-keep.json"
+  # The app shows how it ended (internal/api/v1_keep.go).
+  jq -n --arg c "$commit" --arg at "$(date -Iseconds)" \
+    '{commit: $c, outcome: "rolled_back", at: $at, by: "nobody kept it in time"}' \
+    >"$dir/last-keep.json" 2>/dev/null || true
   return 1
 }
