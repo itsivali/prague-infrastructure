@@ -295,7 +295,7 @@ esac
 			t.Errorf("%s: err = %v, want %q", c.pipeline, err, c.wantErr)
 		}
 		calls, _ := os.ReadFile(log)
-		if got := strings.Contains(string(calls), "mr merge 7 --auto-merge --remove-source-branch --yes"); got != c.merged {
+		if got := strings.Contains(string(calls), "api -X PUT projects/:id/merge_requests/7/merge -f merge_when_pipeline_succeeds=true -f should_remove_source_branch=true"); got != c.merged {
 			t.Errorf("%s: merge called = %v:\n%s", c.pipeline, got, calls)
 		}
 	}
@@ -391,5 +391,86 @@ func TestAutoship_OneDeployPerGap(t *testing.T) {
 	}
 	if n := strings.Count(strings.Join(fs.ran, "\n"), "gitops-reconciler"); n != 2 {
 		t.Errorf("%d deploys started, want 2", n)
+	}
+}
+
+// GitLab answers 405 while it is still checking a new MR: retried.
+func TestFlowAutoMerge_RetriesWhileGitLabChecks(t *testing.T) {
+	autoMergePoll = 10 * time.Millisecond
+	defer func() { autoMergePoll = 5 * time.Second }()
+	dir := t.TempDir()
+	count := filepath.Join(dir, "count")
+	writeFakeGlab(t, fmt.Sprintf(`case "$*" in
+  *"/pipeline") echo '{"status":"pending"}' ;;
+  *"/merge "*)
+    n=$(cat %[1]s 2>/dev/null || echo 0); n=$((n+1)); echo $n > %[1]s
+    if [ $n -lt 3 ]; then echo '{"message":"405 Method Not Allowed"}'; exit 1; fi
+    echo '{"merge_when_pipeline_succeeds":true}' ;;
+esac
+`, count))
+	if err := flowAutoMerge(&flowCtx{repoDir: dir}, "9", 2*time.Second); err != nil {
+		t.Fatalf("err = %v", err)
+	}
+	if b, _ := os.ReadFile(count); strings.TrimSpace(string(b)) != "3" {
+		t.Errorf("merge attempts = %s, want 3", b)
+	}
+}
+
+func TestDescribeChanges(t *testing.T) {
+	diff := `diff --git a/hosts/prague.nix b/hosts/prague.nix
+index 1..2 100644
+--- a/hosts/prague.nix
++++ b/hosts/prague.nix
+@@ -1,4 +1,5 @@
+-            rescanIntervalS = 3600;
++            # Changes show up at once.
++            rescanIntervalS = 5;
++            fsWatcherDelayS = 1;
+-          natEnabled = false;
+diff --git a/packages/gui/notes.nix b/packages/gui/notes.nix
+new file mode 100644
+--- /dev/null
++++ b/packages/gui/notes.nix
+@@ -0,0 +1,3 @@
++{ pkgs, ... }:
++{
++  ivali.apps.gui = [ pkgs.obsidian ];
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+-old line
++new line
++another line
+`
+	got := describeChanges(diff)
+	if len(got) != 3 {
+		t.Fatalf("%d files: %+v", len(got), got)
+	}
+	byPath := map[string]fileChange{}
+	for _, c := range got {
+		byPath[c.Path] = c
+	}
+	if s := byPath["hosts/prague.nix"].summary(5); s != "rescanIntervalS: 3600 → 5, fsWatcherDelayS = 1, removed natEnabled" {
+		t.Errorf("prague.nix: %q", s)
+	}
+	if c := byPath["packages/gui/notes.nix"]; c.Status != "added" || c.summary(5) != "adds obsidian" {
+		t.Errorf("notes.nix: %+v %q", c, c.summary(5))
+	}
+	if s := byPath["README.md"].summary(5); s != "+2 −1 lines" {
+		t.Errorf("README.md: %q", s)
+	}
+	one := describeChanges(diff[:strings.Index(diff, "diff --git a/packages")])
+	if title := changeTitle(one); title != "prague.nix — rescanIntervalS: 3600 → 5, fsWatcherDelayS = 1 and 1 more" {
+		t.Errorf("title = %q", title)
+	}
+	md := changeMarkdown(got)
+	for _, want := range []string{"## What changed", "**`hosts/prague.nix`** (modified)", "  - `rescanIntervalS: 3600 → 5`", "**`README.md`** (modified): +2 −1 lines"} {
+		if !strings.Contains(md, want) {
+			t.Errorf("markdown lacks %q:\n%s", want, md)
+		}
+	}
+	if s := autoshipSubject([]string{"hosts/prague.nix"}, diff[:strings.Index(diff, "diff --git a/packages")]); s != "feat(hosts): prague.nix — rescanIntervalS: 3600 → 5, fsWatcherDelayS = 1 and 1 more" {
+		t.Errorf("subject = %q", s)
 	}
 }

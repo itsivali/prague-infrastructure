@@ -396,7 +396,7 @@
         # The deploy guardrails: risky files, the battery, keep-or-revert.
         gitops-guardrails =
           pkgs.runCommand "gitops-guardrails"
-            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.jq pkgs.gnused ]; }
+            { nativeBuildInputs = [ pkgs.bash pkgs.coreutils pkgs.jq pkgs.gnused pkgs.gnugrep pkgs.python3 ]; }
             ''
               bash ${./tests/gitops-guardrails.sh} ${./scripts/lib/gitops-guardrails.sh}
               touch $out

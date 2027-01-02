@@ -59,8 +59,10 @@ type autoship struct {
 	// mr is the open or merged MR from branch: its IID, state (opened,
 	// merged, closed) and pipeline status; iid "" when there is none.
 	mr func(branch string) (iid, state, pipeline string)
-	// createMR opens an MR and returns its IID.
+	// createMR opens an MR and returns its IID; updateMR rewrites an open
+	// one's title and description (a later change joined it).
 	createMR func(branch, title, description string) (string, error)
+	updateMR func(iid, title, description string) error
 	// autoMerge sets merge-when-CI-passes on an MR.
 	autoMerge func(iid string) error
 	// report is what the change does to the system (markdown) and whether
@@ -369,13 +371,30 @@ func (s *autoship) ship(branch string, files []string, st *autoshipState) (strin
 		return "", fmt.Errorf("push %s: %w", branch, err)
 	}
 
+	// The MR describes all it would merge: the branch against main.
+	mrTitleText, desc := subject, ""
+	if whole, err := s.git("diff", "--no-color", s.remote+"/main...HEAD"); err == nil && strings.TrimSpace(whole) != "" {
+		changes := describeChanges(whole)
+		var paths []string
+		for _, c := range changes {
+			paths = append(paths, c.Path)
+		}
+		mrTitleText = autoshipSubject(paths, whole)
+		wholeStat, _ := s.git("diff", "--stat", s.remote+"/main...HEAD")
+		desc = "**" + mrTitleText + "**\n\n" + changeMarkdown(changes) +
+			"\nOpened by autoship (`ivali flow autoship`): it merges itself when CI passes, and the laptop deploys it right after.\n\n```\n" + strings.TrimSpace(wholeStat) + "\n```\n"
+	} else {
+		desc = "**" + subject + "**\n\n" + changeMarkdown(describeChanges(diff)) +
+			"\nOpened by autoship (`ivali flow autoship`): it merges itself when CI passes, and the laptop deploys it right after.\n\n```\n" + strings.TrimSpace(stat) + "\n```\n"
+	}
 	iid, state, _ := s.mr(branch)
 	if iid == "" || state != "opened" {
-		desc := "**" + subject + "**\n\nOpened by autoship (`ivali flow autoship`): it merges itself when CI passes, and the laptop deploys it right after.\n\n```\n" + strings.TrimSpace(stat) + "\n```\n"
 		var err error
-		if iid, err = s.createMR(branch, mrTitle(subject), desc); err != nil {
+		if iid, err = s.createMR(branch, mrTitle(mrTitleText), desc); err != nil {
 			return "", fmt.Errorf("open the MR: %w", err)
 		}
+	} else if s.updateMR != nil {
+		_ = s.updateMR(iid, mrTitle(mrTitleText), desc)
 	}
 	reboot := false
 	if s.report != nil && s.note != nil {
@@ -486,6 +505,9 @@ func autoshipSubject(files []string, diff string) string {
 		}
 		return kind + ": " + strings.Join(parts, "; ")
 	}
+	if changes := describeChanges(diff); len(changes) > 0 {
+		return kind + ": " + changeTitle(changes)
+	}
 	names := append([]string(nil), files...)
 	sort.Strings(names)
 	what := strings.Join(names, ", ")
@@ -571,6 +593,10 @@ func newAutoship(repo string) *autoship {
 				return iid, nil
 			}
 			return "", errors.New("the MR was created but could not be found")
+		},
+		updateMR: func(iid, title, description string) error {
+			_, err := gitRun(repo, "glab", "api", "-X", "PUT", "projects/:id/merge_requests/"+iid, "-f", "title="+title, "-f", "description="+description)
+			return err
 		},
 		autoMerge: func(iid string) error { return flowAutoMerge(f, iid, 3*time.Minute) },
 		report: func() (string, bool, error) {

@@ -151,6 +151,7 @@ in
         # Guardrails (scripts/lib/gitops-guardrails.sh).
         GITOPS_RISKY_PATHS = lib.concatStringsSep " " cfg.riskyPaths;
         GITOPS_KEEP_WINDOW = builtins.toString cfg.keepWindow;
+        GITOPS_KEEP_MODE = cfg.keepMode;
         GITOPS_MIN_BATTERY = builtins.toString cfg.minBattery;
         GITOPS_SYSTEM = pkgs.stdenv.hostPlatform.system;
         # The phone push's Keep button posts here (the control plane).

@@ -721,8 +721,22 @@ step_ok
 # they can still reach prague; otherwise it undoes itself.
 ###########################################################################
 
-if [[ -n "$RISKY_FILES" ]]; then
+if [[ -n "$RISKY_FILES" && "${GITOPS_KEEP_MODE:-verify}" != "ask" ]] && access_failures="$(gitops_access_verified)"; then
+  # verify (the default): prague is still reachable the ways the operator
+  # reaches it, so the risky deploy is kept without asking. auto: always.
+  step "Keep or revert (risky change): access verified, kept automatically"
+  jq -n --arg c "$REMOTE" --arg at "$(date -Iseconds)" \
+    '{commit: $c, outcome: "kept", at: $at, by: "prague itself (access verified)"}' \
+    >"${DEPLOY_STATE_DIR:-/var/lib/deployment}/last-keep.json" 2>/dev/null || true
+  notify_desktop "Deploy kept" "${HOST} → ${SHORT_SHA}: access settings changed; Tailscale, SSH and the control plane all answer, so it was kept" normal dialog-information
+  step_ok
+elif [[ -n "$RISKY_FILES" && "${GITOPS_KEEP_MODE:-verify}" == "auto" ]]; then
+  step "Keep or revert (risky change): kept automatically (keepMode auto)"
+  log "Access checks failed but keepMode is auto: ${access_failures:-}"
+  step_ok
+elif [[ -n "$RISKY_FILES" ]]; then
   step "Keep or revert (risky change: $(wc -l <<<"$RISKY_FILES") access file(s))"
+  [[ -n "${access_failures:-}" ]] && log "Access checks failed, asking the operator: ${access_failures}"
   if ! gitops_keep_window "$REMOTE" "$RISKY_FILES"; then
     notify "↩️ ${HOST}: ${SHORT_SHA} was not kept within $((${GITOPS_KEEP_WINDOW:-600} / 60)) min — rolling back (it changed access settings)."
     notify_desktop "Deploy not kept" "${HOST} → ${SHORT_SHA}: rolling back to the previous system" critical dialog-warning

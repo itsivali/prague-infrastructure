@@ -193,10 +193,12 @@ in
       # Blocky talks to the upstreams; local TLS to it would only fail.
       DNSOverTLS = lib.mkForce "no";
     };
-    networking.networkmanager.settings.connection = lib.mkIf cfg.systemResolver {
-      "ipv4.ignore-auto-dns" = true;
-      "ipv6.ignore-auto-dns" = true;
-    };
+    # NetworkManager hands resolved no DNS at all (not the router's from
+    # DHCP, which a per-link server would let queries go around Blocky by):
+    # a Wi-Fi profile's own ignore-auto-dns=no wins over a global default,
+    # so the defaults alone did not do it. Tailscale sets tailscale0's DNS
+    # in resolved itself, not through NetworkManager.
+    networking.networkmanager.dns = lib.mkIf cfg.systemResolver (lib.mkForce "none");
 
     # ── Tailnet DNS: tailscale0:port -> listenPort ────────────────────────
     # Redirect happens at prerouting (dstnat), before the input filter, so
