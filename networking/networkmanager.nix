@@ -38,6 +38,13 @@
         # to write wifi.powersave=2 (NX_DISABLE).
         powersave = false;
       };
+      # No IPv4 duplicate-address detection. Behind the Tenda range extender
+      # (the "_EXT" network) the extender answers the laptop's DAD probe for
+      # its own DHCP address with the extender's MAC (it proxies ARP for its
+      # clients), so NetworkManager saw a conflict that was not there
+      # ("192.168.100.12 … already in use by host D8:32:14:…"), declined the
+      # lease and retried every 30 s: no network after boot (2027-01-02).
+      settings.connection."ipv4.dad-timeout" = 0;
     };
 
     # Global fallback resolvers used when no per-link DNS is provided by DHCP.
