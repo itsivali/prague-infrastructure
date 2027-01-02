@@ -123,6 +123,17 @@ in
         blocking = {
           denylists.ads = cfg.blocklists;
           clientGroupsBlock.default = [ "ads" ];
+          # At boot blocky can start before Wi-Fi has an address: answer at
+          # once, fetch the lists in the background and keep retrying for
+          # ~2.5 min, then every hour; not an empty denylist for 4 h.
+          loading = {
+            strategy = "fast";
+            refreshPeriod = "1h";
+            downloads = {
+              attempts = 10;
+              cooldown = "15s";
+            };
+          };
         };
 
         prometheus.enable = true;

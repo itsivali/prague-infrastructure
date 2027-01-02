@@ -346,6 +346,14 @@
           prague = self.nixosConfigurations.prague;
           username = "ivali";
         };
+        # The self-heal watcher heals (system/self-heal.nix).
+        self-heal = import ./tests/self-heal.nix { inherit pkgs; };
+        # Every long-running service restarts itself (system/self-heal.nix).
+        restart-policy = import ./tests/restart-policy.nix {
+          inherit pkgs;
+          inherit (nixpkgs) lib;
+          prague = self.nixosConfigurations.prague;
+        };
         # security/invariants.nix refuses the mistakes it is for.
         security-invariants = import ./tests/security-invariants.nix {
           inherit pkgs;
