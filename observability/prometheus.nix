@@ -213,6 +213,9 @@ in
         ];
       exporters.node = {
         enable = true;
+        # Prometheus scrapes it on localhost; nobody else needs the host's
+        # process, disk and network details.
+        listenAddress = "127.0.0.1";
         enabledCollectors = [
           "systemd"
           "processes"

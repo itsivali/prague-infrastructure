@@ -25,6 +25,6 @@
   users.users.${username} = {
     isNormalUser = true;
     description = "Willis Ivali";
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" "docker" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
   };
 }

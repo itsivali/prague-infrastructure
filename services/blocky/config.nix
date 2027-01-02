@@ -152,7 +152,8 @@ in
       settings = {
         ports = {
           dns = cfg.listenPort;
-          http = cfg.metricsPort;
+          # Metrics and the API (which can turn blocking off): localhost only.
+          http = "127.0.0.1:${toString cfg.metricsPort}";
         };
         log.level = "warn";
 

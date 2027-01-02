@@ -53,14 +53,15 @@ in
     openPorts = {
       global = lib.mkOption {
         type = lib.types.listOf lib.types.str;
-        # 1714-1764: KDE Connect.
-        default = [ "udp 3478" "udp 41641" "tcp 1714-1764" "udp 1714-1764" ];
+        # Tailscale's own (3478 STUN, 41641 WireGuard) only.
+        default = [ "udp 3478" "udp 41641" ];
         description = ''Ports open on every interface, as "tcp 22" / "udp 41641" / "tcp 1000-2000".'';
       };
       interfaces = lib.mkOption {
         type = lib.types.attrsOf (lib.types.listOf lib.types.str);
         default = {
-          tailscale0 = [ "tcp 22" "tcp 80" "tcp 443" "tcp 5335" "tcp 8384" "tcp 22000" "tcp 53317" "udp 5335" "udp 22000" "udp 53317" ];
+          # 1714-1764: KDE Connect (tailnet only).
+          tailscale0 = [ "tcp 22" "tcp 80" "tcp 443" "tcp 5335" "tcp 8384" "tcp 22000" "tcp 53317" "udp 5335" "udp 22000" "udp 53317" "tcp 1714-1764" "udp 1714-1764" ];
           wlp2s0 = [ "tcp 22000" "tcp 53317" "udp 21027" "udp 22000" "udp 53317" ];
         };
         description = "Ports open on one interface each, in the same form.";
