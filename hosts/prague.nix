@@ -296,15 +296,16 @@
     networking.firewall.interfaces.tailscale0.allowedTCPPortRanges = [{ from = 1714; to = 1764; }];
     networking.firewall.interfaces.tailscale0.allowedUDPPortRanges = [{ from = 1714; to = 1764; }];
 
-    # Encrypted swap (a new random key every boot) waits for a reboot:
-    # dm_crypt is loaded at boot from now on (boot/kernel.nix), and until
-    # then the running kernel refuses to load it (lockKernelModules), so a
-    # switch that sets it up fails and rolls back (2027-01-02, !28). After
-    # the reboot:
-    #   swapDevices = lib.mkForce [{
-    #     device = "/dev/disk/by-partuuid/7b81e979-02";
-    #     randomEncryption.enable = true;
-    #   }];
+    # Swap is encrypted with a new random key every boot: memory paged out
+    # can't be read from the disk after power-off. No hibernation (it would
+    # need the key to survive the reboot). By PARTUUID: the partition's
+    # filesystem UUID is rewritten each boot. Needs dm_crypt loaded at boot
+    # (boot/kernel.nix): lockKernelModules refuses it later, and a switch
+    # without it fails and rolls back (2027-01-02, !28).
+    swapDevices = lib.mkForce [{
+      device = "/dev/disk/by-partuuid/7b81e979-02";
+      randomEncryption.enable = true;
+    }];
 
     ##########################################################################
     # DEPLOYMENT HEALTH
