@@ -56,7 +56,10 @@ in
   };
 
   config = {
-    sops.age.keyFile = cfg.rotation.keyPath;
+    # The system decrypts with the host's SSH key only (sops.age.sshKeyPaths,
+    # a .sops.yaml recipient, root-only); the operator's age key is for
+    # editing secrets and carries a passphrase (security review, 2027-01-02).
+    sops.age.keyFile = lib.mkForce null;
 
     # Install rotation script
     environment.systemPackages = lib.mkIf cfg.rotation.enable [
