@@ -75,7 +75,8 @@ in
   config = lib.mkIf cfg.enable {
 
     # The service runs as the operator (ivali) so it can use the operator's
-    # deploy key and the age private key; make the host token readable to it.
+    # deploy key; make the host token readable to it. It decrypts with the
+    # host key, not the operator's age key (which has a passphrase).
     # (root, as the GitLab runner health service, can still read it.)
     sops.secrets.gitlab_token = {
       sopsFile = ../secrets/gitlab.yaml;
@@ -96,7 +97,6 @@ in
         GITLAB_REPO = gitops.repo;
         GITLAB_BRANCH = gitops.branch;
 
-        SOPS_AGE_KEY_FILE = config.sops.age.keyFile;
 
         DROP_DAYS_BEFORE = builtins.toString cfg.dropDaysBefore;
         NEW_TTL_DAYS = builtins.toString cfg.newTtlDays;
@@ -131,7 +131,21 @@ in
         Type = "oneshot";
         # Without this the unit had nothing to run: systemd refused it, the
         # token was never rotated and expired (issue #106).
-        ExecStart = "${pkgs.bash}/bin/bash ${rotateScript}";
+        # sops decrypts with the host key (a .sops.yaml recipient), given to
+        # this service alone as a credential and turned into the age identity
+        # sops-nix derives from it, in a private runtime file — never the
+        # operator's passphrase-protected key (sops would fall back to
+        # ~/.config/sops/age/keys.txt and wait for a passphrase).
+        LoadCredential = [ "host_key:/etc/ssh/ssh_host_ed25519_key" ];
+        RuntimeDirectory = "gitlab-token-rotate";
+        RuntimeDirectoryMode = "0700";
+        ExecStart = pkgs.writeShellScript "gitlab-token-rotate-host-key" ''
+          set -euo pipefail
+          umask 077
+          ${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i "$CREDENTIALS_DIRECTORY/host_key" -o "$RUNTIME_DIRECTORY/age.key"
+          export SOPS_AGE_KEY_FILE="$RUNTIME_DIRECTORY/age.key"
+          exec ${pkgs.bash}/bin/bash ${rotateScript}
+        '';
         User = "ivali";
 
         # Dedicated worktree — never the operator's checkout, and never the
