@@ -135,6 +135,9 @@
             "quic://0.0.0.0:22000"
           ];
 
+          # Dial a device that went away (the phone, when iOS suspends
+          # Möbius) every 10 s, not every 60, so syncing resumes quickly.
+          reconnectionIntervalS = 10;
           relaysEnabled = false;
           natEnabled = false;
           urAccepted = -1;
@@ -171,8 +174,12 @@
           documents = {
             path = "/home/ivali/Documents";
             type = "sendreceive";
-            rescanIntervalS = 3600;
+            # Changes show up at once: the watcher acts 1 s after a change,
+            # and a full rescan every 5 s catches anything it misses. The
+            # folders are small, so the rescan costs nothing.
+            rescanIntervalS = 5;
             fsWatcherEnabled = true;
+            fsWatcherDelayS = 1;
             devices = [
               "prague"
               "phone"
@@ -187,8 +194,12 @@
           sync = {
             path = "/home/ivali/Sync";
             type = "sendreceive";
-            rescanIntervalS = 3600;
+            # Changes show up at once: the watcher acts 1 s after a change,
+            # and a full rescan every 5 s catches anything it misses. The
+            # folders are small, so the rescan costs nothing.
+            rescanIntervalS = 5;
             fsWatcherEnabled = true;
+            fsWatcherDelayS = 1;
             devices = [
               "prague"
               "phone"
