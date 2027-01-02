@@ -102,6 +102,8 @@ in
         enable = true;
         listenAddress = "127.0.0.1";
         port = alertmanagerPort;
+        # A single Alertmanager: no cluster port (9094, on every interface).
+        extraFlags = [ "--cluster.listen-address=" ];
 
         configuration = {
           global = {

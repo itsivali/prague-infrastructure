@@ -286,8 +286,24 @@
     # DESKTOP INTEGRATION
     ##########################################################################
 
-    # KDE Connect support for GSConnect.
+    # KDE Connect support for GSConnect. The module opens 1714-1764 on every
+    # interface, where anyone on a café Wi-Fi could pair-probe it; it is
+    # reachable over Tailscale only (add the phone by its tailnet address:
+    # there is no broadcast discovery over Tailscale).
     programs.kdeconnect.enable = true;
+    networking.firewall.allowedTCPPortRanges = lib.mkForce [ ];
+    networking.firewall.allowedUDPPortRanges = lib.mkForce [ ];
+    networking.firewall.interfaces.tailscale0.allowedTCPPortRanges = [{ from = 1714; to = 1764; }];
+    networking.firewall.interfaces.tailscale0.allowedUDPPortRanges = [{ from = 1714; to = 1764; }];
+
+    # Swap is encrypted with a new random key every boot: memory paged out
+    # can't be read from the disk after power-off. No hibernation (it would
+    # need the key to survive the reboot). By PARTUUID: the partition's
+    # filesystem UUID is rewritten each boot.
+    swapDevices = lib.mkForce [{
+      device = "/dev/disk/by-partuuid/7b81e979-02";
+      randomEncryption.enable = true;
+    }];
 
     ##########################################################################
     # DEPLOYMENT HEALTH

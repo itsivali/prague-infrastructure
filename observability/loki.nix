@@ -30,6 +30,8 @@ in
         http_listen_address = lokiListenAddress;
         http_listen_port = lokiPort;
         grpc_listen_port = 0;
+        # Port 0 still binds (a random port) — on localhost only.
+        grpc_listen_address = lokiListenAddress;
       };
       common = {
         path_prefix = "/var/lib/loki";

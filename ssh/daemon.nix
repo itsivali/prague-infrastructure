@@ -42,6 +42,11 @@ in
 
         # ── Session hardening ─────────────────────────────────────────
         X11Forwarding = false;
+        # A compromised server can't use the client's agent, and no VPN-style
+        # tunnels or Unix-socket forwards through SSH (Tailscale is the VPN).
+        AllowAgentForwarding = false;
+        AllowStreamLocalForwarding = "no";
+        PermitTunnel = "no";
         KbdInteractiveAuthentication = false;
         PermitEmptyPasswords = false;
         ChallengeResponseAuthentication = false;

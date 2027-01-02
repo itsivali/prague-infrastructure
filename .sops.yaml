@@ -1,8 +1,14 @@
 keys:
+  # The operator's key (editing secrets).
   - &prague age17j2zrnwmv8rwtcmaek65xmhmdg99smeesskkynuvz4s5f3v6dufsu6c8jg
+  # The host's SSH key (/etc/ssh/ssh_host_ed25519_key, root-only), as age:
+  # what the system decrypts with (sops.age.sshKeyPaths), so it does not
+  # need the operator's key. ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+  - &prague_host age1vdjaw3skkxmzfqpwpkex7rpe9sscjrky2a88u88m93k0t6tlmfpslqry4m
 
 creation_rules:
   - path_regex: secrets/.*\.yaml$
     key_groups:
       - age:
           - *prague
+          - *prague_host

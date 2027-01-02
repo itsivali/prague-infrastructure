@@ -472,12 +472,15 @@ if ! gitops_deploy_needed "$LOCAL" "$REMOTE" "$DEPLOYED"; then
   exit 0
 fi
 
-# Guardrail: a risky commit that was not kept is not retried by the timer
-# (it would lock the operator out again for the keep window every 15 min).
-# A new commit, or a deploy the operator starts (the app, `ivali flow
-# deploy`, which remove the marker), deploys it again.
-if [[ "$(cat "${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept" 2>/dev/null)" == "$REMOTE" ]]; then
-  log "${REMOTE:0:7} was not kept after its last deploy — not retrying it automatically."
+# Guardrail: a commit that was rolled back (a risky one nobody kept, or one
+# that failed its health check) is not retried by the timer: every retry
+# switches and rolls back again, every 15 min, taking the network down with
+# it when the commit broke it. The marker holds the commit and, on its
+# second line, why. A new commit, or a deploy the operator starts (the app,
+# `ivali flow deploy`, which remove the marker), deploys it again.
+not_kept="${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept"
+if [[ "$(head -n1 "$not_kept" 2>/dev/null)" == "$REMOTE" ]]; then
+  log "${REMOTE:0:7} was rolled back after its last deploy ($(sed -n 2p "$not_kept" 2>/dev/null || true)) — not retrying it automatically."
   exit 0
 fi
 
@@ -705,6 +708,7 @@ if ! "$health_passed"; then
   notify "🚨 Health check FAILED on ${HOST} — rolling back"
   notify_desktop "GitOps deploy failed" "${HOST} → ${SHORT_SHA}: health check failed, rolling back" critical dialog-error
   write_deploy_state "failed" "$REMOTE" "health check failed"
+  printf '%s\nits health check failed\n' "$REMOTE" >"${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept" 2>/dev/null || true
   # rollback.sh is the single rollback authority (cooldown, health gate,
   # notification); give it the exact system that ran before this deploy.
   log "Rolling back to ${PREVIOUS_TOPLEVEL}..."
@@ -741,7 +745,7 @@ elif [[ -n "$RISKY_FILES" ]]; then
     notify "↩️ ${HOST}: ${SHORT_SHA} was not kept within $((${GITOPS_KEEP_WINDOW:-600} / 60)) min — rolling back (it changed access settings)."
     notify_desktop "Deploy not kept" "${HOST} → ${SHORT_SHA}: rolling back to the previous system" critical dialog-warning
     write_deploy_state "failed" "$REMOTE" "not kept within the keep window"
-    printf '%s\n' "$REMOTE" >"${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept" 2>/dev/null || true
+    printf '%s\nnobody kept it in time\n' "$REMOTE" >"${DEPLOY_STATE_DIR:-/var/lib/deployment}/not-kept" 2>/dev/null || true
     ROLLBACK_TARGET="$PREVIOUS_TOPLEVEL" ROLLBACK_COMMIT="$REMOTE" \
       "$(dirname "${BASH_SOURCE[0]}")/rollback.sh" ||
       notify "🚨 Rollback FAILED on ${HOST} — manual recovery needed (docs/DESKTOP.md Recovery)"
